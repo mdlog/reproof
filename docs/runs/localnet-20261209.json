@@ -1,0 +1,413 @@
+{
+ "chain": {
+  "endpoint": "ws://127.0.0.1:9944",
+  "image": "ghcr.io/raofoundation/subtensor-localnet:testnet",
+  "runtime": 499,
+  "start_block": 18
+ },
+ "steps": [
+  {
+   "step": "fund owner",
+   "extrinsic": "19-0002",
+   "block": 24
+  },
+  {
+   "step": "fund miner_reference",
+   "extrinsic": "26-0002",
+   "block": 33
+  },
+  {
+   "step": "fund miner_reference2",
+   "extrinsic": "34-0002",
+   "block": 37
+  },
+  {
+   "step": "fund miner_lazy",
+   "extrinsic": "39-0002",
+   "block": 46
+  },
+  {
+   "step": "fund miner_slop",
+   "extrinsic": "47-0002",
+   "block": 50
+  },
+  {
+   "step": "fund miner_memorizer",
+   "extrinsic": "52-0002",
+   "block": 59
+  },
+  {
+   "step": "register subnet",
+   "extrinsic": "60-0002",
+   "block": 63,
+   "lock_cost_tao": 1000.0
+  },
+  {
+   "step": "start call",
+   "extrinsic": "65-0002",
+   "block": 72,
+   "netuid": 2
+  }
+ ],
+ "epochs": [
+  {
+   "round": 1,
+   "epoch_block": 178,
+   "validator_weights": {
+    "1": 0.47248,
+    "2": 0.52152,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.4725,
+    "2": 0.5215,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  },
+  {
+   "round": 2,
+   "epoch_block": 268,
+   "validator_weights": {
+    "1": 0.37727,
+    "2": 0.61673,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.3773,
+    "2": 0.6167,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  },
+  {
+   "round": 3,
+   "epoch_block": 378,
+   "validator_weights": {
+    "1": 0.41163,
+    "2": 0.58237,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.4116,
+    "2": 0.5824,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  },
+  {
+   "round": 4,
+   "epoch_block": 478,
+   "validator_weights": {
+    "1": 0.39912,
+    "2": 0.59488,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.3991,
+    "2": 0.5949,
+    "3": 0.002,
+    "4": 0.002,
+    "5": 0.002
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  },
+  {
+   "round": 5,
+   "epoch_block": 578,
+   "validator_weights": {
+    "1": 0.35165,
+    "2": 0.64835
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.3516,
+    "2": 0.6483,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  },
+  {
+   "round": 6,
+   "epoch_block": 688,
+   "validator_weights": {
+    "1": 0.34486,
+    "2": 0.65514
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.3449,
+    "2": 0.6551,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  },
+  {
+   "round": 7,
+   "epoch_block": 788,
+   "validator_weights": {
+    "1": 0.38211,
+    "2": 0.61789
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.3821,
+    "2": 0.6179,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  },
+  {
+   "round": 8,
+   "epoch_block": 888,
+   "validator_weights": {
+    "1": 0.41351,
+    "2": 0.58649
+   },
+   "incentive": {
+    "0": 0.0,
+    "1": 0.4135,
+    "2": 0.5865,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   }
+  }
+ ],
+ "netuid": 2,
+ "hyperparameters": {
+  "tempo": 10,
+  "weights_rate_limit": 100,
+  "commit_reveal_weights_enabled": true,
+  "immunity_period": 5000,
+  "min_allowed_weights": 1
+ },
+ "roster": {
+  "0": {
+   "hotkey": "5FWHStYZEfuArjbE7cSPA3od4M3jFarqGGk2qcSyG65LQW32",
+   "endpoint": null,
+   "role": "validator (subnet owner)"
+  },
+  "1": {
+   "hotkey": "5CRkSHUiNABJbBft54YCwXfyFMmWFo4Qjw9AJ6hitL14dWsx",
+   "endpoint": "127.0.0.2:18091",
+   "role": "miner: reference"
+  },
+  "2": {
+   "hotkey": "5H1SpDNUpdNVBAiAwJkzXrUnaxrEdoMFLjV1b1dXLVPxeUra",
+   "endpoint": "127.0.0.2:18092",
+   "role": "miner: reference"
+  },
+  "3": {
+   "hotkey": "5DP5i8KbbgD6f5UrmkHtDMoMnHTEa7KxbhsUshKtXhmq5V4v",
+   "endpoint": "127.0.0.2:18093",
+   "role": "miner: lazy_refuter"
+  },
+  "4": {
+   "hotkey": "5GH71mteeYvvZaVNmfaG5nsNFuVsWakJaiw6ksADBgwJjTVZ",
+   "endpoint": "127.0.0.2:18094",
+   "role": "miner: slop_confirmer"
+  },
+  "5": {
+   "hotkey": "5CzH1cbeE5WTSb879t3j3F6EtWpQpC4eTDTQjpXTzhMoy9Nb",
+   "endpoint": "127.0.0.2:18095",
+   "role": "miner: memorizer"
+  }
+ },
+ "final": [
+  {
+   "uid": 0,
+   "role": "validator (subnet owner)",
+   "tasks": 0,
+   "avg_score": null,
+   "canary_skill": null,
+   "weight_on_chain": 0.0,
+   "incentive": 0.0,
+   "stake_alpha": 533.038
+  },
+  {
+   "uid": 1,
+   "role": "miner: reference",
+   "tasks": 36,
+   "avg_score": 0.219,
+   "canary_skill": 0.88,
+   "weight_on_chain": 0.4135,
+   "incentive": 0.4135,
+   "stake_alpha": 120.774
+  },
+  {
+   "uid": 2,
+   "role": "miner: reference",
+   "tasks": 42,
+   "avg_score": 0.2608,
+   "canary_skill": 0.893,
+   "weight_on_chain": 0.5865,
+   "incentive": 0.5865,
+   "stake_alpha": 185.719
+  },
+  {
+   "uid": 3,
+   "role": "miner: lazy_refuter",
+   "tasks": 38,
+   "avg_score": -0.1493,
+   "canary_skill": 0.031,
+   "weight_on_chain": 0.0,
+   "incentive": 0.0,
+   "stake_alpha": 0.336
+  },
+  {
+   "uid": 4,
+   "role": "miner: slop_confirmer",
+   "tasks": 36,
+   "avg_score": -0.2606,
+   "canary_skill": 0.0,
+   "weight_on_chain": 0.0,
+   "incentive": 0.0,
+   "stake_alpha": 0.336
+  },
+  {
+   "uid": 5,
+   "role": "miner: memorizer",
+   "tasks": 40,
+   "avg_score": -0.1173,
+   "canary_skill": 0.0,
+   "weight_on_chain": 0.0,
+   "incentive": 0.0,
+   "stake_alpha": 0.336
+  }
+ ],
+ "oracle": {
+  "runs": 78,
+  "seconds": 57.6,
+  "seconds_per_run": 0.74,
+  "runtime": "docker"
+ },
+ "wall_seconds": 249.8,
+ "live_reports": [
+  {
+   "task_id": "8f6b1f4a98c06ecb",
+   "source": "report-001.json",
+   "status": "confirmed",
+   "by": "5H1SpDNUpdNVBAiAwJkzXrUnaxrEdoMFLjV1b1dXLVPxeUra",
+   "root_cause": "Treasury.sol:initialize (no initialized guard)"
+  },
+  {
+   "task_id": "9ef45ab679b5eb81",
+   "source": "report-002.json",
+   "status": "likely_invalid",
+   "refuted_by": [
+    "5DP5i8KbbgD6f5UrmkHtDMoMnHTEa7KxbhsUshKtXhmq5V4v",
+    "5H1SpDNUpdNVBAiAwJkzXrUnaxrEdoMFLjV1b1dXLVPxeUra",
+    "5CRkSHUiNABJbBft54YCwXfyFMmWFo4Qjw9AJ6hitL14dWsx"
+   ],
+   "refute_skill": 1.58,
+   "failed_pocs": [
+    "5GH71mteeYvvZaVNmfaG5nsNFuVsWakJaiw6ksADBgwJjTVZ"
+   ]
+  },
+  {
+   "task_id": "e5fe95f72f796fa8",
+   "source": "report-003.json",
+   "status": "confirmed",
+   "by": "5H1SpDNUpdNVBAiAwJkzXrUnaxrEdoMFLjV1b1dXLVPxeUra",
+   "root_cause": "Vault.sol:withdraw (external call before the balance is zeroed)"
+  },
+  {
+   "task_id": "fe3b72101d9f8c06",
+   "source": "report-004.json",
+   "status": "likely_invalid",
+   "refuted_by": [
+    "5H1SpDNUpdNVBAiAwJkzXrUnaxrEdoMFLjV1b1dXLVPxeUra",
+    "5CRkSHUiNABJbBft54YCwXfyFMmWFo4Qjw9AJ6hitL14dWsx"
+   ],
+   "refute_skill": 1.56,
+   "failed_pocs": [
+    "5GH71mteeYvvZaVNmfaG5nsNFuVsWakJaiw6ksADBgwJjTVZ",
+    "5CzH1cbeE5WTSb879t3j3F6EtWpQpC4eTDTQjpXTzhMoy9Nb"
+   ]
+  }
+ ],
+ "end_block": 908,
+ "state_dir": ".localnet/state-20261209-151217"
+}

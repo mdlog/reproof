@@ -1,0 +1,172 @@
+"""The validator neuron.
+
+    reproof validator --network test --netuid N --wallet COLD/HOT --runtime docker
+
+Each round: read the metagraph, send a few tasks (hidden canaries mixed with
+live reports from the intake directory) to randomly chosen miners, verify every
+revealed PoC in the sandbox, update the ledger, and put the weights on chain.
+"""
+from __future__ import annotations
+
+import json
+import os
+import random
+import threading
+import time
+
+from ..chain import Chain, ChainError
+from ..chain_math import weights_by_uid
+from ..corpus import load_corpus
+from ..intake import Intake
+from ..net import HttpMinerClient, endpoint_is_public
+from ..scoring import ScoringParams
+from ..tasks import CanarySampler
+from ..validator.engine import ValidatorCore
+
+
+class ValidatorNeuron:
+    def __init__(self, *, network: str, netuid: int, wallet, runtime: str = "docker", fanout: int = 4,
+                 tasks_per_round: int = 6, canary_share: float = 0.75, state_dir: str = "state",
+                 intake_dir: str | None = None, weights_every_blocks: int = 0, wait_for_weights: bool = False,
+                 allow_private_endpoints: bool | None = None, params: ScoringParams | None = None, log=print):
+        self.chain = Chain(network, persistent=True)
+        self.netuid, self.wallet, self.log = netuid, wallet, log
+        self.hotkey = wallet.hotkey.ss58_address
+        self.tasks_per_round, self.canary_share = tasks_per_round, canary_share
+        self.weights_every_blocks = weights_every_blocks     # extra spacing on top of the subnet's rate limit
+        self.wait_for_weights = wait_for_weights             # block until the rate limit allows (short demos)
+        # Miners on loopback or a private network are contacted only on a local chain, or when asked to.
+        local = network == "local" or network.startswith(("ws://127.", "ws://localhost"))
+        self.allow_private = local if allow_private_endpoints is None else allow_private_endpoints
+        self._skipped: set[str] = set()
+        self._last_weights_error = ""
+        self.rng = random.SystemRandom()       # routing and canary choice must not be predictable
+        self.core = ValidatorCore(params=params or ScoringParams(), runtime=runtime, fanout=fanout, parallel=True,
+                                  rng=self.rng)
+        self.sampler = CanarySampler(load_corpus(), self.rng)
+        self.intake = Intake(intake_dir)
+        self.state_dir = state_dir
+        os.makedirs(os.path.join(state_dir, "verdicts"), exist_ok=True)
+        self._ledger_path = os.path.join(state_dir, "ledger.json")
+        if os.path.exists(self._ledger_path):
+            with open(self._ledger_path) as fh:
+                self.core.ledger.load_json(json.load(fh))
+            log(f"ledger restored: {len(self.core.ledger.miners)} miner(s)")
+        self.rounds = 0
+
+    # --- one round -------------------------------------------------------------
+
+    def round(self) -> dict:
+        peers, owner_hotkey = self.chain.peers(self.netuid)
+        me = next((p for p in peers if p.hotkey == self.hotkey), None)
+        if me is None:
+            raise ChainError(f"validator hotkey {self.hotkey} is not registered on subnet {self.netuid}")
+        clients = []
+        for p in peers:
+            if not p.endpoint or p.hotkey == self.hotkey:
+                continue
+            if not self.allow_private and not endpoint_is_public(p.endpoint):
+                if p.hotkey not in self._skipped:
+                    self._skipped.add(p.hotkey)
+                    self.log(f"uid {p.uid} publishes {p.endpoint}, which is not a public address; skipped "
+                             f"(--allow-private-endpoints to contact it)")
+                continue
+            clients.append(HttpMinerClient(p.hotkey, p.endpoint, self.wallet, uid=p.uid))
+        uid_of = {p.hotkey: p.uid for p in peers}
+        summary = {"round": self.rounds + 1, "block": self.chain.block, "miners": len(clients), "tasks": []}
+        if not clients:
+            self.log("no miner is serving yet")
+            return summary
+
+        queue = self.intake.pending()
+        for _ in range(self.tasks_per_round):
+            source = None
+            if queue and self.rng.random() >= self.canary_share:
+                source = queue.pop(0)
+                task, truth = self.intake.load(source, self.rng)
+            else:
+                task, truth = self.sampler.sample()
+            rec = self.core.run_task(task, truth, clients)
+            row = rec.to_json()
+            row["uids"] = {hk: uid_of.get(hk) for hk in rec.asked}
+            row["unreachable"] = [hk for hk in rec.asked if hk not in rec.scores]
+            self._append("tasks.jsonl", row)
+            if source is not None:                       # a live report: publish the triage result
+                verdict = {"task_id": task.task_id, "source": os.path.basename(source),
+                           **rec.triage(self.core.ledger.skills())}
+                with open(os.path.join(self.state_dir, "verdicts", task.task_id + ".json"), "w") as fh:
+                    json.dump(verdict, fh, indent=1)
+                self.intake.done(source)
+                self.log(f"live report {os.path.basename(source)}: {verdict['status']}")
+            line = "  ".join(f"uid{uid_of.get(hk)}:{ts.verdict.value[:3]}{ts.total:+.2f}" for hk, ts in rec.scores.items())
+            self.log(f"task {task.task_id} {truth.kind:<18} {line or 'no answers'}")
+            summary["tasks"].append(row)
+
+        scores = self.core.close_epoch([c.hotkey for c in clients])
+        self._save_ledger()
+        summary["weights"] = {str(uid_of[hk]): round(w, 5) for hk, w in scores.items()}
+        summary["set_weights"] = self._maybe_set_weights(scores, peers, owner_hotkey, me)
+        self.rounds += 1
+        self._append("rounds.jsonl", {k: v for k, v in summary.items() if k != "tasks"})
+        return summary
+
+    def _maybe_set_weights(self, scores: dict[str, float], peers, owner_hotkey: str, me) -> dict:
+        # The chain knows when this hotkey last set weights, so the spacing survives a restart.
+        limit = int(self.chain.hyperparameters(self.netuid).get("weights_rate_limit", 0))
+        due = me.last_update + max(limit, self.weights_every_blocks) + 1
+        block = self.chain.block
+        if block < due:
+            if not self.wait_for_weights:
+                return {"sent": False, "reason": f"rate limit: {due - block} block(s) to go"}
+            self.chain.client.wait_for_block(due, timeout=600)
+        by_uid = weights_by_uid(scores, {p.hotkey: p.uid for p in peers}, owner_hotkey)
+        try:
+            result = self.chain.set_weights(self.netuid, self.wallet, by_uid)
+        except Exception as e:                           # no permit yet, RPC trouble: try again next round
+            reason = f"{type(e).__name__}: {e}"
+            if reason != self._last_weights_error:       # say it once, not every round
+                self.log(f"set_weights failed: {reason}")
+                self._last_weights_error = reason
+            return {"sent": False, "reason": reason[:300]}
+        self._last_weights_error = ""
+        block = self.chain.block
+        self.log("weights on chain at block %d (%s): %s" % (
+            block, result.extrinsic_id, "  ".join(f"uid{u}={w:.3f}" for u, w in sorted(by_uid.items()))))
+        return {"sent": True, "block": block, "extrinsic": result.extrinsic_id,
+                "weights": {str(u): round(w, 5) for u, w in by_uid.items()}, **(result.data or {})}
+
+    # --- state -----------------------------------------------------------------
+
+    def _append(self, name: str, row: dict) -> None:
+        with open(os.path.join(self.state_dir, name), "a") as fh:
+            fh.write(json.dumps(row, default=str) + "\n")
+
+    def _save_ledger(self) -> None:
+        tmp = self._ledger_path + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump(self.core.ledger.to_json(), fh)
+        os.replace(tmp, self._ledger_path)
+
+    def run(self, *, pause_s: float = 30.0, max_rounds: int = 0, stop: threading.Event | None = None) -> None:
+        stop = stop or threading.Event()
+        failures = 0
+        try:
+            while not stop.is_set() and (max_rounds == 0 or self.rounds < max_rounds):
+                t0 = time.time()
+                try:
+                    self.round()
+                    failures = 0
+                except ChainError:
+                    raise
+                except Exception as e:                   # keep validating through transient failures
+                    failures += 1
+                    self.log(f"round failed ({failures} in a row): {type(e).__name__}: {e}")
+                    if failures >= 5:
+                        raise
+                if max_rounds and self.rounds >= max_rounds:
+                    break
+                stop.wait(max(0.0, pause_s - (time.time() - t0)))
+        except KeyboardInterrupt:
+            pass
+        finally:
+            self.chain.close()

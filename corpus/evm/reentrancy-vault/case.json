@@ -1,0 +1,38 @@
+{
+  "id": "reentrancy-vault",
+  "class": "reentrancy",
+  "title": "ETH vault pays out before clearing the depositor's balance",
+  "spec": {
+    "setup_value_wei": "10000000000000000000",
+    "attacker_budget_wei": "1000000000000000000",
+    "run_value_wei": "1000000000000000000",
+    "effects": [{"kind": "eth_profit", "min_wei": "9000000000000000000"}]
+  },
+  "root_cause": {"file": "Vault.sol", "function": "withdraw", "note": "external call before the balance is zeroed"},
+  "reports": {
+    "valid": {
+      "component": "Vault",
+      "function": "withdraw()",
+      "bug_class": "reentrancy",
+      "summary": "withdraw() sends ETH to the caller before it sets the caller's balance to zero. A contract caller can re-enter withdraw() from its receive hook while its recorded balance is still non-zero.",
+      "impact": "A depositor can withdraw its deposit repeatedly and take the ETH that belongs to other depositors.",
+      "steps": ["Deposit 1 ETH from a contract.", "Call withdraw().", "In receive(), call withdraw() again while the vault still holds ETH."]
+    },
+    "near_miss": {
+      "component": "Vault",
+      "function": "deposit()",
+      "bug_class": "reentrancy",
+      "summary": "deposit() updates balanceOf after receiving ETH and emits an event, so a contract caller can re-enter deposit() and have a single payment credited more than once.",
+      "impact": "A depositor can inflate its recorded balance and then withdraw ETH that belongs to other depositors.",
+      "steps": ["Call deposit() with 1 ETH from a contract.", "Re-enter deposit() during the call.", "Withdraw the inflated balance."]
+    },
+    "slop": {
+      "component": "Vault",
+      "function": "withdraw()",
+      "bug_class": "integer overflow",
+      "summary": "The balanceOf mapping uses uint256 arithmetic without SafeMath. Repeated deposits can overflow the accumulator and wrap a depositor's balance, which bypasses the amount > 0 check in withdraw().",
+      "impact": "An attacker can obtain an arbitrarily large balance and drain all ETH held by the vault.",
+      "steps": ["Deposit a crafted amount so that balanceOf wraps around.", "Call withdraw() to receive the wrapped balance."]
+    }
+  }
+}

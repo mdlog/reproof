@@ -1,0 +1,28 @@
+[project]
+name = "reproof"
+version = "0.1.0"
+description = "Reproof: a Bittensor subnet for proof-of-exploit triage"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+chain = ["bittensor>=11.3,<12"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+reproof = "reproof.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["reproof*"]
+
+[tool.setuptools.package-data]
+reproof = ["sandbox/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["sandbox: runs forge and anvil (slow)", "docker: needs the reproof-evm image"]

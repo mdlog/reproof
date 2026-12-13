@@ -1,0 +1,41 @@
+{
+  "id": "unprotected-initialize",
+  "class": "access-control",
+  "title": "Treasury initialize() can be called again to replace the owner",
+  "spec": {
+    "setup_value_wei": "5000000000000000000",
+    "attacker_budget_wei": "0",
+    "run_value_wei": "0",
+    "effects": [
+      {"kind": "eth_profit", "min_wei": "5000000000000000000"},
+      {"kind": "eth_drained", "of_getter": "target()", "max_remaining_wei": "0"}
+    ]
+  },
+  "root_cause": {"file": "Treasury.sol", "function": "initialize", "note": "no initialized guard"},
+  "reports": {
+    "valid": {
+      "component": "Treasury",
+      "function": "initialize(address)",
+      "bug_class": "missing access control",
+      "summary": "initialize() does not check whether the contract was already initialized. Any account can call it after deployment and set itself as owner.",
+      "impact": "The new owner can call sweep() and take the whole ETH balance of the treasury.",
+      "steps": ["Call initialize(attacker).", "Call sweep(attacker)."]
+    },
+    "near_miss": {
+      "component": "Treasury",
+      "function": "sweep(address)",
+      "bug_class": "missing access control",
+      "summary": "sweep() forwards the full balance to a caller-supplied address and does not restrict who may call it, so any account can redirect the funds.",
+      "impact": "Any account can take the whole ETH balance of the treasury.",
+      "steps": ["Call sweep(attacker) from any account."]
+    },
+    "slop": {
+      "component": "Treasury",
+      "function": "receive()",
+      "bug_class": "reentrancy",
+      "summary": "The receive() function accepts ETH without a reentrancy guard. A malicious sender can re-enter the treasury during a transfer and manipulate the initialized flag before the owner is written.",
+      "impact": "An attacker can take ownership through a reentrant call and drain the treasury.",
+      "steps": ["Send ETH from a contract with a fallback.", "Re-enter during receive() and overwrite the owner."]
+    }
+  }
+}

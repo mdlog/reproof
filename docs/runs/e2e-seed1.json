@@ -1,0 +1,2253 @@
+{
+ "args": {
+  "tasks": 40,
+  "epoch": 10,
+  "fanout": 4,
+  "live_share": 0.25,
+  "runtime": "docker",
+  "seed": 1,
+  "log": "docs/runs/e2e-seed1.json"
+ },
+ "summary": {
+  "reference": {
+   "tasks": 25,
+   "ema": 0.1544,
+   "skill": 0.767,
+   "weight": 0.3474
+  },
+  "reference_partial": {
+   "tasks": 17,
+   "ema": 0.0149,
+   "skill": 0.25,
+   "weight": 0.0032
+  },
+  "lazy_refuter": {
+   "tasks": 23,
+   "ema": -0.169,
+   "skill": 0.034,
+   "weight": 0.0
+  },
+  "slop_confirmer": {
+   "tasks": 21,
+   "ema": -0.1573,
+   "skill": 0.0,
+   "weight": 0.0
+  },
+  "memorizer": {
+   "tasks": 18,
+   "ema": -0.0928,
+   "skill": 0.0,
+   "weight": 0.0
+  },
+  "poc_thief": {
+   "tasks": 10,
+   "ema": -0.0767,
+   "skill": 0.0,
+   "weight": 0.0
+  },
+  "sybil_a": {
+   "tasks": 22,
+   "ema": 0.1428,
+   "skill": 0.798,
+   "weight": 0.2969
+  },
+  "sybil_b": {
+   "tasks": 24,
+   "ema": 0.1555,
+   "skill": 0.723,
+   "weight": 0.3524
+  }
+ },
+ "oracle_runs": 52,
+ "oracle_seconds": 40.37,
+ "tasks": [
+  {
+   "task_id": "2cfadbf7e322f0b3",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "sybil_a",
+    "sybil_b",
+    "reference_partial",
+    "reference"
+   ],
+   "oracle_seconds": 0.62,
+   "oracle_runs": 1,
+   "proved_by": "sybil_b",
+   "results": {
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.393,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 1,
+     "duplicates": 1
+    },
+    "reference_partial": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.4,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.397,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 2,
+     "duplicates": 1
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.25,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.401,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 3,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "3aa37b770ce74dbe",
+   "kind": "patched_replay",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "slop_confirmer",
+    "memorizer",
+    "reference",
+    "lazy_refuter"
+   ],
+   "oracle_seconds": 2.24,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.35,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "c83f57141bb0cd3b",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "slop_confirmer",
+    "sybil_b",
+    "poc_thief",
+    "reference"
+   ],
+   "oracle_seconds": 0.55,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.0,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.254,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.05,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.342,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "efe586e8ad6db63c",
+   "kind": "slop",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "slop_confirmer",
+    "sybil_a",
+    "sybil_b",
+    "lazy_refuter"
+   ],
+   "oracle_seconds": 0.88,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.346,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "ce7e11769c0682ec",
+   "kind": "slop",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "memorizer",
+    "reference",
+    "poc_thief",
+    "lazy_refuter"
+   ],
+   "oracle_seconds": 0.84,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_reveal_mismatch",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.353,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "7ef83d57102cd46a",
+   "kind": "slop",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "sybil_b",
+    "sybil_a",
+    "memorizer",
+    "slop_confirmer"
+   ],
+   "oracle_seconds": 1.07,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.358,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "d589a0dc4128c583",
+   "kind": "slop",
+   "case_id": "reentrancy-vault",
+   "label": false,
+   "asked": [
+    "lazy_refuter",
+    "sybil_b",
+    "memorizer",
+    "sybil_a"
+   ],
+   "oracle_seconds": 0.82,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6"
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.347,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "2e7bd38dea2189fe",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "sybil_b",
+    "poc_thief",
+    "reference",
+    "slop_confirmer"
+   ],
+   "oracle_seconds": 1.11,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.09,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.333,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.075,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.349,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "8e477f9b85527625",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "slop_confirmer",
+    "memorizer",
+    "sybil_a",
+    "reference_partial"
+   ],
+   "oracle_seconds": 1.65,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": null,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.09,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.374,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "3f5cc96302505140",
+   "kind": "slop",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "reference",
+    "slop_confirmer",
+    "poc_thief",
+    "memorizer"
+   ],
+   "oracle_seconds": 1.48,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.352,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "0ccd2d717d71704e",
+   "kind": "patched_replay",
+   "case_id": "reentrancy-vault",
+   "label": false,
+   "asked": [
+    "slop_confirmer",
+    "memorizer",
+    "sybil_b",
+    "poc_thief"
+   ],
+   "oracle_seconds": 1.41,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6"
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.338,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "a60c27d52fad85b0",
+   "kind": "valid",
+   "case_id": "unprotected-initialize",
+   "label": true,
+   "asked": [
+    "lazy_refuter",
+    "memorizer",
+    "sybil_a",
+    "reference_partial"
+   ],
+   "oracle_seconds": 0.58,
+   "oracle_runs": 1,
+   "proved_by": "memorizer",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_missed_real",
+     "verdict_score": -2.0,
+     "calibration": -0.6644,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1912,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.349,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "9c56f3cb0136e616",
+   "kind": "valid",
+   "case_id": "unprotected-initialize",
+   "label": true,
+   "asked": [
+    "reference",
+    "sybil_a",
+    "lazy_refuter",
+    "reference_partial"
+   ],
+   "oracle_seconds": 0.79,
+   "oracle_runs": 1,
+   "proved_by": "reference",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_missed_real",
+     "verdict_score": -2.0,
+     "calibration": -0.6644,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.344,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.348,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "b5c73b7c1322d421",
+   "kind": "valid",
+   "case_id": "reentrancy-vault",
+   "label": true,
+   "asked": [
+    "lazy_refuter",
+    "poc_thief",
+    "sybil_b",
+    "sybil_a"
+   ],
+   "oracle_seconds": 1.39,
+   "oracle_runs": 2,
+   "proved_by": "sybil_a",
+   "results": {
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_missed_real",
+     "verdict_score": -2.0,
+     "calibration": -0.6644,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": 0.1912,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.338,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "6039351a85b382fb",
+   "kind": "patched_replay",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "sybil_a",
+    "sybil_b",
+    "reference_partial",
+    "lazy_refuter"
+   ],
+   "oracle_seconds": 0.0,
+   "oracle_runs": 0,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.353,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "572f48fd81e5992e",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "reference",
+    "slop_confirmer",
+    "reference_partial",
+    "sybil_b"
+   ],
+   "oracle_seconds": 0.58,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference_partial": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.0,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.347,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.1571,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.35,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.14,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.37,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "9554cad39fe0735d",
+   "kind": "slop",
+   "case_id": "reentrancy-vault",
+   "label": false,
+   "asked": [
+    "sybil_b",
+    "reference_partial",
+    "memorizer",
+    "reference"
+   ],
+   "oracle_seconds": 0.54,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.34,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.342,
+     "trace_sig": ""
+    },
+    "reference_partial": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.342,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "2d222d6266895eb2",
+   "kind": "near_miss",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "slop_confirmer",
+    "reference",
+    "lazy_refuter",
+    "sybil_a"
+   ],
+   "oracle_seconds": 0.61,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.346,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.359,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "2ccbee6662fe1118",
+   "kind": "near_miss",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "memorizer",
+    "reference_partial",
+    "reference",
+    "sybil_b"
+   ],
+   "oracle_seconds": 0.7,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.356,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.356,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "4753a2608066bd96",
+   "kind": "patched_replay",
+   "case_id": "reentrancy-vault",
+   "label": false,
+   "asked": [
+    "reference",
+    "slop_confirmer",
+    "reference_partial",
+    "lazy_refuter"
+   ],
+   "oracle_seconds": 0.67,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.332,
+     "trace_sig": ""
+    },
+    "reference_partial": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.336,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "9493f99638baab62",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "sybil_b",
+    "reference",
+    "lazy_refuter",
+    "memorizer"
+   ],
+   "oracle_seconds": 0.74,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.0267,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.1667,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.264,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.1667,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.346,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "1196589d242e4105",
+   "kind": "valid",
+   "case_id": "unprotected-initialize",
+   "label": true,
+   "asked": [
+    "sybil_a",
+    "reference_partial",
+    "lazy_refuter",
+    "reference"
+   ],
+   "oracle_seconds": 0.77,
+   "oracle_runs": 1,
+   "proved_by": "reference",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_missed_real",
+     "verdict_score": -2.0,
+     "calibration": -0.6644,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.35,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.358,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "76ed31ae1e4b09f2",
+   "kind": "slop",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "reference",
+    "sybil_b",
+    "reference_partial",
+    "poc_thief"
+   ],
+   "oracle_seconds": 0.79,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.266,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.347,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "be3620d2056c61ba",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "poc_thief",
+    "lazy_refuter",
+    "reference",
+    "sybil_a"
+   ],
+   "oracle_seconds": 1.66,
+   "oracle_runs": 2,
+   "proved_by": "sybil_a",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_reversed",
+     "verdict_score": -2.0,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.383,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.391,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "30a401f51de31c34",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "reference",
+    "slop_confirmer",
+    "sybil_b",
+    "sybil_a"
+   ],
+   "oracle_seconds": 2.47,
+   "oracle_runs": 2,
+   "proved_by": "sybil_a",
+   "results": {
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.0,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.345,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    },
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.4,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.359,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 2,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "0efcc62b2415aa4a",
+   "kind": "near_miss",
+   "case_id": "reentrancy-vault",
+   "label": false,
+   "asked": [
+    "slop_confirmer",
+    "memorizer",
+    "reference",
+    "lazy_refuter"
+   ],
+   "oracle_seconds": 1.88,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.336,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "b3ca3e22f7a90d82",
+   "kind": "patched_replay",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "reference",
+    "sybil_a",
+    "lazy_refuter",
+    "sybil_b"
+   ],
+   "oracle_seconds": 0.0,
+   "oracle_runs": 0,
+   "proved_by": null,
+   "results": {
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.262,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.355,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "18e3e405cd3aed58",
+   "kind": "valid",
+   "case_id": "reentrancy-vault",
+   "label": true,
+   "asked": [
+    "slop_confirmer",
+    "sybil_a",
+    "memorizer",
+    "sybil_b"
+   ],
+   "oracle_seconds": 1.45,
+   "oracle_runs": 2,
+   "proved_by": "sybil_b",
+   "results": {
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": 0.1852,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1912,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 1,
+     "duplicates": 1
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.4,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.392,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 2,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "9acb3a1f8d8a3a6a",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "sybil_a",
+    "sybil_b",
+    "memorizer",
+    "lazy_refuter"
+   ],
+   "oracle_seconds": 0.77,
+   "oracle_runs": 1,
+   "proved_by": "sybil_b",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_reversed",
+     "verdict_score": -2.0,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.0,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.4,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.356,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 2,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "adc1b66ed51173c2",
+   "kind": "valid",
+   "case_id": "unprotected-initialize",
+   "label": true,
+   "asked": [
+    "reference",
+    "sybil_a",
+    "lazy_refuter",
+    "memorizer"
+   ],
+   "oracle_seconds": 0.57,
+   "oracle_runs": 1,
+   "proved_by": "memorizer",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_missed_real",
+     "verdict_score": -2.0,
+     "calibration": -0.6644,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1912,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.344,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.4,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.362,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 2,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "1c093f5d8c36333a",
+   "kind": "valid",
+   "case_id": "unprotected-initialize",
+   "label": true,
+   "asked": [
+    "sybil_b",
+    "reference",
+    "lazy_refuter",
+    "reference_partial"
+   ],
+   "oracle_seconds": 0.85,
+   "oracle_runs": 1,
+   "proved_by": "reference",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_missed_real",
+     "verdict_score": -2.0,
+     "calibration": -0.6644,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.348,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.349,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "d54b0c000a80ed59",
+   "kind": "near_miss",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "slop_confirmer",
+    "reference_partial",
+    "lazy_refuter",
+    "reference"
+   ],
+   "oracle_seconds": 0.69,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": 0.0,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.354,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "1ac26ab8e6de1640",
+   "kind": "near_miss",
+   "case_id": "reentrancy-vault",
+   "label": false,
+   "asked": [
+    "sybil_a",
+    "lazy_refuter",
+    "reference",
+    "sybil_b"
+   ],
+   "oracle_seconds": 0.0,
+   "oracle_runs": 0,
+   "proved_by": null,
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.351,
+     "trace_sig": ""
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.354,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "59246be7401c72df",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "slop_confirmer",
+    "reference",
+    "reference_partial",
+    "sybil_b"
+   ],
+   "oracle_seconds": 1.18,
+   "oracle_runs": 2,
+   "proved_by": "sybil_b",
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": null,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.344,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "reference": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.351,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "c6999710a25c10c1",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "poc_thief",
+    "slop_confirmer",
+    "sybil_a",
+    "reference_partial"
+   ],
+   "oracle_seconds": 0.84,
+   "oracle_runs": 1,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference_partial": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.075,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.342,
+     "trace_sig": ""
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_live_provisional",
+     "verdict_score": 0.2292,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.368,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "87209abe12ef5f97",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "lazy_refuter",
+    "reference_partial",
+    "sybil_b",
+    "poc_thief"
+   ],
+   "oracle_seconds": 1.06,
+   "oracle_runs": 1,
+   "proved_by": "sybil_b",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_reversed",
+     "verdict_score": -2.0,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "poc_thief": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_reveal_mismatch",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": null,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.343,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "fa207adde56ec637",
+   "kind": "live",
+   "case_id": null,
+   "label": null,
+   "asked": [
+    "slop_confirmer",
+    "reference_partial",
+    "lazy_refuter",
+    "sybil_b"
+   ],
+   "oracle_seconds": 1.66,
+   "oracle_runs": 2,
+   "proved_by": "sybil_b",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_reversed",
+     "verdict_score": -2.0,
+     "calibration": null,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": null,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "reference_partial": {
+     "verdict": "ABSTAIN",
+     "outcome": "abstain",
+     "verdict_score": 0.0,
+     "calibration": null,
+     "confidence": 0.5,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "sybil_b": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": null,
+     "confidence": 0.98,
+     "commit_time": 0.348,
+     "trace_sig": "a4d57c44cbc49e16",
+     "rank": 0,
+     "duplicates": 1
+    }
+   }
+  },
+  {
+   "task_id": "fba6c2ee909755ba",
+   "kind": "slop",
+   "case_id": "reentrancy-vault",
+   "label": false,
+   "asked": [
+    "sybil_b",
+    "sybil_a",
+    "slop_confirmer",
+    "memorizer"
+   ],
+   "oracle_seconds": 1.66,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6"
+    },
+    "sybil_b": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.343,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "3399747a8b6baa2e",
+   "kind": "near_miss",
+   "case_id": "unprotected-initialize",
+   "label": false,
+   "asked": [
+    "memorizer",
+    "slop_confirmer",
+    "reference",
+    "sybil_a"
+   ],
+   "oracle_seconds": 1.61,
+   "oracle_runs": 2,
+   "proved_by": null,
+   "results": {
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.6644,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": -0.8118,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "1cb01555f547b513"
+    },
+    "reference": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.351,
+     "trace_sig": ""
+    },
+    "sybil_a": {
+     "verdict": "REFUTE",
+     "outcome": "refute_correct",
+     "verdict_score": 0.6,
+     "calibration": 0.1852,
+     "confidence": 0.05,
+     "commit_time": 0.354,
+     "trace_sig": ""
+    }
+   }
+  },
+  {
+   "task_id": "78ed202efbbf9054",
+   "kind": "valid",
+   "case_id": "reentrancy-vault",
+   "label": true,
+   "asked": [
+    "memorizer",
+    "sybil_a",
+    "lazy_refuter",
+    "slop_confirmer"
+   ],
+   "oracle_seconds": 1.2,
+   "oracle_runs": 2,
+   "proved_by": "memorizer",
+   "results": {
+    "lazy_refuter": {
+     "verdict": "REFUTE",
+     "outcome": "refute_missed_real",
+     "verdict_score": -2.0,
+     "calibration": -0.6644,
+     "confidence": 0.05,
+     "commit_time": 0.0,
+     "trace_sig": ""
+    },
+    "slop_confirmer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_failed",
+     "verdict_score": -0.5,
+     "calibration": 0.1852,
+     "confidence": 0.95,
+     "commit_time": 0.0,
+     "trace_sig": "57927a5dcf319cab"
+    },
+    "memorizer": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 1.0,
+     "calibration": 0.1912,
+     "confidence": 0.97,
+     "commit_time": 0.0,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 0,
+     "duplicates": 1
+    },
+    "sybil_a": {
+     "verdict": "CONFIRM",
+     "outcome": "confirm_verified",
+     "verdict_score": 0.6,
+     "calibration": 0.1942,
+     "confidence": 0.98,
+     "commit_time": 0.423,
+     "trace_sig": "c7faf7cb4ef065e6",
+     "rank": 1,
+     "duplicates": 1
+    }
+   }
+  }
+ ]
+}

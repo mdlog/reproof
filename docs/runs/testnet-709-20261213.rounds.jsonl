@@ -1,0 +1,180 @@
+{"round": 1, "block": 8652028, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": true, "block": 8652032, "extrinsic": "8652030-0006", "weights": {"1": 1.0}, "reveal_round": 34788722}}
+{"round": 2, "block": 8652032, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 98 block(s) to go"}}
+{"round": 3, "block": 8652034, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 96 block(s) to go"}}
+{"round": 4, "block": 8652037, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 93 block(s) to go"}}
+{"round": 5, "block": 8652040, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 91 block(s) to go"}}
+{"round": 6, "block": 8652042, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 88 block(s) to go"}}
+{"round": 7, "block": 8652045, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 86 block(s) to go"}}
+{"round": 8, "block": 8652047, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 84 block(s) to go"}}
+{"round": 9, "block": 8652050, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 81 block(s) to go"}}
+{"round": 10, "block": 8652052, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 79 block(s) to go"}}
+{"round": 11, "block": 8652054, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 76 block(s) to go"}}
+{"round": 12, "block": 8652057, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 73 block(s) to go"}}
+{"round": 13, "block": 8652059, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 71 block(s) to go"}}
+{"round": 14, "block": 8652062, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 68 block(s) to go"}}
+{"round": 15, "block": 8652064, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 66 block(s) to go"}}
+{"round": 16, "block": 8652067, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 63 block(s) to go"}}
+{"round": 17, "block": 8652070, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 61 block(s) to go"}}
+{"round": 18, "block": 8652072, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 58 block(s) to go"}}
+{"round": 19, "block": 8652075, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 56 block(s) to go"}}
+{"round": 20, "block": 8652077, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 54 block(s) to go"}}
+{"round": 21, "block": 8652080, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 51 block(s) to go"}}
+{"round": 22, "block": 8652082, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 48 block(s) to go"}}
+{"round": 23, "block": 8652085, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 46 block(s) to go"}}
+{"round": 24, "block": 8652087, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 44 block(s) to go"}}
+{"round": 25, "block": 8652090, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 41 block(s) to go"}}
+{"round": 26, "block": 8652092, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 38 block(s) to go"}}
+{"round": 27, "block": 8652095, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 36 block(s) to go"}}
+{"round": 28, "block": 8652097, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 33 block(s) to go"}}
+{"round": 29, "block": 8652100, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 31 block(s) to go"}}
+{"round": 30, "block": 8652102, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 28 block(s) to go"}}
+{"round": 31, "block": 8652105, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 26 block(s) to go"}}
+{"round": 32, "block": 8652107, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 23 block(s) to go"}}
+{"round": 33, "block": 8652109, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 21 block(s) to go"}}
+{"round": 34, "block": 8652112, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 18 block(s) to go"}}
+{"round": 35, "block": 8652115, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 16 block(s) to go"}}
+{"round": 36, "block": 8652117, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 13 block(s) to go"}}
+{"round": 37, "block": 8652119, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 11 block(s) to go"}}
+{"round": 38, "block": 8652122, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 8 block(s) to go"}}
+{"round": 39, "block": 8652125, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 6 block(s) to go"}}
+{"round": 40, "block": 8652127, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 4 block(s) to go"}}
+{"round": 41, "block": 8652129, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 1 block(s) to go"}}
+{"round": 42, "block": 8652132, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": true, "block": 8652136, "extrinsic": "8652134-0007", "weights": {"1": 1.0}, "reveal_round": 34790164}}
+{"round": 43, "block": 8652136, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 99 block(s) to go"}}
+{"round": 44, "block": 8652138, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 96 block(s) to go"}}
+{"round": 45, "block": 8652141, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 94 block(s) to go"}}
+{"round": 46, "block": 8652143, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 91 block(s) to go"}}
+{"round": 47, "block": 8652146, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 89 block(s) to go"}}
+{"round": 48, "block": 8652148, "miners": 1, "weights": {"1": 1.0}, "set_weights": {"sent": false, "reason": "rate limit: 86 block(s) to go"}}
+{"round": 49, "block": 8652151, "miners": 2, "weights": {"1": 0.998, "2": 0.002}, "set_weights": {"sent": false, "reason": "rate limit: 84 block(s) to go"}}
+{"round": 50, "block": 8652153, "miners": 2, "weights": {"1": 0.998, "2": 0.002}, "set_weights": {"sent": false, "reason": "rate limit: 81 block(s) to go"}}
+{"round": 51, "block": 8652156, "miners": 2, "weights": {"1": 0.998, "2": 0.002}, "set_weights": {"sent": false, "reason": "rate limit: 79 block(s) to go"}}
+{"round": 52, "block": 8652158, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 76 block(s) to go"}}
+{"round": 53, "block": 8652161, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 74 block(s) to go"}}
+{"round": 54, "block": 8652163, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 71 block(s) to go"}}
+{"round": 55, "block": 8652166, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 69 block(s) to go"}}
+{"round": 56, "block": 8652168, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 66 block(s) to go"}}
+{"round": 57, "block": 8652171, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 63 block(s) to go"}}
+{"round": 58, "block": 8652173, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 61 block(s) to go"}}
+{"round": 59, "block": 8652176, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 59 block(s) to go"}}
+{"round": 60, "block": 8652178, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 56 block(s) to go"}}
+{"round": 61, "block": 8652181, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 54 block(s) to go"}}
+{"round": 62, "block": 8652183, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 51 block(s) to go"}}
+{"round": 63, "block": 8652186, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 48 block(s) to go"}}
+{"round": 64, "block": 8652188, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 46 block(s) to go"}}
+{"round": 65, "block": 8652191, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 44 block(s) to go"}}
+{"round": 66, "block": 8652193, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 41 block(s) to go"}}
+{"round": 67, "block": 8652196, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 39 block(s) to go"}}
+{"round": 68, "block": 8652198, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 36 block(s) to go"}}
+{"round": 69, "block": 8652201, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 34 block(s) to go"}}
+{"round": 70, "block": 8652203, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 31 block(s) to go"}}
+{"round": 71, "block": 8652206, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 28 block(s) to go"}}
+{"round": 72, "block": 8652208, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 26 block(s) to go"}}
+{"round": 73, "block": 8652211, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 23 block(s) to go"}}
+{"round": 74, "block": 8652213, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 21 block(s) to go"}}
+{"round": 75, "block": 8652216, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 18 block(s) to go"}}
+{"round": 76, "block": 8652218, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 16 block(s) to go"}}
+{"round": 77, "block": 8652221, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 14 block(s) to go"}}
+{"round": 78, "block": 8652223, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 11 block(s) to go"}}
+{"round": 79, "block": 8652226, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 9 block(s) to go"}}
+{"round": 80, "block": 8652228, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 6 block(s) to go"}}
+{"round": 81, "block": 8652231, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 3 block(s) to go"}}
+{"round": 82, "block": 8652233, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 1 block(s) to go"}}
+{"round": 83, "block": 8652236, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": true, "block": 8652240, "extrinsic": "8652238-0005", "weights": {"1": 1.0}, "reveal_round": 34790163}}
+{"round": 84, "block": 8652240, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 99 block(s) to go"}}
+{"round": 85, "block": 8652242, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 96 block(s) to go"}}
+{"round": 86, "block": 8652245, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 94 block(s) to go"}}
+{"round": 87, "block": 8652247, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 91 block(s) to go"}}
+{"round": 88, "block": 8652250, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 89 block(s) to go"}}
+{"round": 89, "block": 8652252, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 86 block(s) to go"}}
+{"round": 90, "block": 8652255, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 83 block(s) to go"}}
+{"round": 91, "block": 8652257, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 81 block(s) to go"}}
+{"round": 92, "block": 8652260, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 78 block(s) to go"}}
+{"round": 93, "block": 8652262, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 76 block(s) to go"}}
+{"round": 94, "block": 8652265, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 73 block(s) to go"}}
+{"round": 95, "block": 8652267, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 71 block(s) to go"}}
+{"round": 96, "block": 8652270, "miners": 2, "weights": {"1": 1.0, "2": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 69 block(s) to go"}}
+{"round": 97, "block": 8652272, "miners": 3, "weights": {"1": 0.998, "2": 0.0, "3": 0.002}, "set_weights": {"sent": false, "reason": "rate limit: 65 block(s) to go"}}
+{"round": 98, "block": 8652275, "miners": 3, "weights": {"1": 0.998, "2": 0.0, "3": 0.002}, "set_weights": {"sent": false, "reason": "rate limit: 63 block(s) to go"}}
+{"round": 99, "block": 8652277, "miners": 3, "weights": {"1": 0.998, "2": 0.0, "3": 0.002}, "set_weights": {"sent": false, "reason": "rate limit: 61 block(s) to go"}}
+{"round": 100, "block": 8652280, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 58 block(s) to go"}}
+{"round": 101, "block": 8652282, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 56 block(s) to go"}}
+{"round": 102, "block": 8652285, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 53 block(s) to go"}}
+{"round": 103, "block": 8652287, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 51 block(s) to go"}}
+{"round": 104, "block": 8652290, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 48 block(s) to go"}}
+{"round": 105, "block": 8652292, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 46 block(s) to go"}}
+{"round": 106, "block": 8652295, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 43 block(s) to go"}}
+{"round": 107, "block": 8652297, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 41 block(s) to go"}}
+{"round": 108, "block": 8652300, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 38 block(s) to go"}}
+{"round": 109, "block": 8652302, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 36 block(s) to go"}}
+{"round": 110, "block": 8652305, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 33 block(s) to go"}}
+{"round": 111, "block": 8652307, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 30 block(s) to go"}}
+{"round": 112, "block": 8652310, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 28 block(s) to go"}}
+{"round": 113, "block": 8652312, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 26 block(s) to go"}}
+{"round": 114, "block": 8652315, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 23 block(s) to go"}}
+{"round": 115, "block": 8652317, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 21 block(s) to go"}}
+{"round": 116, "block": 8652320, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 18 block(s) to go"}}
+{"round": 117, "block": 8652322, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 16 block(s) to go"}}
+{"round": 118, "block": 8652325, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 13 block(s) to go"}}
+{"round": 119, "block": 8652327, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 11 block(s) to go"}}
+{"round": 120, "block": 8652330, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 8 block(s) to go"}}
+{"round": 121, "block": 8652332, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 6 block(s) to go"}}
+{"round": 122, "block": 8652335, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 3 block(s) to go"}}
+{"round": 123, "block": 8652337, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 1 block(s) to go"}}
+{"round": 124, "block": 8652340, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": true, "block": 8652344, "extrinsic": "8652342-0006", "weights": {"1": 1.0}, "reveal_round": 34790162}}
+{"round": 125, "block": 8652344, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 98 block(s) to go"}}
+{"round": 126, "block": 8652346, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 96 block(s) to go"}}
+{"round": 127, "block": 8652349, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 93 block(s) to go"}}
+{"round": 128, "block": 8652351, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 91 block(s) to go"}}
+{"round": 129, "block": 8652354, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 88 block(s) to go"}}
+{"round": 130, "block": 8652356, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 86 block(s) to go"}}
+{"round": 131, "block": 8652359, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 83 block(s) to go"}}
+{"round": 132, "block": 8652361, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 81 block(s) to go"}}
+{"round": 133, "block": 8652364, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 78 block(s) to go"}}
+{"round": 134, "block": 8652367, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 75 block(s) to go"}}
+{"round": 135, "block": 8652369, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 72 block(s) to go"}}
+{"round": 136, "block": 8652371, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 71 block(s) to go"}}
+{"round": 137, "block": 8652374, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 68 block(s) to go"}}
+{"round": 138, "block": 8652376, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 65 block(s) to go"}}
+{"round": 139, "block": 8652379, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 63 block(s) to go"}}
+{"round": 140, "block": 8652381, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 61 block(s) to go"}}
+{"round": 141, "block": 8652384, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 58 block(s) to go"}}
+{"round": 142, "block": 8652386, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 56 block(s) to go"}}
+{"round": 143, "block": 8652389, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 53 block(s) to go"}}
+{"round": 144, "block": 8652391, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 51 block(s) to go"}}
+{"round": 145, "block": 8652394, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 48 block(s) to go"}}
+{"round": 146, "block": 8652396, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 46 block(s) to go"}}
+{"round": 147, "block": 8652399, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 43 block(s) to go"}}
+{"round": 148, "block": 8652401, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 41 block(s) to go"}}
+{"round": 149, "block": 8652404, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 38 block(s) to go"}}
+{"round": 150, "block": 8652407, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 36 block(s) to go"}}
+{"round": 151, "block": 8652409, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 33 block(s) to go"}}
+{"round": 152, "block": 8652411, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 31 block(s) to go"}}
+{"round": 153, "block": 8652414, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 28 block(s) to go"}}
+{"round": 154, "block": 8652416, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 25 block(s) to go"}}
+{"round": 155, "block": 8652419, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 23 block(s) to go"}}
+{"round": 156, "block": 8652421, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 21 block(s) to go"}}
+{"round": 157, "block": 8652424, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 18 block(s) to go"}}
+{"round": 158, "block": 8652427, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 16 block(s) to go"}}
+{"round": 159, "block": 8652429, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 13 block(s) to go"}}
+{"round": 160, "block": 8652431, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 11 block(s) to go"}}
+{"round": 161, "block": 8652434, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 8 block(s) to go"}}
+{"round": 162, "block": 8652436, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 6 block(s) to go"}}
+{"round": 163, "block": 8652439, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 3 block(s) to go"}}
+{"round": 164, "block": 8652441, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": true, "block": 8652446, "extrinsic": "8652444-0006", "weights": {"1": 1.0}, "reveal_round": 34790160}}
+{"round": 165, "block": 8652446, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 98 block(s) to go"}}
+{"round": 166, "block": 8652449, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 95 block(s) to go"}}
+{"round": 167, "block": 8652451, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 93 block(s) to go"}}
+{"round": 168, "block": 8652454, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 91 block(s) to go"}}
+{"round": 169, "block": 8652456, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 88 block(s) to go"}}
+{"round": 170, "block": 8652459, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 86 block(s) to go"}}
+{"round": 171, "block": 8652461, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 83 block(s) to go"}}
+{"round": 172, "block": 8652464, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 80 block(s) to go"}}
+{"round": 173, "block": 8652466, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 78 block(s) to go"}}
+{"round": 174, "block": 8652469, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 76 block(s) to go"}}
+{"round": 175, "block": 8652471, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 73 block(s) to go"}}
+{"round": 176, "block": 8652474, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 71 block(s) to go"}}
+{"round": 177, "block": 8652476, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 68 block(s) to go"}}
+{"round": 178, "block": 8652479, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 66 block(s) to go"}}
+{"round": 179, "block": 8652481, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 63 block(s) to go"}}
+{"round": 180, "block": 8652484, "miners": 3, "weights": {"1": 1.0, "2": 0.0, "3": 0.0}, "set_weights": {"sent": false, "reason": "rate limit: 61 block(s) to go"}}
