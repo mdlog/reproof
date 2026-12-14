@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/reproof-logo-light.svg">
+    <img src="brand/reproof-logo.svg" alt="Reproof" width="240">
+  </picture>
+</p>
+
 # Reproof
 
 A Bittensor subnet that decides whether a bug report is real.
