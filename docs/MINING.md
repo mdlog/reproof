@@ -14,16 +14,54 @@ mining here is for trying the subnet, not for income.
 
 ## What you need
 
-- Linux or macOS with Python 3.10 or newer and git.
+- Linux or macOS with Python 3.10 or newer and git, or Windows 11 through WSL 2
+  (see [One command](#one-command)).
 - Docker, for the sandbox the miner tests its exploits in. Without Docker the
   miner uses Foundry's `forge` and `anvil` from your PATH, with solc 0.8.28
   already installed (builds run offline).
 - **A public IPv4 address and one open TCP port.** The validator connects to
   your miner, not the other way round, and it contacts public addresses only.
-  A VPS is the simplest. At home, forward the port on your router.
+  A VPS is the simplest. At home, forward the port on your router. Some home
+  ISPs share one public address between many customers (CGNAT). If the WAN
+  address on your router's status page differs from `curl https://api.ipify.org`,
+  no port forward will work, and a VPS is the way.
 - A little test TAO for the registration burn: τ0.0005 on 14 December 2026.
   `btcli subnets show 709 --network test` prints the current price. Testnet has
   no faucet; ask in the Bittensor community or the hackathon's channels.
+
+## One command
+
+On Linux (Ubuntu, Debian) or inside WSL 2:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mdlog/reproof/main/scripts/install-miner.sh)
+```
+
+It does the steps below for you:
+- installs what is missing;
+- puts Reproof in `~/reproof` and builds the two sandbox images;
+- creates a wallet (write down the mnemonic it shows);
+- starts the miner with your public address.
+
+Run it again to update and restart. The settings, such as wallet name, port, address and policy, are environment variables listed at the top of [the script](../scripts/install-miner.sh).
+
+On **Windows 11** (22H2 or later), in PowerShell opened with "Run as administrator":
+
+```powershell
+irm https://raw.githubusercontent.com/mdlog/reproof/main/scripts/windows/install-miner.ps1 | iex
+```
+
+[That script](../scripts/windows/install-miner.ps1):
+- installs WSL 2 with Ubuntu, and Docker Desktop, if they are missing;
+- turns on WSL mirrored networking, so the miner inside WSL answers on the PC's own addresses;
+- opens only the miner's port, in the Hyper-V and Windows firewalls;
+- runs the Linux script inside Ubuntu.
+
+Some steps need you: a restart after WSL is installed, a Linux user name, and accepting Docker Desktop's terms. Run the command again after each one. Plain Windows without WSL does not work, because Bittensor's wallet library has no Windows build on PyPI.
+
+A miner on the same local network as a validator that runs with `--allow-private-endpoints` does not need the router. Set `REPROOF_LAN=1` before the command (in PowerShell: `$env:REPROOF_LAN = '1'`), and the miner publishes its LAN address. The testnet validator runs that way.
+
+The Linux script was tested in a clean Ubuntu 24.04 container. The Windows script has not been run on a Windows machine yet.
 
 ## Steps
 
