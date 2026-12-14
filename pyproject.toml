@@ -26,4 +26,5 @@ reproof = ["sandbox/*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["sandbox: runs forge and anvil (slow)", "docker: needs the reproof-evm image"]
+markers = ["sandbox: runs a domain toolchain on the host (forge and anvil, or clang)",
+           "docker: needs a sandbox image (reproof-evm or reproof-c)"]

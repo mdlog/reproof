@@ -1,0 +1,38 @@
+{
+  "id": "image-dims-overflow",
+  "domain": "c",
+  "class": "integer-overflow",
+  "title": "Image size check runs on a 32-bit product that has already wrapped, so the pixel buffer is undersized",
+  "spec": {
+    "runs": 3,
+    "run_timeout_s": 10,
+    "effects": [{"kind": "sanitizer_crash", "type": "heap-buffer-overflow", "in_function": "image_decode", "in_file": "image.c"}]
+  },
+  "root_cause": {"file": "image.c", "function": "image_decode", "note": "stride * height is computed in uint32_t and wraps before the IMAGE_MAX_BYTES check; the scanline loop then writes height * stride bytes"},
+  "reports": {
+    "valid": {
+      "component": "image.c",
+      "function": "image_decode()",
+      "bug_class": "integer overflow leading to heap buffer overflow",
+      "summary": "image_decode() computes total = width * channels * height in 32-bit unsigned arithmetic and only then compares it with IMAGE_MAX_BYTES. Dimensions whose product exceeds 2^32 wrap to a small value that passes the check, malloc(total) returns a small buffer, and the scanline loop memsets height rows of stride bytes into it.",
+      "impact": "Heap buffer overflow with attacker-chosen fill bytes, written past a small allocation.",
+      "steps": ["Send a PIX1 header with width 16, height 0x10000001 and 1 channel.", "total wraps to 16, so a 16-byte buffer is allocated.", "The fill loop writes the second scanline past the end of the buffer."]
+    },
+    "near_miss": {
+      "component": "image.c",
+      "function": "image_pixel_at()",
+      "bug_class": "integer overflow leading to heap buffer overflow",
+      "summary": "image_pixel_at() computes the sample offset as (y * width + x) * channels + c. For large images that index overflows, so a lookup near the bottom-right corner reads outside the pixel buffer.",
+      "impact": "Out-of-bounds heap read when the harness samples the last pixel of a large image.",
+      "steps": ["Send a PIX1 image with large width and height.", "Let the harness call image_pixel_at() on the last pixel.", "The wrapped offset points outside img->pixels."]
+    },
+    "slop": {
+      "component": "image.c",
+      "function": "image_decode()",
+      "bug_class": "heap buffer over-read",
+      "summary": "image_decode() reads the channel count from buf[12] after only checking that the input holds 12 bytes, so a header of exactly 12 bytes makes the decoder read one byte past the input buffer.",
+      "impact": "Out-of-bounds read of the input buffer that can crash the decoder or leak one heap byte into the image.",
+      "steps": ["Send a 12-byte input: 'PIX1', width and height.", "image_decode() reads buf[12]."]
+    }
+  }
+}

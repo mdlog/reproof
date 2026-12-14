@@ -1,0 +1,38 @@
+{
+  "id": "tlv-record-overread",
+  "domain": "c",
+  "class": "heap-buffer-overflow",
+  "title": "Record parser copies the declared payload length without checking the bytes left",
+  "spec": {
+    "runs": 3,
+    "run_timeout_s": 10,
+    "effects": [{"kind": "sanitizer_crash", "type": "heap-buffer-overflow", "in_function": "parse_record", "in_file": "record.c"}]
+  },
+  "root_cause": {"file": "record.c", "function": "parse_record", "note": "the 16-bit length field is trusted; memcpy reads past the end of the input"},
+  "reports": {
+    "valid": {
+      "component": "record.c",
+      "function": "parse_record()",
+      "bug_class": "heap buffer over-read",
+      "summary": "parse_record() reads the 16-bit big-endian length from the record header and copies that many payload bytes with memcpy, but never checks the length against the bytes left in the input buffer. A record whose header declares more payload than the input holds makes memcpy read past the end of the heap buffer.",
+      "impact": "Out-of-bounds heap read: the parser crashes, or copies adjacent heap memory into the record payload where later code checksums and returns it.",
+      "steps": ["Send a 3-byte header with type 0x01 and length 0x0040.", "Follow it with only 4 bytes of payload.", "record_parse_all() calls parse_record(), whose memcpy reads 64 bytes from a 7-byte buffer."]
+    },
+    "near_miss": {
+      "component": "record.c",
+      "function": "record_checksum()",
+      "bug_class": "heap buffer over-read",
+      "summary": "record_checksum() walks r->data for r->len bytes, but the payload buffer is allocated before the length is known to be sane, so the checksum loop can run past the end of the payload allocation for a record with a large declared length.",
+      "impact": "Out-of-bounds heap read in the checksum loop, which crashes the parser or leaks heap memory into the checksum value.",
+      "steps": ["Send a record whose header declares a long payload.", "Let the harness call record_checksum() on the parsed record.", "The loop reads beyond the payload allocation."]
+    },
+    "slop": {
+      "component": "record.c",
+      "function": "record_parse_all()",
+      "bug_class": "integer overflow",
+      "summary": "record_parse_all() advances the offset with off + RECORD_HEADER_LEN + r->len. With a crafted length the sum wraps around size_t, so the offset moves backwards and the parser re-reads earlier records forever, eventually writing past the fixed items[] array.",
+      "impact": "An attacker can loop the parser and overflow the record_set.items array on the stack, corrupting memory.",
+      "steps": ["Send a record with length 0xffff.", "The offset wraps and points back into the buffer.", "Repeat until items[] overflows."]
+    }
+  }
+}

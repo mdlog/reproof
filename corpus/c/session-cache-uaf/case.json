@@ -1,0 +1,38 @@
+{
+  "id": "session-cache-uaf",
+  "domain": "c",
+  "class": "heap-use-after-free",
+  "title": "Session removal frees a node that the lookup cache still points to",
+  "spec": {
+    "runs": 3,
+    "run_timeout_s": 10,
+    "effects": [{"kind": "sanitizer_crash", "type": "heap-use-after-free", "in_function": "session_find", "in_file": "session.c"}]
+  },
+  "root_cause": {"file": "session.c", "function": "session_remove", "note": "the freed node is not cleared from l->last, which session_find() dereferences first"},
+  "reports": {
+    "valid": {
+      "component": "session.c",
+      "function": "session_remove()",
+      "bug_class": "use after free",
+      "summary": "session_find() caches the last session it found in l->last and checks that pointer before walking the list. session_remove() unlinks and frees the matching node but does not clear l->last, so after removing the most recently looked-up session the next lookup reads the id field of freed memory.",
+      "impact": "Heap use-after-free read; if the freed chunk is reused, a lookup returns an attacker-shaped object and the hit counter write lands in unrelated memory.",
+      "steps": ["Add session 7 ('A').", "Look it up once ('H') so it is cached in l->last.", "Delete session 7 ('D').", "Look up session 7 again ('H'): session_find() dereferences the freed node."]
+    },
+    "near_miss": {
+      "component": "session.c",
+      "function": "sessions_clear()",
+      "bug_class": "use after free",
+      "summary": "sessions_clear() frees each node while walking the list and then follows the next pointer of the node it has just freed, so clearing a table with more than one session reads freed memory.",
+      "impact": "Heap use-after-free when the session table is torn down at the end of every request.",
+      "steps": ["Add two sessions.", "Let the harness call sessions_clear().", "The loop reads s->next after free(s)."]
+    },
+    "slop": {
+      "component": "session.c",
+      "function": "session_remove()",
+      "bug_class": "double free",
+      "summary": "session_remove() does not check whether the id is still present before freeing, so removing the same session twice frees the node a second time and corrupts the allocator's free lists.",
+      "impact": "Double free leading to heap corruption and potential code execution.",
+      "steps": ["Add session 1.", "Delete session 1.", "Delete session 1 again."]
+    }
+  }
+}

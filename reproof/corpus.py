@@ -5,7 +5,7 @@ import json
 import os
 from dataclasses import dataclass
 
-from .sandbox.runner import RunResult, run_evm
+from .sandbox.runner import RunResult, run_poc
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "corpus")
 
@@ -19,12 +19,19 @@ contract Exploit {
 }
 """
 
+DOMAINS = ("evm", "c")
+# File suffixes read from a case's snapshot directories (vulnerable/, patched/) and from exploit/.
+_SNAPSHOT_SUFFIXES = {"evm": (".sol",), "c": (".c", ".h")}
+_EXPLOIT_SUFFIXES = {"evm": (".sol",), "c": (".b64",)}
+# A PoC that must not reproduce anything: an exploit that does nothing, or an empty input.
+NOOP_BUNDLES = {"evm": {"Exploit.sol": NOOP_EXPLOIT}, "c": {"poc.b64": ""}}
 
-def _read_dir(path: str) -> dict[str, str]:
+
+def _read_dir(path: str, suffixes: tuple[str, ...] = (".sol",)) -> dict[str, str]:
     out: dict[str, str] = {}
     for base, _, names in os.walk(path):
         for name in sorted(names):
-            if name.endswith(".sol"):
+            if name.endswith(suffixes):
                 full = os.path.join(base, name)
                 with open(full) as fh:
                     out[os.path.relpath(full, path)] = fh.read()
@@ -51,16 +58,19 @@ def load_case(domain: str, case_id: str, root: str = ROOT) -> Case:
         meta = json.load(fh)
     if meta["id"] != case_id:
         raise ValueError(f"{case_id}: case.json id is {meta['id']}")
+    if meta.get("domain", domain) != domain:
+        raise ValueError(f"{case_id}: case.json domain is {meta['domain']}, but the case sits under {domain}/")
     for kind in ("valid", "near_miss", "slop"):
         rep = meta["reports"][kind]
         missing = {"component", "function", "bug_class", "summary", "impact", "steps"} - set(rep)
         if missing:
             raise ValueError(f"{case_id}: report {kind} lacks {sorted(missing)}")
+    snap, expl = _SNAPSHOT_SUFFIXES[domain], _EXPLOIT_SUFFIXES[domain]
     return Case(id=case_id, domain=domain, cls=meta["class"], title=meta["title"], spec=meta["spec"],
                 root_cause=meta["root_cause"], reports=meta["reports"],
-                vulnerable=_read_dir(os.path.join(base, "vulnerable")),
-                patched=_read_dir(os.path.join(base, "patched")),
-                exploit=_read_dir(os.path.join(base, "exploit")))
+                vulnerable=_read_dir(os.path.join(base, "vulnerable"), snap),
+                patched=_read_dir(os.path.join(base, "patched"), snap),
+                exploit=_read_dir(os.path.join(base, "exploit"), expl))
 
 
 def load_corpus(domain: str = "evm", root: str = ROOT) -> list[Case]:
@@ -74,12 +84,13 @@ def verify_case(case: Case, runtime: str = "auto") -> dict[str, RunResult]:
 
     1. the reference exploit reproduces on the vulnerable snapshot;
     2. the same exploit does not reproduce on the patched snapshot;
-    3. an exploit that does nothing does not reproduce on the vulnerable snapshot.
+    3. an exploit that does nothing (for C: an empty input) does not reproduce on the vulnerable snapshot.
     """
+    d = case.domain
     return {
-        "vulnerable+exploit": run_evm(case.vulnerable, case.exploit, case.spec, runtime=runtime),
-        "patched+exploit": run_evm(case.patched, case.exploit, case.spec, runtime=runtime),
-        "vulnerable+noop": run_evm(case.vulnerable, {"Exploit.sol": NOOP_EXPLOIT}, case.spec, runtime=runtime),
+        "vulnerable+exploit": run_poc(d, case.vulnerable, case.exploit, case.spec, runtime=runtime),
+        "patched+exploit": run_poc(d, case.patched, case.exploit, case.spec, runtime=runtime),
+        "vulnerable+noop": run_poc(d, case.vulnerable, NOOP_BUNDLES[d], case.spec, runtime=runtime),
     }
 
 
@@ -90,14 +101,22 @@ def case_ok(results: dict[str, RunResult]) -> bool:
     return all(r.ok and r.reproduced == EXPECTED[k] for k, r in results.items())
 
 
+def _note(r: RunResult) -> str:
+    if r.error:
+        return r.error
+    seen = [e["observed"][0] for e in r.effects if isinstance(e, dict) and e.get("observed")]
+    return seen[0] if seen else ""
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
     ap = argparse.ArgumentParser(description="Check that every corpus case behaves as labelled.")
+    ap.add_argument("--domain", default="evm", choices=list(DOMAINS), help="corpus domain (default: evm)")
     ap.add_argument("--case", action="append", help="case id (repeatable); default: all")
     ap.add_argument("--runtime", default="auto", choices=["auto", "local", "docker"])
     args = ap.parse_args(argv)
-    cases = load_corpus()
+    cases = load_corpus(args.domain)
     if args.case:
         cases = [c for c in cases if c.id in args.case]
     bad = 0
@@ -109,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
         for name, r in results.items():
             mark = "ok " if (r.ok and r.reproduced == EXPECTED[name]) else "BAD"
             print(f"   {mark} {name:<20} reproduced={r.reproduced!s:<5} stage={r.stage:<12} "
-                  f"{r.elapsed_s:>5}s {r.runtime}  {r.error or ''}"[:230])
+                  f"{r.elapsed_s:>5}s {r.runtime}  {_note(r)}"[:230])
     print(f"{len(cases) - bad}/{len(cases)} cases pass")
     return 1 if bad else 0
 

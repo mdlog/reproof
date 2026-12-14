@@ -1,0 +1,38 @@
+{
+  "id": "varint-shift-exponent",
+  "domain": "c",
+  "class": "undefined-behavior",
+  "title": "Varint reader keeps shifting past 63 bits on an over-long encoding",
+  "spec": {
+    "runs": 3,
+    "run_timeout_s": 10,
+    "effects": [{"kind": "sanitizer_crash", "type": "invalid-shift-exponent", "in_function": "varint_read", "in_file": "varint.c"}]
+  },
+  "root_cause": {"file": "varint.c", "function": "varint_read", "note": "no bound on the number of continuation bytes; the 11th byte is shifted by 70 bits, which is undefined for a 64-bit type"},
+  "reports": {
+    "valid": {
+      "component": "varint.c",
+      "function": "varint_read()",
+      "bug_class": "undefined behavior: shift exponent too large",
+      "summary": "varint_read() adds 7 to the shift for every byte with the continuation bit set and never stops at 64 bits. An encoding with ten or more continuation bytes makes it evaluate (uint64_t)(byte & 0x7f) << 70, an oversized shift that is undefined behavior in C.",
+      "impact": "Undefined behavior on attacker input: the compiler may assume the shift is below 64, so the decoded value, and any length or count derived from it, is unpredictable across builds.",
+      "steps": ["Send a packed field with count 1.", "Encode the value with ten 0xFF bytes followed by 0x01.", "varint_read() shifts the eleventh byte by 70 bits."]
+    },
+    "near_miss": {
+      "component": "varint.c",
+      "function": "zigzag_decode()",
+      "bug_class": "undefined behavior: shift exponent too large",
+      "summary": "zigzag_decode() shifts the decoded value and negates the low bit as a signed 64-bit integer, which overflows for values with the top bit set and makes the shift undefined.",
+      "impact": "Undefined behavior when decoding large negative values in a packed field.",
+      "steps": ["Send a packed field with count 1.", "Encode the value 0xFFFFFFFFFFFFFFFF as a 10-byte varint.", "zigzag_decode() overflows."]
+    },
+    "slop": {
+      "component": "varint.c",
+      "function": "varint_read()",
+      "bug_class": "heap buffer over-read",
+      "summary": "varint_read() increments *pos for every continuation byte without comparing it to len, so a truncated varint whose last byte has the continuation bit set makes the reader walk past the end of the input buffer.",
+      "impact": "Out-of-bounds heap read that leaks memory into the decoded values.",
+      "steps": ["Send a single byte 0x80.", "varint_read() reads buf[1], past the end of the input."]
+    }
+  }
+}

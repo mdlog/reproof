@@ -1,0 +1,38 @@
+{
+  "id": "config-key-off-by-one",
+  "domain": "c",
+  "class": "stack-buffer-overflow",
+  "title": "Token copy accepts a token that fills the whole buffer and writes the terminator one byte past it",
+  "spec": {
+    "runs": 3,
+    "run_timeout_s": 10,
+    "effects": [{"kind": "sanitizer_crash", "type": "stack-buffer-overflow", "in_function": "copy_token", "in_file": "config.c"}]
+  },
+  "root_cause": {"file": "config.c", "function": "copy_token", "note": "the length check is n > cap instead of n >= cap; out[n] = '\\0' then writes one byte past the stack buffer"},
+  "reports": {
+    "valid": {
+      "component": "config.c",
+      "function": "copy_token()",
+      "bug_class": "off-by-one stack buffer overflow",
+      "summary": "copy_token() rejects tokens with n > cap, then copies n bytes and writes the NUL terminator at out[n]. A token of exactly cap bytes passes the check, so the terminator lands one byte past the destination. config_apply_line() copies the key into char key[16] on the stack, so a 16-character key overwrites the byte after the buffer.",
+      "impact": "One-byte stack buffer overflow with a NUL byte, which can corrupt the adjacent stack variable or saved state in config_apply_line().",
+      "steps": ["Feed a configuration line whose key is exactly 16 characters, e.g. 'AAAAAAAAAAAAAAAA=1'.", "config_apply_line() calls copy_token(key, 16, line, 16).", "copy_token() writes key[16]."]
+    },
+    "near_miss": {
+      "component": "config.c",
+      "function": "config_load()",
+      "bug_class": "off-by-one stack buffer overflow",
+      "summary": "config_load() copies each line into the 128-byte line buffer on the stack and NUL-terminates it at line[n]. A line of exactly CONFIG_LINE_MAX bytes makes the terminator land one byte past the buffer.",
+      "impact": "One-byte stack overflow in the line reader for every configuration file with a 128-byte line.",
+      "steps": ["Feed a configuration line of exactly 128 bytes.", "config_load() writes line[128]."]
+    },
+    "slop": {
+      "component": "config.c",
+      "function": "config_apply_line()",
+      "bug_class": "integer overflow",
+      "summary": "The port value is parsed with strtol() and stored in a long without range validation, so a very long digit string overflows the conversion and yields a negative or zero port that the server later uses as an array index.",
+      "impact": "Memory corruption through a negative port index, or denial of service.",
+      "steps": ["Feed 'port=99999999999999999999999'.", "strtol() overflows and the port becomes negative."]
+    }
+  }
+}

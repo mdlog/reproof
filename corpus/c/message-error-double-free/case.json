@@ -1,0 +1,38 @@
+{
+  "id": "message-error-double-free",
+  "domain": "c",
+  "class": "double-free",
+  "title": "Checksum failure path frees the message body, then the shared cleanup frees it again",
+  "spec": {
+    "runs": 3,
+    "run_timeout_s": 10,
+    "effects": [{"kind": "sanitizer_crash", "type": "double-free", "in_function": "msg_decode", "in_file": "message.c"}]
+  },
+  "root_cause": {"file": "message.c", "function": "msg_decode", "note": "the checksum branch frees m->body without clearing it and jumps to fail:, where msg_free() frees m->body again"},
+  "reports": {
+    "valid": {
+      "component": "message.c",
+      "function": "msg_decode()",
+      "bug_class": "double free",
+      "summary": "When the trailing checksum does not match, msg_decode() calls free(m->body) and then jumps to the fail: label, which calls msg_free(m). msg_free() frees m->body a second time because the pointer was never set to NULL.",
+      "impact": "Double free of a heap chunk on a path any sender reaches with a wrong checksum byte, which corrupts the allocator state and can be turned into a write primitive.",
+      "steps": ["Send 0xA5, flags 0x00, body length 3, body 'abc'.", "Append a checksum byte of 0x00 (the correct value is 0x26).", "msg_decode() frees the body, then msg_free() frees it again."]
+    },
+    "near_miss": {
+      "component": "message.c",
+      "function": "extract_topic()",
+      "bug_class": "double free",
+      "summary": "With MSG_HAS_TOPIC set and no ':' in the body, extract_topic() fails and msg_decode() takes the error path, where the body buffer that extract_topic() was handed is released twice.",
+      "impact": "Double free reachable by setting the topic flag on a message without a topic separator.",
+      "steps": ["Send a message with flags 0x01 and a body without ':'.", "Use the correct checksum.", "extract_topic() returns NULL and the cleanup frees the body twice."]
+    },
+    "slop": {
+      "component": "message.c",
+      "function": "msg_decode()",
+      "bug_class": "heap buffer over-read",
+      "summary": "msg_decode() trusts the 16-bit body_len from the header and copies that many bytes with memcpy without comparing it to the input length, so a short frame with a large body_len reads past the end of the input.",
+      "impact": "Out-of-bounds heap read that leaks adjacent memory into the message body.",
+      "steps": ["Send 0xA5 0x00 0xFF 0xFF followed by a few bytes.", "memcpy() copies 65535 bytes from the short input."]
+    }
+  }
+}
