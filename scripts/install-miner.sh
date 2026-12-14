@@ -77,14 +77,20 @@ say "installing Python packages (the first time takes a few minutes)"
 .venv/bin/python -m pip install -q --upgrade pip
 .venv/bin/python -m pip install -q -e ".[$extras]"
 
-# 5. Sandbox images
+# 5. Sandbox images. On WSL 2 the build steps use the host's network: with mirrored networking,
+#    containers on Docker's default bridge cannot reach WSL's DNS server.
+[ $wsl -eq 1 ] && export REPROOF_BUILD_NETWORK="${REPROOF_BUILD_NETWORK:-host}"
 for d in evm c; do
   image="reproof-$d:0.1"
   if docker image inspect "$image" >/dev/null 2>&1; then
     say "image $image is already built"
   else
     say "building $image (a few minutes, once)"
-    "docker/reproof-$d/build.sh"
+    if ! "docker/reproof-$d/build.sh"; then
+      [ "${REPROOF_BUILD_NETWORK:-}" = host ] && die "building $image failed"
+      warn "building $image failed; trying again on the host's network (fixes DNS inside build steps)"
+      REPROOF_BUILD_NETWORK=host "docker/reproof-$d/build.sh" || die "building $image failed"
+    fi
   fi
 done
 
