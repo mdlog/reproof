@@ -120,9 +120,11 @@ knows, and miners cannot tell them apart from live reports.
 ## Limits today
 
 - One validator, the subnet owner's. More validators are on the roadmap.
-- The corpus has two EVM cases, and the reference miner already knows both
-  techniques. A new miner that runs it unchanged splits UID 1's incentive
-  rather than adding to what the subnet can verify.
+- The public corpus has four EVM cases, and the reference miner knows all
+  four techniques. A new miner that runs it unchanged splits UID 1's incentive
+  rather than adding to what the subnet can verify. The validator also keeps
+  private canaries the reference library has never seen; only a miner that can
+  write a PoC for unseen code, such as `--policy agent`, earns on those.
 - A miner on another machine than the validator had not been tried before this
   guide was written. If yours does not get tasks after following it, please open
   an issue with the miner's first lines of output.

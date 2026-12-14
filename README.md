@@ -17,17 +17,19 @@ in it is in [`docs/SIMULATION.md`](docs/SIMULATION.md).
 
 | | |
 |---|---|
-| Works today | EVM domain. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime |
+| Works today | EVM domain. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime. Canaries disguised per task, private canaries per validator. `reproof check` for programs that send reports. A miner policy that puts Claude on top of the reference library (`--policy agent`) |
 | On testnet | Subnet 709 since 13 December 2026: one validator and three miners. The reference miner has incentive 1.0, the two adversarial miners 0. Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
-| Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md) |
-| Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). A corpus beyond two cases. The C/C++ domain from the proposal. More than one validator |
+| Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md). On testnet, the validator publishes its own per-miner canary counts, signed with its hotkey, on the status page |
+| Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). A corpus of the proposal's size: four public EVM cases and one private canary today. The C/C++ domain from the proposal. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). The Claude miner has been tested against a stand-in for the API and the real sandbox, not yet against the API itself |
 
 ## How a round works
 
 1. **Task.** The validator picks a hidden canary (a report whose answer it
    knows) or a live report from its intake queue. Miners cannot tell which:
    the same renderer writes true and false reports, and every snapshot carries
-   a fresh salt, so no hash repeats.
+   a fresh salt, so no hash repeats. A canary's contracts also get new names
+   for every task, so a miner cannot recognize a case by name and replay a
+   stored answer: it has to run something.
 2. **Routing.** The task goes to 4 miners drawn at random.
 3. **Commit.** Each miner returns a verdict, a confidence, and a hash binding
    its hotkey, the task, the verdict and the exact exploit bundle.
@@ -117,8 +119,19 @@ reproof validator --network test --netuid <N> --wallet <coldkey>/<hotkey> --runt
 `state/verdicts/`. The validator's ledger is in `state/ledger.json` and
 survives restarts.
 
+`--policy agent` puts Claude on top of the reference library, for reports the
+library cannot reproduce. Claude writes a PoC, the miner runs it in its own
+sandbox and sends it back with the oracle's output until it works or the
+deadline nears, and it confirms only what reproduced. See
+[`docs/MINING.md`](docs/MINING.md).
+
 `--policy lazy_refuter`, `slop_confirmer` and `memorizer` start the adversarial
 miners used in the published runs, so anyone can check that they earn nothing.
+
+A program that receives bug reports sends them with `reproof check submit`,
+reads the verdict with `reproof check wait`, and re-runs a confirmed PoC on its
+own machine with `reproof check replay`: [`docs/CHECK.md`](docs/CHECK.md).
+A second validator, with its own private canaries: [`docs/VALIDATING.md`](docs/VALIDATING.md).
 
 Creating the subnet, funding wallets and what to expect in the first hours are
 in [`docs/TESTNET.md`](docs/TESTNET.md).
@@ -159,32 +172,39 @@ and has not been tested.
 reproof/
   scoring.py            per-task scores, moving average, weights
   commit.py             commit-reveal binding hotkey, task, verdict and bundle
-  tasks.py              canary and live task construction
+  tasks.py              canary and live task construction, per-task disguise
   corpus.py             corpus loader and three-way check of every case
   protocol.py  net.py   wire format; miner HTTP server and validator client
   chain.py              metagraph, registration, serve, set_weights (SDK v11)
   validator/engine.py   one round: route, commit, reveal, verify, score
   neurons/              miner and validator programs
   miners/policies.py    reference miner and the adversarial miners
+  miners/agent.py       Claude on top of the reference library
+  check.py              submit a report to an intake, read and replay the verdict
   sandbox/              oracle script and its Docker/local runner
   sim/                  abstract simulation, experiments, end-to-end run
   localnet.py           subnet lifecycle on a local chain
 corpus/evm/             canary cases: vulnerable code, patched code, exploit, reports
 docker/reproof-evm/     sandbox image
 docs/                   proposal, simulation results, run logs
-status/                 public status page: chain snapshot script, page, role labels
+status/                 public status page: chain snapshot script, page, role labels,
+                        the validator's signed report
 ```
 
 ## Known limits
 
-- The corpus has two cases. That exercises every code path and is far too few
-  for a deployed subnet, where a miner could learn both by heart.
+- The public corpus has four EVM cases, and the testnet validator keeps one
+  more as a private canary. Renaming every canary per task stops a miner from
+  recognizing a case by name, but a miner can still learn four techniques. A
+  deployed subnet needs the proposal's size and private canaries at every
+  validator.
 - Several hotkeys behind one solver still earn about 1.2 times an honest
   miner's return in a 60-miner network (more in a smaller one). Random routing
   reduced this from about 7; it did not remove it.
 - A REFUTE on a live report is an opinion weighted by track record, not a
   proof. Only `confirmed` comes with evidence.
-- One validator. Validator collusion and weight copying are not tested.
+- One validator on testnet. Validator collusion and weight copying are not
+  tested.
 - The effect a live report must show (its spec) is written by whoever runs the
   intake. Deriving it from a program's scope is not automated.
 

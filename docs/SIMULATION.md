@@ -280,11 +280,14 @@ Snapshots: [`runs/slow-chain-20261209.status.jsonl`](runs/slow-chain-20261209.st
 
 ## 6. What is not tested
 
-- **The corpus has two cases.** The abstract simulation assumes fourteen. Two
-  cases are enough to exercise every code path and too few to hide which
-  historical bug a snapshot is; a miner can learn both by heart, patched
-  variants included. The result in 3.5 holds only with a corpus large and
-  varied enough that recognizing the case does not reveal the answer.
+- **The corpus is small.** The abstract simulation assumes fourteen cases.
+  The runs here used two. Since 14 December 2026 there are four public cases,
+  and the testnet validator keeps one more as a private canary. Every canary
+  now reaches miners with new contract names per task, so the memorizer of
+  3.5 no longer recognizes a case by its names (`tests/test_tasks.py`). A
+  miner can still learn four techniques and try them all, which is what the
+  reference miner does. The result in 3.5 holds only with a corpus large and
+  varied enough that knowing the techniques does not reveal the answer.
 - **Whether canaries can be told apart from live reports.** A miner that can
   tell them apart can be accurate on canaries and refute every live report.
   The defences are in place (one report renderer for true and false claims, a
