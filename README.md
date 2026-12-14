@@ -2,6 +2,8 @@
 
 A Bittensor subnet that decides whether a bug report is real.
 
+Site: **https://reproof.mdloglabs.org** · live status: **https://mdlog.github.io/reproof/**
+
 A task is a bug report plus a pinned snapshot of the code it is about. A miner
 answers CONFIRM with a proof-of-concept exploit, REFUTE, or ABSTAIN. The
 validator does not judge the miner's reasoning. It runs the exploit in a
@@ -206,6 +208,7 @@ docker/reproof-c/       C sandbox image (clang 18, ASan, UBSan)
 docs/                   proposal, simulation results, run logs
 status/                 public status page: chain snapshot script, page, role labels,
                         the validator's signed report
+landing/                landing page at https://reproof.mdloglabs.org (Caddy + Cloudflare tunnel on Railway)
 ```
 
 ## Known limits
