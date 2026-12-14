@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from ..commit import bundle_digest, reveal_matches, seal
-from ..sandbox.runner import RunResult, run_evm
+from ..sandbox.runner import RunResult, run_poc
 from ..scoring import Ledger, ScoringParams, score_task
 from ..types import Commit, Reveal, Submission, Task, TaskScore, TaskTruth, Verdict
 
@@ -133,7 +133,7 @@ class ValidatorCore:
         key = (task.snapshot_hash, bundle_digest(bundle))
         if key not in self._cache:
             t0 = time.time()
-            self._cache[key] = run_evm(task.snapshot, bundle, task.spec, runtime=self.runtime)
+            self._cache[key] = run_poc(task.domain, task.snapshot, bundle, task.spec, runtime=self.runtime)
             self.oracle_seconds += time.time() - t0
             self.oracle_runs += 1
         return self._cache[key]

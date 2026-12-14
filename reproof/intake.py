@@ -46,19 +46,20 @@ class Intake:
 def write_examples(directory: str, rng) -> list[str]:
     """Writes sample live reports built from the corpus: for each case, a true report on the vulnerable
     code and a plausible false one on the fixed code. The validator is not told which is which."""
-    from .corpus import load_corpus
+    from .corpus import load_all
     from .tasks import render_report
 
     os.makedirs(directory, exist_ok=True)
     items = []
-    for case in load_corpus():
-        items.append((f"{case.id}-a", case.vulnerable, case.reports["valid"], case.spec))
-        items.append((f"{case.id}-b", case.patched, case.reports["slop"], case.spec))
+    for case in load_all():
+        items.append((case.domain, case.vulnerable, case.reports["valid"], case.spec))
+        items.append((case.domain, case.patched, case.reports["slop"], case.spec))
     rng.shuffle(items)
     paths = []
-    for n, (_, snapshot, claim, spec) in enumerate(items, 1):
+    for n, (domain, snapshot, claim, spec) in enumerate(items, 1):
         path = os.path.join(directory, f"report-{n:03d}.json")
         with open(path, "w") as fh:
-            json.dump({"snapshot": snapshot, "report_md": render_report(claim, rng), "spec": spec}, fh, indent=1)
+            json.dump({"domain": domain, "snapshot": snapshot, "report_md": render_report(claim, rng), "spec": spec},
+                      fh, indent=1)
         paths.append(path)
     return paths

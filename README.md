@@ -17,10 +17,10 @@ in it is in [`docs/SIMULATION.md`](docs/SIMULATION.md).
 
 | | |
 |---|---|
-| Works today | EVM domain. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime. Canaries disguised per task, private canaries per validator. `reproof check` for programs that send reports. A miner policy that puts Claude on top of the reference library (`--policy agent`) |
+| Works today | EVM and C domains. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime. Canaries disguised per task, private canaries per validator. `reproof check` for programs that send reports. A miner policy that puts Claude on top of the reference library (`--policy agent`) |
 | On testnet | Subnet 709 since 13 December 2026: one validator and three miners. The reference miner has incentive 1.0, the two adversarial miners 0. Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
 | Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md). On testnet, the validator publishes its own per-miner canary counts, signed with its hotkey, on the status page |
-| Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). A corpus of the proposal's size: four public EVM cases and one private canary today. The C/C++ domain from the proposal. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). The Claude miner has been tested against a stand-in for the API and the real sandbox, not yet against the API itself |
+| Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). A corpus of the proposal's size: four public EVM cases, six C cases and one private canary today. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). The Claude miner has been tested against a stand-in for the API and the real sandbox, not yet against the API itself |
 
 ## How a round works
 
@@ -78,9 +78,11 @@ Requirements: Python 3.10 or later, Docker, and for the local sandbox runtime
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[chain,dev]"
 docker/reproof-evm/build.sh          # builds the sandbox image reproof-evm:0.1
+docker/reproof-c/build.sh            # builds the C sandbox image reproof-c:0.1
 
 pytest -q                            # unit tests, a few seconds
 reproof corpus --runtime docker      # every corpus case: exploit works, fails on the patch, no-op fails
+reproof corpus --domain c --runtime docker
 reproof sim --seeds 8                # incentive simulations (several minutes)
 reproof e2e --runtime docker         # adversarial run with real PoCs, no chain
 ```
@@ -148,6 +150,10 @@ The wire format is in [`reproof/protocol.py`](reproof/protocol.py).
 
 ## The sandbox and the oracle
 
+There is one oracle per domain. Both are owned by the validator, and both run in Docker.
+
+### EVM
+
 A miner's bundle is Solidity source with a contract `Exploit` and a function
 `run(address setup)`. A snapshot contains a `Setup` contract that deploys the
 target. The oracle ([`reproof/sandbox/evm_oracle.py`](reproof/sandbox/evm_oracle.py)):
@@ -166,6 +172,16 @@ non-root user, and memory, CPU and process limits. Compiler and tools are
 pinned in the image. gVisor can be selected with `REPROOF_DOCKER_RUNTIME=runsc`
 and has not been tested.
 
+### C
+
+A snapshot is C source with a `harness.c` that defines `LLVMFuzzerTestOneInput`, the OSS-Fuzz entry point. A miner's bundle is one file, `poc.b64`: the bytes of a single input, with no code. The oracle ([`reproof/sandbox/c_oracle.py`](reproof/sandbox/c_oracle.py)):
+
+- compiles the snapshot with its own driver under clang 18, ASan and UBSan;
+- runs the input three times;
+- checks that every run dies with the sanitizer crash the spec names (type, function, file), read from a log the program cannot write to.
+
+Nothing a miner sends is compiled. The image is `reproof-c:0.1` (`docker/reproof-c/build.sh`).
+
 ## Layout
 
 ```
@@ -181,11 +197,12 @@ reproof/
   miners/policies.py    reference miner and the adversarial miners
   miners/agent.py       Claude on top of the reference library
   check.py              submit a report to an intake, read and replay the verdict
-  sandbox/              oracle script and its Docker/local runner
+  sandbox/              EVM and C oracle scripts and their Docker/local runner
   sim/                  abstract simulation, experiments, end-to-end run
   localnet.py           subnet lifecycle on a local chain
-corpus/evm/             canary cases: vulnerable code, patched code, exploit, reports
-docker/reproof-evm/     sandbox image
+corpus/evm/ corpus/c/   canary cases: vulnerable code, patched code, exploit or PoC input, reports
+docker/reproof-evm/     EVM sandbox image
+docker/reproof-c/       C sandbox image (clang 18, ASan, UBSan)
 docs/                   proposal, simulation results, run logs
 status/                 public status page: chain snapshot script, page, role labels,
                         the validator's signed report
@@ -193,9 +210,11 @@ status/                 public status page: chain snapshot script, page, role la
 
 ## Known limits
 
-- The public corpus has four EVM cases, and the testnet validator keeps one
-  more as a private canary. Renaming every canary per task stops a miner from
-  recognizing a case by name, but a miner can still learn four techniques. A
+- The public corpus has four EVM cases and six C cases, and the testnet
+  validator keeps one more EVM case as a private canary. Renaming every EVM
+  canary per task stops a miner from recognizing a case by name. C canaries
+  are not renamed yet. A miner can still learn every technique in the public
+  corpus. A
   deployed subnet needs the proposal's size and private canaries at every
   validator.
 - Several hotkeys behind one solver still earn about 1.2 times an honest

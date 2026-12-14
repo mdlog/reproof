@@ -13,7 +13,7 @@ import threading
 import time
 
 from ..chain import Chain, outbound_ip
-from ..corpus import load_corpus
+from ..corpus import load_all, load_corpus
 from ..miners.policies import LazyRefuter, Memorizer, ReferenceMiner, SlopConfirmer
 from ..net import MinerNode, MinerServer, endpoint_is_public
 
@@ -22,10 +22,10 @@ POLICIES = ("reference", "agent", "lazy_refuter", "slop_confirmer", "memorizer")
 
 def build_policy(name: str, runtime: str = "auto"):
     if name == "reference":
-        return ReferenceMiner.from_corpus(load_corpus(), runtime=runtime)
+        return ReferenceMiner.from_corpus(load_all(), runtime=runtime)
     if name == "agent":
         from ..miners.agent import AgentMiner      # imports the Anthropic SDK only when asked for
-        return AgentMiner(ReferenceMiner.from_corpus(load_corpus(), runtime=runtime), runtime=runtime)
+        return AgentMiner(ReferenceMiner.from_corpus(load_all(), runtime=runtime), runtime=runtime)
     if name == "lazy_refuter":
         return LazyRefuter()
     if name == "slop_confirmer":

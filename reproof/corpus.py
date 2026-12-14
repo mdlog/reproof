@@ -79,6 +79,14 @@ def load_corpus(domain: str = "evm", root: str = ROOT) -> list[Case]:
     return [load_case(domain, i, root) for i in ids]
 
 
+DOMAINS = ("evm", "c")
+
+
+def load_all(root: str = ROOT) -> list[Case]:
+    """Every domain's cases under `root`; a domain without a directory contributes none."""
+    return [c for d in DOMAINS if os.path.isdir(os.path.join(root, d)) for c in load_corpus(d, root)]
+
+
 def verify_case(case: Case, runtime: str = "auto") -> dict[str, RunResult]:
     """Every case must pass three checks before it is used as a canary.
 

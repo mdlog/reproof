@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 
 from ..corpus import Case
-from ..sandbox.runner import run_evm
+from ..sandbox.runner import run_poc
 from ..types import Answer, Task, Verdict
 
 _INTERFACE = re.compile(r"interface\s+\w+\s*\{(.*?)\}", re.S)
@@ -22,15 +22,19 @@ class Technique:
     bundle: dict[str, str]
     root_cause: str
     needs: frozenset[str]     # functions the PoC calls on the target; a cheap test of whether it can apply
+    domain: str = "evm"
 
     @classmethod
     def from_case(cls, case: Case) -> "Technique":
         text = "\n".join(case.exploit.values())
         needs = {name for body in _INTERFACE.findall(text) for name in _FUNCTION.findall(body)}
         rc = case.root_cause
-        return cls(case.id, dict(case.exploit), f"{rc['file']}:{rc['function']} ({rc['note']})", frozenset(needs))
+        return cls(case.id, dict(case.exploit), f"{rc['file']}:{rc['function']} ({rc['note']})", frozenset(needs),
+                   case.domain)
 
-    def applies_to(self, snapshot: dict[str, str]) -> bool:
+    def applies_to(self, snapshot: dict[str, str], domain: str = "evm") -> bool:
+        if domain != self.domain:
+            return False
         text = "\n".join(snapshot.values())
         return all(re.search(rf"\b{re.escape(n)}\b", text) for n in self.needs)
 
@@ -51,10 +55,10 @@ class ReferenceMiner:
         return cls([Technique.from_case(c) for c in cases if known is None or c.id in known], runtime)
 
     def solve(self, task: Task) -> Answer:
-        fitting = [t for t in self.techniques if t.applies_to(task.snapshot)]
+        fitting = [t for t in self.techniques if t.applies_to(task.snapshot, task.domain)]
         tried = []
         for tech in fitting:
-            res = run_evm(task.snapshot, tech.bundle, task.spec, runtime=self.runtime)
+            res = run_poc(task.domain, task.snapshot, tech.bundle, task.spec, runtime=self.runtime)
             if res.ok and res.reproduced:
                 return Answer(Verdict.CONFIRM, 0.98, tech.bundle, tech.root_cause,
                               f"Technique {tech.name} reproduces the claimed effect on this snapshot.")

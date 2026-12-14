@@ -52,7 +52,7 @@ def render_report(claim: dict, rng: random.Random) -> str:
                 "repro: " + " -> ".join(s.rstrip(".") for s in steps), "", "impact: " + claim["impact"]]
     else:
         body = [f"## {opener}", "",
-                f"During a review of the contract I identified a {claim['bug_class']} issue affecting `{where}`.",
+                f"During a review of the code I identified a {claim['bug_class']} issue affecting `{where}`.",
                 "", "### Description", claim["summary"], "", "### Proof of concept outline",
                 *[f"Step {i}: {s}" for i, s in enumerate(steps, 1)], "", "### Impact assessment", claim["impact"],
                 "", "### Recommendation", "Please investigate and remediate this issue as soon as possible."]

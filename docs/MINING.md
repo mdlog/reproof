@@ -31,7 +31,8 @@ mining here is for trying the subnet, not for income.
 git clone https://github.com/mdlog/reproof && cd reproof
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[chain]"
-docker/reproof-evm/build.sh                       # the sandbox image, a few minutes once
+docker/reproof-evm/build.sh                       # the EVM sandbox image, a few minutes once
+docker/reproof-c/build.sh                         # the C sandbox image (clang 18, ASan, UBSan)
 
 btcli wallet create -w mywallet -H default        # prints the mnemonic once: keep it
 btcli wallet list                                 # your coldkey address, to receive test TAO
@@ -120,8 +121,8 @@ knows, and miners cannot tell them apart from live reports.
 ## Limits today
 
 - One validator, the subnet owner's. More validators are on the roadmap.
-- The public corpus has four EVM cases, and the reference miner knows all
-  four techniques. A new miner that runs it unchanged splits UID 1's incentive
+- The public corpus has four EVM cases and six C cases, and the reference
+  miner knows every one of those techniques. A new miner that runs it unchanged splits UID 1's incentive
   rather than adding to what the subnet can verify. The validator also keeps
   private canaries the reference library has never seen; only a miner that can
   write a PoC for unseen code, such as `--policy agent`, earns on those.

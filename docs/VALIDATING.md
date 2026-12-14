@@ -19,7 +19,8 @@ Subnet 709 has one validator today, the subnet owner's. A second validator does 
 git clone https://github.com/mdlog/reproof && cd reproof
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[chain]"
-docker/reproof-evm/build.sh                       # the sandbox image, a few minutes once
+docker/reproof-evm/build.sh                       # the EVM sandbox image, a few minutes once
+docker/reproof-c/build.sh                         # the C sandbox image (clang 18, ASan, UBSan)
 
 btcli wallet create -w myval -H default           # prints the mnemonic once: keep it
 btcli subnets register --netuid 709 --network test -w myval -H default

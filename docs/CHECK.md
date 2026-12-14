@@ -76,8 +76,22 @@ The validator reads an intake directory (`reproof validator --intake DIR`) and w
 
 The report and the code go to the miners the validator picked. Do not send code under an embargo you are not allowed to share.
 
+## C and C++ code
+
+Pass `--domain c`. The snapshot is a directory of `.c` and `.h` files. It must include `harness.c`, which defines `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` (the OSS-Fuzz convention) and no `main`. A PoC is the bytes of one input; miners never send code. The spec names the sanitizer crash that would make the report true:
+
+```json
+{"runs": 3, "run_timeout_s": 10,
+ "effects": [{"kind": "sanitizer_crash", "type": "heap-buffer-overflow", "in_function": "parse_record", "in_file": "record.c"}]}
+```
+
+The oracle builds the snapshot with clang 18 under ASan and UBSan. A report counts as confirmed when every run dies with that crash type, and the named function and file are among the top frames inside the snapshot. The details are in [`reproof/sandbox/c_oracle.py`](../reproof/sandbox/c_oracle.py).
+
 ## Limits today
 
-- One domain, EVM, on a pinned toolchain: Solidity 0.8.28, EVM cancun, Foundry without network access.
+- Two domains, on pinned toolchains:
+  - EVM: Solidity 0.8.28, EVM cancun, Foundry without network access.
+  - C: clang 18 with ASan and UBSan.
+- The Claude miner handles EVM only.
 - The intake is a directory on the validator's machine. A hosted intake with authentication is future work.
 - The miners on testnet run the reference policy. That policy confirms only bug classes its technique library already knows. The Claude miner (`--policy agent`, see [MINING.md](MINING.md)) is built to handle reports on code that no library knows.

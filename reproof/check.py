@@ -47,13 +47,19 @@ def validate(item: dict) -> None:
     snap, spec = item.get("snapshot") or {}, item.get("spec") or {}
     if not snap:
         raise CheckError("the snapshot is empty")
-    if item.get("domain", "evm") == "evm" and "Setup.sol" not in snap:
+    domain = item.get("domain", "evm")
+    if domain not in ("evm", "c"):
+        raise CheckError(f"unknown domain {domain!r}: evm or c")
+    if domain == "evm" and "Setup.sol" not in snap:
         raise CheckError("an EVM snapshot needs Setup.sol (`contract Setup` with the getters the spec uses)")
+    if domain == "c" and "harness.c" not in snap:
+        raise CheckError("a C snapshot needs harness.c with LLVMFuzzerTestOneInput and no main()")
     size = sum(len(t.encode()) for t in snap.values())
     if size > MAX_SNAPSHOT_BYTES:
         raise CheckError(f"the snapshot is {size} bytes; the limit is {MAX_SNAPSHOT_BYTES}")
     if not spec.get("effects"):
-        raise CheckError("the spec lists no effects: say which on-chain effect would make the report true")
+        raise CheckError("the spec lists no effects: say which effect (on-chain, or a sanitizer crash) would make "
+                         "the report true")
     if not item.get("report_md", "").strip():
         raise CheckError("the report is empty")
 
@@ -174,8 +180,8 @@ def main(argv: list[str] | None = None) -> int:
             if not v or v.get("status") != "confirmed":
                 raise CheckError(f"{args.id} has no confirmed verdict with a PoC")
             item = load_submission(args.intake, args.id)
-            from .sandbox.runner import run_evm
-            res = run_evm(item["snapshot"], v["poc"], item["spec"], runtime=args.runtime)
+            from .sandbox.runner import run_poc
+            res = run_poc(item.get("domain", "evm"), item["snapshot"], v["poc"], item["spec"], runtime=args.runtime)
             print(f"{args.id}: {'REPRODUCED' if res.ok and res.reproduced else 'NOT reproduced'} "
                   f"on this machine ({res.runtime}, stage {res.stage}, {res.elapsed_s:.1f} s)")
             for e in res.effects:

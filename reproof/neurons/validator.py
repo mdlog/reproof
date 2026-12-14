@@ -17,7 +17,7 @@ import time
 
 from ..chain import Chain, ChainError
 from ..chain_math import weights_by_uid
-from ..corpus import load_corpus
+from ..corpus import load_all, load_corpus
 from ..intake import Intake
 from ..net import HttpMinerClient, endpoint_is_public
 from ..scoring import ScoringParams
@@ -43,7 +43,7 @@ def canary_cases(private_dir: str | None, log=print) -> list:
     machine: no miner can have stored their answers, so they measure whether a miner can solve a report
     it has not seen. Their digests are logged so the set can be published and checked after the fact.
     """
-    cases = load_corpus()
+    cases = load_all()
     if private_dir:
         for domain in sorted(d for d in os.listdir(private_dir) if os.path.isdir(os.path.join(private_dir, d))):
             private = load_corpus(domain, root=private_dir)
