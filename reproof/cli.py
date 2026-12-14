@@ -61,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--allow-private-endpoints", action="store_true", default=None,
                    help="also contact miners that publish a loopback or private address (always on for --network local)")
     v.add_argument("--intake", default=None, help="directory with live reports (see reproof/intake.py)")
+    v.add_argument("--private-corpus", default=None,
+                   help="directory of canary cases kept on this machine only (<dir>/<domain>/<case id>/)")
 
     if argv and argv[0] in ("corpus", "sim", "e2e", "localnet", "subnet"):
         if argv[0] == "corpus":
@@ -88,7 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         ValidatorNeuron(network=args.network, netuid=args.netuid, wallet=wallet, runtime=args.runtime,
                         fanout=args.fanout, tasks_per_round=args.tasks_per_round, canary_share=args.canary_share,
                         state_dir=args.state_dir, intake_dir=args.intake, weights_every_blocks=args.weights_every,
-                        allow_private_endpoints=args.allow_private_endpoints, log=_log).run(pause_s=args.pause, max_rounds=args.rounds)
+                        allow_private_endpoints=args.allow_private_endpoints, private_corpus=args.private_corpus,
+                        log=_log).run(pause_s=args.pause, max_rounds=args.rounds)
     return 0
 
 

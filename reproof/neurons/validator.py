@@ -8,6 +8,7 @@ revealed PoC in the sandbox, update the ledger, and put the weights on chain.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import random
@@ -24,11 +25,40 @@ from ..tasks import CanarySampler
 from ..validator.engine import ValidatorCore
 
 
+def case_digest(case) -> str:
+    """sha256 over a case's files and metadata: published at start so a private canary set can be revealed later
+    and checked against what the validator actually used."""
+    h = hashlib.sha256()
+    for part in (case.vulnerable, case.patched, case.exploit):
+        for path in sorted(part):
+            h.update(path.encode() + b"\0" + part[path].encode() + b"\0")
+    h.update(json.dumps({"spec": case.spec, "reports": case.reports}, sort_keys=True).encode())
+    return h.hexdigest()
+
+
+def canary_cases(private_dir: str | None, log=print) -> list:
+    """The public corpus in the repository, plus the validator's private canaries if it has any.
+
+    Private canaries have the same layout (`<dir>/<domain>/<case id>/`) and never leave the validator's
+    machine: no miner can have stored their answers, so they measure whether a miner can solve a report
+    it has not seen. Their digests are logged so the set can be published and checked after the fact.
+    """
+    cases = load_corpus()
+    if private_dir:
+        for domain in sorted(d for d in os.listdir(private_dir) if os.path.isdir(os.path.join(private_dir, d))):
+            private = load_corpus(domain, root=private_dir)
+            for c in private:
+                log(f"private canary {domain}/{c.id} sha256 {case_digest(c)}")
+            cases += private
+    return cases
+
+
 class ValidatorNeuron:
     def __init__(self, *, network: str, netuid: int, wallet, runtime: str = "docker", fanout: int = 4,
                  tasks_per_round: int = 6, canary_share: float = 0.75, state_dir: str = "state",
                  intake_dir: str | None = None, weights_every_blocks: int = 0, wait_for_weights: bool = False,
-                 allow_private_endpoints: bool | None = None, params: ScoringParams | None = None, log=print):
+                 allow_private_endpoints: bool | None = None, params: ScoringParams | None = None,
+                 private_corpus: str | None = None, log=print):
         self.chain = Chain(network, persistent=True)
         self.netuid, self.wallet, self.log = netuid, wallet, log
         self.hotkey = wallet.hotkey.ss58_address
@@ -43,7 +73,7 @@ class ValidatorNeuron:
         self.rng = random.SystemRandom()       # routing and canary choice must not be predictable
         self.core = ValidatorCore(params=params or ScoringParams(), runtime=runtime, fanout=fanout, parallel=True,
                                   rng=self.rng)
-        self.sampler = CanarySampler(load_corpus(), self.rng)
+        self.sampler = CanarySampler(canary_cases(private_corpus, log), self.rng)
         self.intake = Intake(intake_dir)
         self.state_dir = state_dir
         os.makedirs(os.path.join(state_dir, "verdicts"), exist_ok=True)

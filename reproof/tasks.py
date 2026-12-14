@@ -7,6 +7,7 @@ repeats, and task ids are random.
 from __future__ import annotations
 
 import random
+import re
 import secrets
 from dataclasses import dataclass
 
@@ -58,6 +59,72 @@ def render_report(claim: dict, rng: random.Random) -> str:
     return "\n".join(body) + "\n"
 
 
+# --- disguise -----------------------------------------------------------------------------------
+# A canary is a known case. Without a disguise a miner could recognise it by its contract or file
+# names and replay a stored answer. Every canary therefore gets new, ordinary-looking names for the
+# contracts, interfaces and libraries of the target and for the files that hold them, applied the same
+# way to the report. Function names stay: they are the target's ABI, which a PoC calls through its own
+# interfaces, and the oracle calls `Setup` by its fixed name and getters. Live reports are not
+# disguised; their names are already whatever the reporter's code uses, and the generated names are
+# chosen to look like real ones, so the disguise does not mark a task as a canary.
+_NAME_HEADS = ("Stake", "Yield", "Swap", "Lend", "Vault", "Pool", "Bridge", "Escrow", "Reserve", "Credit", "Fee",
+               "Reward", "Bond", "Margin", "Loan", "Asset", "Share", "Index", "Pair", "Token", "Treasury", "Fund",
+               "Vote", "Claim", "Oracle", "Price", "Liquidity", "Deposit", "Collateral", "Auction")
+_NAME_TAILS = ("Pool", "Vault", "Router", "Market", "Manager", "Controller", "Registry", "Ledger", "Escrow", "Bank",
+               "Hub", "Gateway", "Keeper", "Distributor", "Minter", "Locker", "Book", "Desk", "Engine", "Module",
+               "Treasury", "Exchange", "Factory", "Token", "Store", "Center", "Portal", "Agent", "Core", "Wallet")
+_DECL = re.compile(r"^\s*(?:abstract\s+)?(?:contract|interface|library)\s+([A-Za-z_]\w*)", re.M)
+_KEEP = {"Setup"}                                  # the oracle deploys `Setup` from Setup.sol by name
+
+
+def _fresh_name(rng: random.Random, taken: set[str]) -> str:
+    for _ in range(200):
+        head, tail = rng.choice(_NAME_HEADS), rng.choice(_NAME_TAILS)
+        if head == tail:
+            continue
+        name = head + tail
+        if name not in taken:
+            return name
+    raise RuntimeError("no fresh contract name left")
+
+
+def disguise_names(files: dict[str, str], rng: random.Random) -> dict[str, str]:
+    """old name -> new name for every contract, interface and library declared in an EVM snapshot, except Setup."""
+    declared = sorted({m.group(1) for text in files.values() for m in _DECL.finditer(text)} - _KEEP)
+    words = {w for text in files.values() for w in re.findall(r"[A-Za-z_]\w*", text)}
+    taken = set(words) | _KEEP
+    mapping = {}
+    for old in declared:
+        new = _fresh_name(rng, taken)
+        taken.add(new)
+        mapping[old] = new
+    return mapping
+
+
+def _rename_text(text: str, mapping: dict[str, str]) -> str:
+    if not mapping:
+        return text
+    pattern = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(mapping, key=len, reverse=True)) + r")\b")
+    return pattern.sub(lambda m: mapping[m.group(1)], text)
+
+
+def apply_disguise(files: dict[str, str], mapping: dict[str, str]) -> dict[str, str]:
+    """Renames identifiers in every file, and a file named after a renamed contract (imports follow)."""
+    out = {}
+    for path, text in files.items():
+        head, _, name = path.rpartition("/")
+        stem, dot, ext = name.partition(".")
+        new_name = (mapping.get(stem, stem) + dot + ext) if dot else name
+        out[(head + "/" if head else "") + new_name] = _rename_text(text, mapping)
+    return out
+
+
+def disguise_claim(claim: dict, mapping: dict[str, str]) -> dict:
+    return {k: ([_rename_text(s, mapping) for s in v] if isinstance(v, list)
+                else _rename_text(v, mapping) if isinstance(v, str) else v)
+            for k, v in claim.items()}
+
+
 def salt_snapshot(files: dict[str, str], rng: random.Random) -> dict[str, str]:
     """Adds a per-task build tag to every file, so a snapshot's hash cannot be matched against earlier rounds."""
     tag = f"{rng.getrandbits(64):016x}"
@@ -68,12 +135,17 @@ def new_task_id() -> str:
     return secrets.token_hex(8)
 
 
-def canary_task(case: Case, kind: str, rng: random.Random) -> tuple[Task, TaskTruth]:
+def canary_task(case: Case, kind: str, rng: random.Random, disguise: bool = True) -> tuple[Task, TaskTruth]:
     which, report, label = CANARY_KINDS[kind]
-    snap = salt_snapshot(case.vulnerable if which == "vulnerable" else case.patched, rng)
+    files = case.vulnerable if which == "vulnerable" else case.patched
+    claim = case.reports[report]
+    if disguise and case.domain == "evm":
+        mapping = disguise_names(files, rng)
+        files, claim = apply_disguise(files, mapping), disguise_claim(claim, mapping)
+    snap = salt_snapshot(files, rng)
     tid = new_task_id()
     task = Task(task_id=tid, domain=case.domain, snapshot=snap, snapshot_hash=snapshot_hash(snap),
-                report_md=render_report(case.reports[report], rng), spec=case.spec)
+                report_md=render_report(claim, rng), spec=case.spec)
     return task, TaskTruth(task_id=tid, kind=kind, label=label, case_id=case.id)
 
 
