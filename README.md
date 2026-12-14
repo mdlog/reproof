@@ -18,7 +18,7 @@ in it is in [`docs/SIMULATION.md`](docs/SIMULATION.md).
 | | |
 |---|---|
 | Works today | EVM domain. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime |
-| On testnet | Subnet 709 since 13 December 2026: one validator and three miners. The reference miner has incentive 1.0, the two adversarial miners 0. See [`docs/TESTNET.md`](docs/TESTNET.md) |
+| On testnet | Subnet 709 since 13 December 2026: one validator and three miners. The reference miner has incentive 1.0, the two adversarial miners 0. Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
 | Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md) |
 | Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. A corpus beyond two cases. The C/C++ domain from the proposal. More than one validator |
 
@@ -169,6 +169,7 @@ reproof/
 corpus/evm/             canary cases: vulnerable code, patched code, exploit, reports
 docker/reproof-evm/     sandbox image
 docs/                   proposal, simulation results, run logs
+status/                 public status page: chain snapshot script, page, role labels
 ```
 
 ## Known limits

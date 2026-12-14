@@ -27,6 +27,12 @@ multiplies the price by that.
 Reproof runs on testnet as **subnet 709**, registered on 13 December 2026 in
 extrinsic `8651379-0006` and activated in `8651382-0007`.
 
+Public explorers index mainnet only, so the subnet has its own status page:
+https://mdlog.github.io/reproof/. A GitHub Actions workflow
+(`.github/workflows/status-page.yml`) reads the subnet from the public RPC every
+30 minutes with the same code as `reproof subnet status` (`status/snapshot.py`)
+and publishes it with GitHub Pages; the history keeps every snapshot.
+
 ## 1. Wallets
 
 One owner wallet whose hotkey becomes UID 0 and runs the validator, and one

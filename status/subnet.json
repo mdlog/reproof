@@ -1,0 +1,26 @@
+{
+  "network": "test",
+  "netuid": 709,
+  "rpc": "wss://test.finney.opentensor.ai:443",
+  "registered": "13 December 2026, extrinsic 8651379-0006",
+  "activated": "extrinsic 8651382-0007",
+  "seed": "docs/runs/testnet-709-20261213.status.jsonl",
+  "roles": {
+    "5EFb7uMiWZSygfZWaTYfVdUsDdrr4iDFAyS7vHFuuxwGiyBd": {
+      "label": "validator",
+      "note": "subnet owner's hotkey; re-runs every exploit in a sandbox and sets weights"
+    },
+    "5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw": {
+      "label": "reference miner",
+      "note": "answers with a working exploit, or refutes"
+    },
+    "5DPSqDw17FUnqD9UovzBtjn1rtypkK9wqJHw5q5UayCHXMHi": {
+      "label": "always refute",
+      "note": "adversarial: refutes every report"
+    },
+    "5FS4XrMnAKd88pwSD9L8XjkyziZjGz9H6eZAe2hseyJd6Exh": {
+      "label": "always confirm",
+      "note": "adversarial: confirms every report with an exploit that looks the part and does nothing"
+    }
+  }
+}
