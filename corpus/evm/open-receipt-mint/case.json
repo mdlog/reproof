@@ -1,0 +1,41 @@
+{
+  "id": "open-receipt-mint",
+  "class": "access-control",
+  "title": "Staking receipt token lets any account mint receipts that the pool redeems for ETH",
+  "spec": {
+    "setup_value_wei": "10000000000000000000",
+    "attacker_budget_wei": "0",
+    "run_value_wei": "0",
+    "effects": [
+      {"kind": "eth_profit", "min_wei": "10000000000000000000"},
+      {"kind": "eth_drained", "of_getter": "target()", "max_remaining_wei": "0"}
+    ]
+  },
+  "root_cause": {"file": "StakedEther.sol", "function": "mint", "note": "mint() has no caller check; burn() restricts itself to the pool but mint() does not"},
+  "reports": {
+    "valid": {
+      "component": "StakedEther",
+      "function": "mint(address,uint256)",
+      "bug_class": "missing access control",
+      "summary": "StakedEther.mint() does not check the caller. Only the staking pool is meant to mint receipts, and burn() enforces that, but any account can call mint() and create receipts for any address without staking ETH.",
+      "impact": "An attacker mints receipts for free and redeems them through StakingPool.unstake(), taking all the ETH that stakers deposited.",
+      "steps": ["Read the receipt token address from StakingPool.receipt().", "Call StakedEther.mint(attacker, pool balance).", "Call StakingPool.unstake(pool balance)."]
+    },
+    "near_miss": {
+      "component": "StakingPool",
+      "function": "unstake(uint256)",
+      "bug_class": "missing access control",
+      "summary": "StakingPool.unstake() pays `amount` ETH to whoever calls it and never compares `amount` with the caller's receipt balance. The burn is delegated to the token contract, which the pool trusts blindly.",
+      "impact": "Any account can call unstake() with the pool's whole balance and take all the ETH that stakers deposited.",
+      "steps": ["Call StakingPool.unstake(address(pool).balance) from an account that holds no receipts.", "Receive the pool's ETH."]
+    },
+    "slop": {
+      "component": "StakingPool",
+      "function": "unstake(uint256)",
+      "bug_class": "reentrancy",
+      "summary": "unstake() sends ETH with a low-level call and has no nonReentrant modifier. A contract staker can re-enter unstake() from its receive hook before its receipts are burned and be paid several times for the same receipts.",
+      "impact": "A staker can withdraw its stake repeatedly and drain the ETH of every other staker.",
+      "steps": ["Stake 1 ETH from a contract.", "Call unstake(1 ether).", "Re-enter unstake(1 ether) from receive() until the pool is empty."]
+    }
+  }
+}

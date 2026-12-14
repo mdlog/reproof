@@ -1,0 +1,41 @@
+{
+  "id": "unchecked-transfer-return",
+  "class": "unchecked-return-value",
+  "title": "Pledge book records pledges even when the token transfer returned false",
+  "spec": {
+    "setup_value_wei": "0",
+    "attacker_budget_wei": "0",
+    "run_value_wei": "0",
+    "effects": [
+      {"kind": "erc20_profit", "token_getter": "token()", "min": "400000000000000000000000"},
+      {"kind": "erc20_drained", "token_getter": "token()", "of_getter": "target()", "max_remaining": "0"}
+    ]
+  },
+  "root_cause": {"file": "PledgeBook.sol", "function": "pledge", "note": "return value of gld.transferFrom is ignored; GLD returns false instead of reverting"},
+  "reports": {
+    "valid": {
+      "component": "PledgeBook",
+      "function": "pledge(uint256)",
+      "bug_class": "unchecked return value",
+      "summary": "pledge() calls gld.transferFrom() and ignores its return value. GLD does not revert on a failed transfer; it returns false. A caller with no GLD and no allowance gets a pledge recorded although no tokens moved.",
+      "impact": "An attacker records a pledge equal to the book's whole GLD balance without paying, then retracts it and takes every member's pledged GLD.",
+      "steps": ["Call pledge(book's GLD balance) from an account that holds no GLD.", "Call retract(same amount)."]
+    },
+    "near_miss": {
+      "component": "PledgeBook",
+      "function": "retract(uint256)",
+      "bug_class": "unchecked return value",
+      "summary": "retract() reduces pledgedBy and then calls gld.transfer(), but GLD signals failure by returning false, and the book does not act on a false return. A member can retract more than it pledged and the accounting silently diverges from the book's real GLD balance.",
+      "impact": "A member can retract more GLD than it pledged and take the pledges of other members.",
+      "steps": ["Pledge a small amount of GLD.", "Call retract() with an amount larger than the pledge.", "Repeat until the book's GLD is gone."]
+    },
+    "slop": {
+      "component": "LegacyToken",
+      "function": "transferFrom(address,address,uint256)",
+      "bug_class": "integer underflow",
+      "summary": "transferFrom() subtracts the value from the allowance and the balance without SafeMath. When the allowance is smaller than the value, the subtraction wraps around and grants the spender an almost unlimited allowance.",
+      "impact": "Any account can obtain an unlimited allowance over the pledge book's GLD and move all of it.",
+      "steps": ["Call transferFrom(book, attacker, 1) with no allowance so that the allowance wraps.", "Call transferFrom(book, attacker, book balance)."]
+    }
+  }
+}
