@@ -97,7 +97,7 @@ class Chain:
             if cost + REGISTRATION_MARGIN_TAO <= balance:
                 break
             log(f"registration on subnet {netuid} costs {cost:.4f} TAO and coldkey {coldkey} holds {balance:.4f}; "
-                f"waiting for the price to come down")
+                f"waiting until it holds {cost + REGISTRATION_MARGIN_TAO:.4f} (send it test TAO) or the price comes down")
             time.sleep(poll_s)
         if self.client.is_fast_blocks():
             # The SDK sends registrations through the MEV shield, whose inner transaction lives for 8 blocks.
