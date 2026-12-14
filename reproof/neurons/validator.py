@@ -123,6 +123,11 @@ class ValidatorNeuron:
             self._append("tasks.jsonl", row)
             if source is not None:                       # a live report: publish the triage result
                 verdict = {"task_id": task.task_id, "source": os.path.basename(source),
+                           "queued_at": round(os.path.getmtime(source), 1), "judged_at": round(time.time(), 1),
+                           "block": self.chain.block, "miners_asked": len(rec.asked),
+                           "answers": {v: sum(ts.verdict.value == v for ts in rec.scores.values())
+                                       for v in ("CONFIRM", "REFUTE", "ABSTAIN")},
+                           "oracle_seconds": round(rec.oracle_seconds, 2),
                            **rec.triage(self.core.ledger.skills())}
                 with open(os.path.join(self.state_dir, "verdicts", task.task_id + ".json"), "w") as fh:
                     json.dump(verdict, fh, indent=1)

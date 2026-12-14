@@ -1,0 +1,201 @@
+"""`reproof check`: hand a bug report to a validator's intake and read back what the subnet decided.
+
+    reproof check submit --intake DIR --snapshot DIR --report REPORT.md --spec SPEC.json
+    reproof check status ID --intake DIR --state DIR
+    reproof check wait   ID --intake DIR --state DIR [--timeout 3600] [--out DIR]
+    reproof check replay ID --intake DIR --state DIR      re-run the subnet's PoC in your own sandbox
+
+The intake is a directory the validator reads (`reproof validator --intake DIR`). The verdict lands in
+the validator's `<state>/verdicts/`. `replay` is for a program that does not want to trust the
+validator: it runs the attached PoC against the submitted snapshot, under the same spec, on this machine.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import re
+import secrets
+import sys
+import time
+
+from .sandbox.runner import MAX_SNAPSHOT_BYTES
+
+TEXT_SUFFIXES = {"evm": (".sol",), "c": (".c", ".h", ".cc", ".cpp", ".hpp")}
+
+
+class CheckError(Exception):
+    pass
+
+
+def read_snapshot(path: str, domain: str = "evm") -> dict[str, str]:
+    suffixes = TEXT_SUFFIXES.get(domain, (".sol",))
+    files: dict[str, str] = {}
+    for base, dirs, names in os.walk(path):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        for name in sorted(names):
+            if name.startswith(".") or not name.endswith(suffixes):
+                continue
+            full = os.path.join(base, name)
+            with open(full, encoding="utf-8") as fh:
+                files[os.path.relpath(full, path).replace(os.sep, "/")] = fh.read()
+    return files
+
+
+def validate(item: dict) -> None:
+    snap, spec = item.get("snapshot") or {}, item.get("spec") or {}
+    if not snap:
+        raise CheckError("the snapshot is empty")
+    if item.get("domain", "evm") == "evm" and "Setup.sol" not in snap:
+        raise CheckError("an EVM snapshot needs Setup.sol (`contract Setup` with the getters the spec uses)")
+    size = sum(len(t.encode()) for t in snap.values())
+    if size > MAX_SNAPSHOT_BYTES:
+        raise CheckError(f"the snapshot is {size} bytes; the limit is {MAX_SNAPSHOT_BYTES}")
+    if not spec.get("effects"):
+        raise CheckError("the spec lists no effects: say which on-chain effect would make the report true")
+    if not item.get("report_md", "").strip():
+        raise CheckError("the report is empty")
+
+
+def submit(intake: str, item: dict, name: str = "report") -> str:
+    validate(item)
+    slug = re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-")[:40] or "report"
+    sid = f"{slug}-{secrets.token_hex(4)}"
+    os.makedirs(intake, exist_ok=True)
+    tmp = os.path.join(intake, f".{sid}.tmp")
+    with open(tmp, "w") as fh:
+        json.dump(item, fh, indent=1)
+    os.replace(tmp, os.path.join(intake, sid + ".json"))      # the validator never sees a half-written file
+    return sid
+
+
+def find_verdict(state: str, sid: str) -> dict | None:
+    for path in glob.glob(os.path.join(state, "verdicts", "*.json")):
+        with open(path) as fh:
+            v = json.load(fh)
+        if v.get("source") == sid + ".json":
+            return v
+    return None
+
+
+def status(intake: str, state: str, sid: str) -> dict:
+    v = find_verdict(state, sid)
+    if v is not None:
+        return v
+    if os.path.exists(os.path.join(intake, sid + ".json")):
+        return {"status": "queued"}
+    if os.path.exists(os.path.join(intake, "done", sid + ".json")):
+        return {"status": "judged, verdict not written yet"}
+    return {"status": "unknown"}
+
+
+def load_submission(intake: str, sid: str) -> dict:
+    for path in (os.path.join(intake, "done", sid + ".json"), os.path.join(intake, sid + ".json")):
+        if os.path.exists(path):
+            with open(path) as fh:
+                return json.load(fh)
+    raise CheckError(f"no submission {sid} in {intake}")
+
+
+def describe(sid: str, v: dict) -> str:
+    st = v.get("status", "unknown")
+    lines = [f"{sid}: {st}"]
+    if "judged_at" in v and "queued_at" in v:
+        lines.append(f"  time to verdict  {v['judged_at'] - v['queued_at']:.0f} s (block {v.get('block', '?')})")
+    if "answers" in v:
+        a = v["answers"]
+        lines.append(f"  miners asked     {v.get('miners_asked', '?')}: {a.get('CONFIRM', 0)} confirm, "
+                     f"{a.get('REFUTE', 0)} refute, {a.get('ABSTAIN', 0)} abstain")
+    if st == "confirmed":
+        lines.append(f"  proved by        {v['by'][:12]}...")
+        lines.append(f"  root cause       {v.get('root_cause') or '(not given)'}")
+        lines.append("  The PoC reproduced the spec's effect in the validator's sandbox. `reproof check replay` "
+                     "re-runs it on this machine.")
+    elif st == "likely_invalid":
+        lines.append(f"  refuted by       {len(v.get('refuted_by', []))} miner(s) with canary skill "
+                     f"{v.get('refute_skill', 0)}")
+        lines.append("  No PoC reproduced. This is an opinion weighted by measured track record, not a proof.")
+    elif st == "undecided":
+        lines.append("  No PoC and no confident refutation: triage it by hand, as without the subnet.")
+    return "\n".join(lines)
+
+
+def write_poc(v: dict, out: str) -> list[str]:
+    os.makedirs(out, exist_ok=True)
+    paths = []
+    for rel, text in (v.get("poc") or {}).items():
+        dest = os.path.join(out, rel)
+        if os.path.commonpath([os.path.abspath(dest), os.path.abspath(out)]) != os.path.abspath(out):
+            continue                                           # never write outside the output directory
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w") as fh:
+            fh.write(text)
+        paths.append(dest)
+    return paths
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="reproof check", description="Submit a bug report to a validator and read the verdict.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("submit", help="queue a report")
+    s.add_argument("--intake", required=True)
+    s.add_argument("--snapshot", required=True, help="directory with the code under test")
+    s.add_argument("--report", required=True, help="the report as the reporter wrote it (markdown)")
+    s.add_argument("--spec", required=True, help="JSON with the effects that would make the report true")
+    s.add_argument("--domain", default="evm")
+    s.add_argument("--name", default=None, help="label for the submission id (default: the snapshot's folder name)")
+    for name in ("status", "wait", "replay"):
+        p = sub.add_parser(name)
+        p.add_argument("id")
+        p.add_argument("--intake", required=True)
+        p.add_argument("--state", required=True, help="the validator's --state-dir")
+        if name == "wait":
+            p.add_argument("--timeout", type=float, default=3600)
+            p.add_argument("--poll", type=float, default=10)
+        if name in ("wait", "status"):
+            p.add_argument("--out", default=None, help="write a confirmed report's PoC here")
+        if name == "replay":
+            p.add_argument("--runtime", default="docker", choices=["docker", "local"])
+    args = ap.parse_args(argv)
+    try:
+        if args.cmd == "submit":
+            with open(args.spec) as fh:
+                spec = json.load(fh)
+            with open(args.report) as fh:
+                report = fh.read()
+            item = {"domain": args.domain, "snapshot": read_snapshot(args.snapshot, args.domain),
+                    "report_md": report, "spec": spec}
+            sid = submit(args.intake, item, args.name or os.path.basename(os.path.normpath(args.snapshot)))
+            print(sid)
+            return 0
+        if args.cmd == "replay":
+            v = find_verdict(args.state, args.id)
+            if not v or v.get("status") != "confirmed":
+                raise CheckError(f"{args.id} has no confirmed verdict with a PoC")
+            item = load_submission(args.intake, args.id)
+            from .sandbox.runner import run_evm
+            res = run_evm(item["snapshot"], v["poc"], item["spec"], runtime=args.runtime)
+            print(f"{args.id}: {'REPRODUCED' if res.ok and res.reproduced else 'NOT reproduced'} "
+                  f"on this machine ({res.runtime}, stage {res.stage}, {res.elapsed_s:.1f} s)")
+            for e in res.effects:
+                print("  ", json.dumps(e, default=str))
+            return 0 if res.ok and res.reproduced else 1
+        deadline = time.time() + (args.timeout if args.cmd == "wait" else 0)
+        while True:
+            v = status(args.intake, args.state, args.id)
+            if v["status"] not in ("queued", "judged, verdict not written yet") or time.time() >= deadline:
+                break
+            time.sleep(args.poll)
+        print(describe(args.id, v))
+        if v.get("status") == "confirmed" and args.out:
+            for p in write_poc(v, args.out):
+                print(f"  wrote {p}")
+        return 0 if v["status"] in ("confirmed", "likely_invalid", "undecided") else 2
+    except (CheckError, OSError, json.JSONDecodeError) as e:
+        print(f"reproof check: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
