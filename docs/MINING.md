@@ -78,6 +78,39 @@ failed, and ABSTAINs otherwise. A policy is a class with
 `solve(task) -> Answer`; it never sees hotkeys or the network. Add yours there
 and to `build_policy` in [`reproof/neurons/miner.py`](../reproof/neurons/miner.py).
 
+### The Claude miner (`--policy agent`)
+
+[`reproof/miners/agent.py`](../reproof/miners/agent.py) puts Claude on top of
+the reference library, for reports the library cannot reproduce. Claude reads
+the report, the spec and the code, judges the report and writes an
+`Exploit.sol`. The miner runs that PoC in its own sandbox under the task's
+effect spec. If the PoC fails, the oracle's output goes back to Claude for
+another try, until the task's deadline. The miner CONFIRMs only with a PoC that
+reproduced on its own machine. It REFUTEs only when Claude is at least 85%
+sure the report is false, or when a library technique fits, fails, and Claude
+does not think the report is real. Otherwise it ABSTAINs, which costs nothing.
+
+```bash
+pip install -e ".[chain,agent]"
+ant auth login        # or put ANTHROPIC_API_KEY=... in ~/.config/reproof/llm.env (chmod 600)
+reproof miner --network test --netuid 709 --wallet mywallet/default --port 8091 \
+  --external-ip "$(curl -s https://api.ipify.org)" --policy agent
+```
+
+Cost control:
+- The validator sends the same canary snapshots again and again, under new
+  names and a new salt each time. The miner keeps every judgement in
+  `~/.cache/reproof/agent-cache.json`, keyed by a fingerprint that ignores the
+  names and the salt, so each snapshot is paid for once.
+- A cached PoC is re-run in the sandbox before the miner uses it.
+- `REPROOF_AGENT_MAX_PER_HOUR` (default 20) caps Claude calls. Over the cap,
+  the miner answers with the library alone.
+- `REPROOF_AGENT_MODEL` defaults to `claude-opus-5-5`.
+  `REPROOF_AGENT_EFFORT` defaults to `medium`.
+
+The key or the `ant auth login` sign-in is the miner's own. The validator never
+sees it.
+
 What does not pay, measured in [`docs/SIMULATION.md`](SIMULATION.md): refuting
 everything, confirming everything, replaying stored exploits without running
 them, and copying another miner's exploit (answers are committed before they

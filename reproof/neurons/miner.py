@@ -2,7 +2,8 @@
 
     reproof miner --network test --netuid N --wallet COLD/HOT --port 8091
 
-`--policy reference` is the open-source baseline. The other policies are the
+`--policy reference` is the open-source baseline. `--policy agent` adds Claude on top of it
+for reports the library cannot reproduce (see reproof/miners/agent.py). The remaining policies are the
 adversaries used in the published runs; they exist so anyone can check that
 they earn nothing.
 """
@@ -16,12 +17,15 @@ from ..corpus import load_corpus
 from ..miners.policies import LazyRefuter, Memorizer, ReferenceMiner, SlopConfirmer
 from ..net import MinerNode, MinerServer, endpoint_is_public
 
-POLICIES = ("reference", "lazy_refuter", "slop_confirmer", "memorizer")
+POLICIES = ("reference", "agent", "lazy_refuter", "slop_confirmer", "memorizer")
 
 
 def build_policy(name: str, runtime: str = "auto"):
     if name == "reference":
         return ReferenceMiner.from_corpus(load_corpus(), runtime=runtime)
+    if name == "agent":
+        from ..miners.agent import AgentMiner      # imports the Anthropic SDK only when asked for
+        return AgentMiner(ReferenceMiner.from_corpus(load_corpus(), runtime=runtime), runtime=runtime)
     if name == "lazy_refuter":
         return LazyRefuter()
     if name == "slop_confirmer":

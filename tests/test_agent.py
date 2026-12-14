@@ -1,0 +1,192 @@
+"""The LLM miner policy, driven by a scripted stand-in for the Claude client: no network, no key."""
+import json
+import random
+from types import SimpleNamespace
+
+import pytest
+
+from reproof.corpus import load_corpus
+from reproof.miners import agent as agent_mod
+from reproof.miners.agent import AgentMiner, fingerprint
+from reproof.miners.policies import ReferenceMiner
+from reproof.sandbox.runner import RunResult
+from reproof.tasks import canary_task
+from reproof.types import Answer, Verdict
+
+CASES = load_corpus()
+CASE = CASES[0]
+
+
+class FakeClient:
+    """Answers `beta.messages.create` from a script of (stop_reason, payload) pairs and records each request."""
+
+    def __init__(self, script):
+        self.script, self.requests = list(script), []
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+    def with_options(self, **kw):
+        return self
+
+    def _create(self, **kw):
+        self.requests.append(kw)
+        if not self.script:
+            raise AssertionError("unexpected LLM call")
+        stop, payload = self.script.pop(0)
+        if isinstance(payload, Exception):
+            raise payload
+        text = payload if isinstance(payload, str) else json.dumps(payload)
+        return SimpleNamespace(stop_reason=stop, content=[SimpleNamespace(type="text", text=text)],
+                               usage=SimpleNamespace(input_tokens=1000, output_tokens=200))
+
+
+def reply(assessment, confidence, exploit=""):
+    return ("end_turn", {"assessment": assessment, "confidence": confidence, "root_cause": "Vault.withdraw",
+                         "rationale": "because", "exploit_sol": exploit})
+
+
+class Library:
+    def __init__(self, answer):
+        self.answer = answer
+
+    def solve(self, task):
+        return self.answer
+
+
+ABSTAIN = Answer(Verdict.ABSTAIN, 0.5)
+
+
+def miner(tmp_path, script, library=ABSTAIN, **kw):
+    client = FakeClient(script)
+    m = AgentMiner(Library(library), client=client, cache_path=str(tmp_path / "cache.json"), log=lambda *_: None, **kw)
+    return m, client
+
+
+def task(kind="valid", seed=1, case=CASE):
+    return canary_task(case, kind, random.Random(seed))[0]
+
+
+@pytest.fixture
+def sandbox(monkeypatch):
+    """Replaces the EVM sandbox: a PoC reproduces iff it contains the marker, and every run is recorded."""
+    runs = []
+
+    def fake(self, t, source, timeout=60):
+        runs.append(source)
+        ok = "WORKS" in source
+        return RunResult(ok=True, reproduced=ok, stage="effects" if not ok else "done",
+                         error=None if ok else "effect eth_profit did not hold")
+    monkeypatch.setattr(AgentMiner, "_verify", fake)
+    return runs
+
+
+def test_a_known_technique_answers_without_the_model(tmp_path, sandbox):
+    confirm = Answer(Verdict.CONFIRM, 0.98, {"Exploit.sol": "x"})
+    m, client = miner(tmp_path, [], library=confirm)
+    assert m.solve(task()) is confirm and client.requests == []
+
+
+def test_confirms_only_with_a_poc_that_reproduced_here(tmp_path, sandbox):
+    m, client = miner(tmp_path, [reply("exploitable", 0.9, "contract Exploit { /* WORKS */ }")])
+    a = m.solve(task())
+    assert a.verdict is Verdict.CONFIRM and "WORKS" in a.bundle["Exploit.sol"]
+    assert sandbox == ["contract Exploit { /* WORKS */ }"]
+    req = client.requests[0]
+    assert req["model"] == "claude-opus-5-5" and req["fallbacks"] == "default"
+    assert req["output_config"]["format"]["type"] == "json_schema" and "thinking" not in req
+
+
+def test_a_failed_poc_goes_back_with_the_oracle_output(tmp_path, sandbox):
+    m, client = miner(tmp_path, [reply("exploitable", 0.9, "contract Exploit {}"),
+                                 reply("exploitable", 0.9, "contract Exploit { /* WORKS */ }")])
+    assert m.solve(task()).verdict is Verdict.CONFIRM
+    second = client.requests[1]["messages"]
+    assert [msg["role"] for msg in second] == ["user", "assistant", "user"]
+    assert "effect eth_profit did not hold" in second[2]["content"]
+
+
+def test_never_confirms_a_poc_that_did_not_reproduce(tmp_path, sandbox):
+    m, _ = miner(tmp_path, [reply("exploitable", 0.95, "contract Exploit {}")] * 3)
+    a = m.solve(task())
+    assert a.verdict is Verdict.ABSTAIN and a.bundle is None and len(sandbox) == 3
+
+
+def test_refutes_only_when_confident(tmp_path, sandbox):
+    m, _ = miner(tmp_path, [reply("not_exploitable", 0.05)])
+    assert m.solve(task("patched_replay")).verdict is Verdict.REFUTE
+    m, _ = miner(tmp_path / "b", [reply("not_exploitable", 0.4)])
+    assert m.solve(task("patched_replay")).verdict is Verdict.ABSTAIN
+
+
+def test_keeps_the_librarys_refute_unless_the_model_thinks_the_report_is_real(tmp_path, sandbox):
+    refute = Answer(Verdict.REFUTE, 0.05)
+    m, _ = miner(tmp_path, [reply("unsure", 0.5)], library=refute)
+    assert m.solve(task("near_miss")) is refute
+    m, _ = miner(tmp_path / "b", [reply("exploitable", 0.9, "contract Exploit {}")] * 3, library=refute)
+    assert m.solve(task("near_miss")).verdict is Verdict.ABSTAIN
+
+
+def test_a_snapshot_is_paid_for_once_across_salts_and_disguises(tmp_path, sandbox):
+    m, client = miner(tmp_path, [reply("exploitable", 0.9, "contract Exploit { /* WORKS */ }")])
+    assert m.solve(task(seed=1)).verdict is Verdict.CONFIRM
+    again = task("valid_misdescribed", seed=2)                  # new names, new salt, different report
+    assert m.solve(again).verdict is Verdict.CONFIRM
+    assert len(client.requests) == 1 and m.usage["cache_hits"] == 1
+    assert len(sandbox) == 2                                     # the cached PoC is re-run, never trusted
+    # the cache survives a restart
+    m2, client2 = miner(tmp_path, [])
+    assert m2.solve(task(seed=3)).verdict is Verdict.CONFIRM and client2.requests == []
+
+
+def test_fingerprint_ignores_salt_and_names_but_not_code():
+    a, b = task(seed=1), task("valid_misdescribed", seed=9)
+    assert a.snapshot_hash != b.snapshot_hash and fingerprint(a) == fingerprint(b)
+    assert fingerprint(a) != fingerprint(task("patched_replay", seed=1))
+    other = next(c for c in CASES if c.id != CASE.id)
+    assert fingerprint(a) != fingerprint(task(case=other))
+
+
+def test_budget_cap_falls_back_to_the_library(tmp_path, sandbox):
+    m, client = miner(tmp_path, [reply("unsure", 0.5)], max_per_hour=1)
+    m.solve(task(seed=1))
+    other = next(c for c in CASES if c.id != CASE.id)
+    assert m.solve(task(case=other)) is ABSTAIN and len(client.requests) == 1
+
+
+@pytest.mark.parametrize("trouble", [("refusal", "{}"), ("max_tokens", "{\"assess"), ("end_turn", "not json"),
+                                     ("end_turn", RuntimeError("connection reset"))])
+def test_model_trouble_never_takes_the_miner_down(tmp_path, sandbox, trouble):
+    m, _ = miner(tmp_path, [trouble])
+    assert m.solve(task()).verdict is Verdict.ABSTAIN
+
+
+def test_live_tasks_in_other_domains_go_to_the_library_only(tmp_path, sandbox):
+    m, client = miner(tmp_path, [])
+    t = task()
+    t = type(t)(**{**t.__dict__, "domain": "c"})
+    assert m.solve(t) is ABSTAIN and client.requests == []
+
+
+def test_key_file_sets_only_anthropic_variables(tmp_path, monkeypatch):
+    env = tmp_path / "llm.env"
+    env.write_text("export ANTHROPIC_API_KEY='k-test'\nPATH=/evil\n# comment\n")
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("REPROOF_LLM_ENV", str(env))
+    path = __import__("os").environ["PATH"]
+    agent_mod._load_env_file()
+    import os
+    assert os.environ["ANTHROPIC_API_KEY"] == "k-test" and os.environ["PATH"] == path
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+
+
+@pytest.mark.docker
+def test_end_to_end_in_the_real_sandbox(tmp_path):
+    """With an empty library, the model's PoC (here the corpus exploit) is what confirms, on disguised code."""
+    lib = ReferenceMiner.from_corpus(CASES, known=set(), runtime="docker")
+    poc = CASE.exploit["Exploit.sol"]
+    m = AgentMiner(lib, runtime="docker", client=FakeClient([reply("exploitable", 0.9, poc)]),
+                   cache_path=str(tmp_path / "c.json"), log=lambda *_: None)
+    assert m.solve(task()).verdict is Verdict.CONFIRM
+    m = AgentMiner(lib, runtime="docker", client=FakeClient([reply("exploitable", 0.9, poc)] * 3),
+                   cache_path=str(tmp_path / "d.json"), log=lambda *_: None)
+    assert m.solve(task("patched_replay")).verdict is Verdict.ABSTAIN
