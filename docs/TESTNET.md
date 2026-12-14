@@ -102,9 +102,11 @@ reproof miner --network test --netuid <n> --wallet reproof_m3/default --policy s
   --host 127.0.0.2 --external-ip 127.0.0.2 --port 8093 --register
 ```
 
-A miner on another machine drops `--host` and `--external-ip`; it then listens
-on all interfaces and publishes its outbound address. Its port must be
-reachable from the validator.
+A miner on another machine drops `--host`, so it listens on all interfaces, and
+passes its public address as `--external-ip`: by default it publishes the address
+of its network interface, which behind NAT is private, and the validator skips
+private addresses. Its port must be reachable from the validator. The full guide
+for outside miners is [`MINING.md`](MINING.md).
 
 `--register` pays the subnet's current registration price from the miner's
 coldkey if the hotkey has no UID yet. If the coldkey does not hold the price

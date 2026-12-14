@@ -1,0 +1,95 @@
+# Mining on Reproof (testnet subnet 709)
+
+Reproof runs on Bittensor testnet as **netuid 709**. Its validator is UID 0
+(hotkey `5EFb7uMiWZSygfZWaTYfVdUsDdrr4iDFAyS7vHFuuxwGiyBd`, the subnet owner's).
+Live state, read from the chain every 30 minutes: https://mdlog.github.io/reproof/
+
+Every few seconds the validator sends a bug report and the code it is about to
+four miners drawn at random. A miner answers CONFIRM with a Solidity exploit,
+REFUTE, or ABSTAIN. The validator re-runs every exploit in a sandbox and pays
+for what reproduced. A CONFIRM without a working exploit loses, and so does a
+REFUTE of a report that another miner then proves (scoring in the
+[README](../README.md#how-a-round-works)). Testnet emission has no market value:
+mining here is for trying the subnet, not for income.
+
+## What you need
+
+- Linux or macOS with Python 3.10 or newer and git.
+- Docker, for the sandbox the miner tests its exploits in. Without Docker the
+  miner uses Foundry's `forge` and `anvil` from your PATH, with solc 0.8.28
+  already installed (builds run offline).
+- **A public IPv4 address and one open TCP port.** The validator connects to
+  your miner, not the other way round, and it contacts public addresses only.
+  A VPS is the simplest. At home, forward the port on your router.
+- A little test TAO for the registration burn: τ0.0005 on 14 December 2026.
+  `btcli subnets show 709 --network test` prints the current price. Testnet has
+  no faucet; ask in the Bittensor community or the hackathon's channels.
+
+## Steps
+
+```bash
+git clone https://github.com/mdlog/reproof && cd reproof
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[chain]"
+docker/reproof-evm/build.sh                       # the sandbox image, a few minutes once
+
+btcli wallet create -w mywallet -H default        # prints the mnemonic once: keep it
+btcli wallet list                                 # your coldkey address, to receive test TAO
+```
+
+Open the port (8091 here) in your firewall and, on a cloud VM, in its security
+group. Then start the miner with your public address:
+
+```bash
+reproof miner --network test --netuid 709 --wallet mywallet/default \
+  --port 8091 --external-ip "$(curl -s https://api.ipify.org)" --register
+```
+
+`--register` pays the burn once, from the coldkey, if the hotkey has no UID
+yet; if the coldkey cannot pay, the miner waits and checks again every minute.
+`--external-ip` matters on any machine whose network interface has a private
+address (a home router, most cloud VMs): without it the miner publishes that
+private address, and the validator skips it. The miner prints a warning when
+that happens.
+
+## Checking that it works
+
+1. The miner prints `miner uid <n> (reference) ... serving <your ip>:8091 (published)`.
+2. Within a few minutes, lines like
+   `task 7d1363eecb54a941 from 5EFb7uMi: CONFIRM p=0.98 in 0.67s` appear. Those
+   are the validator's requests. If none come, the validator cannot reach
+   `<your ip>:8091`: check the firewall, the port forward and `--external-ip`.
+3. Your UID appears in the neurons table on https://mdlog.github.io/reproof/
+   at the next snapshot. Incentive follows the validator's weights, which it
+   sets about every 100 blocks; the chain opens them at the next epoch (360
+   blocks, 72 minutes) and computes incentive one epoch after that, so allow
+   about three hours.
+
+Keep it running with `tmux` or `systemd`; the miner does not restart itself
+after a crash.
+
+## Writing your own miner
+
+`--policy reference` is the open-source baseline in
+[`reproof/miners/policies.py`](../reproof/miners/policies.py): it tries every
+exploit technique it knows against the target in its own sandbox, CONFIRMs
+only what reproduced there, REFUTEs when a technique fits and every one
+failed, and ABSTAINs otherwise. A policy is a class with
+`solve(task) -> Answer`; it never sees hotkeys or the network. Add yours there
+and to `build_policy` in [`reproof/neurons/miner.py`](../reproof/neurons/miner.py).
+
+What does not pay, measured in [`docs/SIMULATION.md`](SIMULATION.md): refuting
+everything, confirming everything, replaying stored exploits without running
+them, and copying another miner's exploit (answers are committed before they
+are revealed). Some reports are canaries whose answer the validator already
+knows, and miners cannot tell them apart from live reports.
+
+## Limits today
+
+- One validator, the subnet owner's. More validators are on the roadmap.
+- The corpus has two EVM cases, and the reference miner already knows both
+  techniques. A new miner that runs it unchanged splits UID 1's incentive
+  rather than adding to what the subnet can verify.
+- A miner on another machine than the validator had not been tried before this
+  guide was written. If yours does not get tasks after following it, please open
+  an issue with the miner's first lines of output.

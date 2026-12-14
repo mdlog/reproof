@@ -14,7 +14,7 @@ import time
 from ..chain import Chain, outbound_ip
 from ..corpus import load_corpus
 from ..miners.policies import LazyRefuter, Memorizer, ReferenceMiner, SlopConfirmer
-from ..net import MinerNode, MinerServer
+from ..net import MinerNode, MinerServer, endpoint_is_public
 
 POLICIES = ("reference", "lazy_refuter", "slop_confirmer", "memorizer")
 
@@ -55,6 +55,13 @@ class ValidatorSet:
 def run(*, network: str, netuid: int, wallet, host: str, port: int, external_ip: str | None, policy: str,
         runtime: str, min_validator_stake: float, refresh_s: float, register: bool,
         stop: threading.Event | None = None, log=print) -> None:
+    ip = external_ip or outbound_ip()
+    if network != "local" and not endpoint_is_public(f"{ip}:{port or 1}"):   # port 0: any free port
+        # Behind NAT (a home router, most cloud VMs) the outbound address is private. Validators skip
+        # such endpoints, so the miner would get no tasks and say nothing about why.
+        log(f"warning: {ip} is not a public address, so validators on other machines will not contact "
+            f"this miner. Pass --external-ip <public address> and forward port {port} to this machine, "
+            f"unless the validator runs here with --allow-private-endpoints.")
     chain = Chain(network, persistent=True)
     hotkey = wallet.hotkey.ss58_address
     uid = chain.register(netuid, wallet, log=log) if register else chain.uid_of(netuid, hotkey)
@@ -65,7 +72,6 @@ def run(*, network: str, netuid: int, wallet, host: str, port: int, external_ip:
     node.allow = validators
     validators.refresh()
     server = MinerServer(node, host, port).start()
-    ip = external_ip or outbound_ip()
     published = chain.serve(netuid, wallet, ip, server.port)
     log(f"miner uid {uid} ({policy}) hotkey {hotkey} serving {ip}:{server.port} "
         f"({'published' if published else 'already on chain'}); {len(validators.hotkeys)} validator(s) allowed")

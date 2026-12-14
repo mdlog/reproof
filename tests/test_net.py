@@ -154,3 +154,27 @@ def test_validator_does_not_follow_redirects():
     finally:
         server.shutdown()
         server.server_close()
+
+
+@pytest.mark.parametrize("network, ip, warned", [
+    ("test", "192.168.1.5", True),     # behind a home router
+    ("test", "10.0.0.2", True),        # a cloud VM's private interface
+    ("test", "8.8.8.8", False),
+    ("local", "127.0.0.2", False),     # a local chain: the validator contacts private addresses anyway
+])
+def test_miner_warns_before_registering_when_its_address_is_private(monkeypatch, network, ip, warned):
+    from reproof.neurons import miner
+
+    class Stop(Exception):
+        pass
+
+    def no_chain(*args, **kwargs):     # stop where the miner would connect to the chain and pay to register
+        raise Stop
+
+    monkeypatch.setattr(miner, "Chain", no_chain)
+    logs = []
+    with pytest.raises(Stop):
+        miner.run(network=network, netuid=1, wallet=None, host="0.0.0.0", port=8091, external_ip=ip,
+                  policy="reference", runtime="local", min_validator_stake=0.0, refresh_s=60.0,
+                  register=True, log=logs.append)
+    assert any(line.startswith("warning:") for line in logs) == warned

@@ -274,7 +274,12 @@
 <script>
 'use strict';
 const $ = (s) => document.querySelector(s);
-const HEX = ['#338ced', '#e76624', '#00a888'];
+// Series colour follows the role, never the rank. Miners not listed in status/subnet.json (anyone else's)
+// get the neutral ink: their strips and rows are named by uid, so the hue carries no identity.
+const ROLE_HEX = { 'reference miner': '#338ced', 'always refute': '#e76624', 'always confirm': '#00a888' };
+const OTHER_HEX = '#8fa0b0';
+const hexOf = (n) => ROLE_HEX[label(n)] || OTHER_HEX;
+const MAX_STRIPS = 12;
 const SURFACE = '#10151b';
 const BLOCK_S = 12;
 const GAP_MS = 3 * 3600e3;          // a longer span without a snapshot is drawn as a gap
@@ -301,7 +306,7 @@ function ago(ms) {
   const h = ms / 3600e3;
   return h < 48 ? `${h < 10 ? h.toFixed(1) : Math.round(h)} h ago` : `${Math.round(h / 24)} days ago`;
 }
-const label = (n) => (n.role && n.role.label) || 'unlabelled';
+const label = (n) => (n.role && n.role.label) || 'miner';
 function setStatus(node, level, text) {
   node.classList.remove('good', 'warn', 'crit');
   node.classList.add(level);
@@ -352,7 +357,7 @@ function render() {
   renderLive();
 
   const ref = miners.find((n) => label(n) === 'reference miner') || miners[0];
-  const adv = miners.filter((n) => n !== ref);
+  const adv = miners.filter((n) => n !== ref && ['always refute', 'always confirm'].includes(label(n)));
   if (ref) {
     $('#t1-u').textContent = `uid ${ref.uid}`;
     $('#t1-v').textContent = ref.incentive.toFixed(4);
@@ -384,7 +389,7 @@ function render() {
 }
 
 function renderNeurons(ns, validator, miners) {
-  const color = (n) => { const i = miners.indexOf(n); return i >= 0 && i < HEX.length ? HEX[i] : null; };
+  const color = (n) => (miners.includes(n) ? hexOf(n) : null);
   const head = el('tr', {},
     el('th', { text: 'UID' }), el('th', { text: 'Role' }), el('th', { text: 'Hotkey' }), el('th', { text: 'Permit' }),
     el('th', { class: 'num', text: 'Stake (α)' }), el('th', { text: 'Incentive' }), el('th', { class: 'num', text: 'Dividends' }),
@@ -399,7 +404,9 @@ function renderNeurons(ns, validator, miners) {
     const since = S.block - n.last_update;
     return el('tr', {},
       el('td', {}, el('span', { class: 'uid', text: String(n.uid) })),
-      el('td', {}, el('span', { class: 'role', text: label(n) }), n.role && n.role.note ? el('span', { class: 'note', text: n.role.note }) : null),
+      el('td', {}, el('span', { class: 'role', text: label(n) }),
+        n.role && n.role.note ? el('span', { class: 'note', text: n.role.note })
+          : n !== validator ? el('span', { class: 'note', text: 'not one of the owner\'s demo miners' }) : null),
       el('td', { title: n.hotkey }, el('span', { class: 'hk', text: `${n.hotkey.slice(0, 6)}…${n.hotkey.slice(-4)}` }), n.owner ? el('div', { class: 'sub', text: 'subnet owner' }) : null),
       el('td', {}, el('span', { class: `tag${n.validator_permit ? ' yes' : ''}`, text: n.validator_permit ? 'yes' : 'no' })),
       el('td', { class: 'num', text: n.stake_alpha.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) }),
@@ -440,7 +447,7 @@ function drawChart() {
   const wide = W >= 720;
   const LW = wide ? 200 : 0, LR = wide ? 0 : 24, SH = wide ? 58 : 48, GAP = 20, RV = 52, TL = 30;
   const px0 = LW + TL, px1 = W - RV;
-  const strips = miners.slice(0, HEX.length);
+  const strips = miners.slice(0, MAX_STRIPS);
   const height = strips.length * (LR + SH + GAP) - GAP + 34;
   let t0 = pts[0].ms, t1 = pts[pts.length - 1].ms;
   if (t1 - t0 < 3600e3) { t0 -= 1800e3; t1 += 1800e3; }
@@ -470,7 +477,7 @@ function drawChart() {
   }
 
   strips.forEach((n, i) => {
-    const c = HEX[i], uid = String(n.uid);
+    const c = hexOf(n), uid = String(n.uid);
     // grid: 0 and 1
     for (const v of [0, 1]) {
       root.append(svg('line', { x1: px0, x2: px1, y1: y(i, v), y2: y(i, v), stroke: '#1f2831', 'stroke-width': 1 }));
@@ -501,8 +508,9 @@ function drawChart() {
       area += `${d}V${y(i, 0)}H${x(run[0].ms)}Z`;
       run = null;
     };
-    pts.forEach((p, k) => {
-      if (k > 0 && p.ms - pts[k - 1].ms > GAP_MS) flush();
+    pts.forEach((p) => {
+      if (p.inc[uid] == null) { flush(); return; }     // before this miner registered
+      if (run && p.ms - run[run.length - 1].ms > GAP_MS) flush();
       (run = run || []).push(p);
     });
     flush();
@@ -533,12 +541,15 @@ function drawChart() {
   const cross = svg('g', { visibility: 'hidden', 'pointer-events': 'none' });
   const vline = svg('line', { y1: 0, y2: plotBottom, stroke: '#8fa0b0', 'stroke-width': 1 });
   cross.append(vline);
-  const dots = strips.map((_, i) => { const d = svg('circle', { r: 4, fill: HEX[i], stroke: SURFACE, 'stroke-width': 2 }); cross.append(d); return d; });
+  const dots = strips.map((n) => { const d = svg('circle', { r: 4, fill: hexOf(n), stroke: SURFACE, 'stroke-width': 2 }); cross.append(d); return d; });
   root.append(cross);
   const hit = svg('rect', { class: 'hit', x: px0 - 6, y: 0, width: px1 - px0 + 12, height: plotBottom + 8, fill: 'transparent', tabindex: 0,
     'aria-label': 'Snapshot reader: use the left and right arrow keys' });
   root.append(hit);
   box.replaceChildren(root);
+  if (miners.length > strips.length) {
+    box.append(el('p', { class: 'sub', text: `Showing the first ${strips.length} of ${miners.length} miners; the neurons table lists all of them.` }));
+  }
   chartState = { pts, strips, x, y, cross, vline, dots, hit, idx: pts.length - 1 };
 
   const nearest = (clientX) => {
@@ -567,7 +578,11 @@ function showAt(k, cx, cy) {
   chartState.idx = k;
   const p = pts[k], X = x(p.ms);
   vline.setAttribute('x1', X); vline.setAttribute('x2', X);
-  strips.forEach((n, i) => { dots[i].setAttribute('cx', X); dots[i].setAttribute('cy', y(i, p.inc[String(n.uid)] || 0)); });
+  strips.forEach((n, i) => {
+    const v = p.inc[String(n.uid)];
+    dots[i].setAttribute('cx', X); dots[i].setAttribute('cy', y(i, v || 0));
+    dots[i].setAttribute('visibility', v == null ? 'hidden' : 'inherit');
+  });
   cross.setAttribute('visibility', 'visible');
   const tip = $('#tip');
   const d = new Date(p.ms);
@@ -576,7 +591,7 @@ function showAt(k, cx, cy) {
     el('div', { class: 'b', text: `block ${fmt(p.b)}` }),
     ...strips.map((n, i) => {
       const v = p.inc[String(n.uid)];
-      return el('div', { class: 'r' }, el('span', { class: 'key', style: `background: ${HEX[i]}` }),
+      return el('div', { class: 'r' }, el('span', { class: 'key', style: `background: ${hexOf(n)}` }),
         el('strong', { text: v == null ? '–' : v.toFixed(4) }), el('span', { text: `uid ${n.uid} · ${label(n)}` }));
     }));
   tip.hidden = false;
@@ -593,7 +608,7 @@ function hideTip() { $('#tip').hidden = true; if (chartState) chartState.cross.s
 
 function renderHistoryTable() {
   const { validator, miners } = roles();
-  const strips = miners.slice(0, HEX.length);
+  const strips = miners.slice(0, MAX_STRIPS);
   const pts = [...(H && H.points || [])].reverse().slice(0, 96);
   const head = el('tr', {}, el('th', { text: 'Time (yours)' }), el('th', { class: 'num', text: 'Block' }),
     ...strips.map((n) => el('th', { class: 'num', text: `uid ${n.uid}` })),

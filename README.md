@@ -20,7 +20,7 @@ in it is in [`docs/SIMULATION.md`](docs/SIMULATION.md).
 | Works today | EVM domain. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime |
 | On testnet | Subnet 709 since 13 December 2026: one validator and three miners. The reference miner has incentive 1.0, the two adversarial miners 0. Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
 | Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md) |
-| Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. A corpus beyond two cases. The C/C++ domain from the proposal. More than one validator |
+| Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). A corpus beyond two cases. The C/C++ domain from the proposal. More than one validator |
 
 ## How a round works
 
@@ -102,6 +102,9 @@ only confirms what reproduced there):
 ```bash
 reproof miner --network test --netuid <N> --wallet <coldkey>/<hotkey> --port 8091 --register
 ```
+
+To mine on subnet 709 from your own machine (public address, open port, test TAO
+for the burn), follow [`docs/MINING.md`](docs/MINING.md).
 
 Validator (needs Docker; it runs code written by miners):
 
