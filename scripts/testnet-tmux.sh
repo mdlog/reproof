@@ -31,4 +31,10 @@ tmux new-session -d -s "$session" -c "$PWD" -n validator "$(keep validator "$val
 tmux new-window -d -t "$session" -c "$PWD" -n m1 "$(keep miner1 "$(miner 1 reference)")"
 tmux new-window -d -t "$session" -c "$PWD" -n m2 "$(after miner1)$(keep miner2 "$(miner 2 lazy_refuter)")"
 tmux new-window -d -t "$session" -c "$PWD" -n m3 "$(after miner2)$(keep miner3 "$(miner 3 slop_confirmer)")"
+# Optional: REPROOF_STATUS_REPO=owner/repo also asks GitHub to rebuild that repository's public
+# status page every 30 minutes (scripts/status-kick.sh), as a backup for GitHub's own cron.
+if [[ -n ${REPROOF_STATUS_REPO:-} ]]; then
+    tmux new-window -d -t "$session" -c "$PWD" -n status \
+        "scripts/status-kick.sh $(printf %q "$REPROOF_STATUS_REPO") 2>&1 | tee -a $(printf %q "$run/status-kick.log")"
+fi
 tmux list-windows -t "$session"

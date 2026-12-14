@@ -2,9 +2,11 @@ name: status page
 
 # Reads Reproof's testnet subnet from the chain and publishes the public status page on GitHub Pages.
 # Nothing comes from the operator's machine: the snapshot is taken here, from the public RPC.
+# GitHub's cron is best effort and is busiest at the top of the hour, so it runs at :11 and :41.
+# scripts/status-kick.sh can also start it through workflow_dispatch, as a backup.
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "11,41 * * * *"
   workflow_dispatch:
   push:
     branches: [main]

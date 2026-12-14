@@ -31,7 +31,12 @@ Public explorers index mainnet only, so the subnet has its own status page:
 https://mdlog.github.io/reproof/. A GitHub Actions workflow
 (`.github/workflows/status-page.yml`) reads the subnet from the public RPC every
 30 minutes with the same code as `reproof subnet status` (`status/snapshot.py`)
-and publishes it with GitHub Pages; the history keeps every snapshot.
+and publishes it with GitHub Pages; the history keeps every snapshot. GitHub runs
+scheduled workflows on a best-effort basis (on 14 December it skipped every slot for
+almost three hours), so the machine that runs the subnet also starts the workflow
+every 30 minutes through `workflow_dispatch`: `scripts/status-kick.sh`, or
+`REPROOF_STATUS_REPO=mdlog/reproof scripts/testnet-tmux.sh 709` for a `status` window.
+The snapshot is still taken on GitHub's runner.
 
 ## 1. Wallets
 
