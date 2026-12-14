@@ -44,3 +44,9 @@ def test_triage_refutes_count_by_measured_skill():
     assert _record(scores).triage({"a": 0.6, "b": 0.5})["status"] == "likely_invalid"
     assert _record(scores).triage({"a": 0.0, "b": 0.0})["status"] == "undecided"      # two blanket refuters decide nothing
     assert _record(scores).triage({"a": 0.6, "b": 0.5})["failed_pocs"] == ["c"]
+
+
+def test_one_near_perfect_refuter_is_enough_and_one_mediocre_is_not():
+    scores = {"a": TaskScore("a", Verdict.REFUTE, "refute_live", 0.2), "b": TaskScore("b", Verdict.REFUTE, "refute_live", 0.2)}
+    assert _record(scores).triage({"a": 0.999, "b": 0.0})["status"] == "likely_invalid"   # the testnet case
+    assert _record(scores).triage({"a": 0.5, "b": 0.0})["status"] == "undecided"

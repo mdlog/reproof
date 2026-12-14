@@ -78,7 +78,7 @@ class TaskRecord:
     oracle_runs: int = 0
     proof: dict | None = None        # the first PoC the oracle reproduced: hotkey, bundle, root_cause
 
-    def triage(self, skills: dict[str, float], refute_quorum: float = 1.0) -> dict:
+    def triage(self, skills: dict[str, float], refute_quorum: float = 0.9) -> dict:
         """What the subnet says about the report. This is the output a bounty program consumes.
 
         confirmed       a PoC reproduced the claimed effect in the validator's sandbox; the PoC is attached.
@@ -86,6 +86,10 @@ class TaskRecord:
         likely_invalid  nobody produced a working PoC and the miners that refuted have, together, at least
                         `refute_quorum` of canary skill. An opinion, weighted by measured track record.
         undecided       anything else. The report goes to a human as it would have without the subnet.
+
+        Skill is informedness on canaries, at most 1.0 per miner. The quorum sits below that maximum so that
+        one miner with a near-perfect record is enough: at 1.0, the testnet reference miner (0.999 after
+        13,000 canaries, four real ones missed) could never mark a report likely_invalid on its own.
         """
         if self.proof is not None:
             return {"status": "confirmed", "by": self.proof["hotkey"], "root_cause": self.proof["root_cause"],
