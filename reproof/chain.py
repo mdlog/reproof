@@ -31,6 +31,7 @@ class ChainError(RuntimeError):
 
 # What a coldkey keeps beyond the registration price: the fees of the registration and of publishing the endpoint.
 REGISTRATION_MARGIN_TAO = 0.01
+REGISTER_ATTEMPTS = 4           # a submission the SDK refused to send ("submit again") is retried
 
 
 def _ok(result, what: str):
@@ -99,14 +100,30 @@ class Chain:
             log(f"registration on subnet {netuid} costs {cost:.4f} TAO and coldkey {coldkey} holds {balance:.4f}; "
                 f"waiting until it holds {cost + REGISTRATION_MARGIN_TAO:.4f} (send it test TAO) or the price comes down")
             time.sleep(poll_s)
-        if self.client.is_fast_blocks():
-            # The SDK sends registrations through the MEV shield, whose inner transaction lives for 8 blocks.
-            # On a 0.25 s development chain finality lags by about that much and the submission expires,
-            # so use the plain call there. Real networks take the shielded path below.
-            call = bt.calls.SubtensorModule.burned_register(netuid=netuid, hotkey=hotkey)
-            _ok(self.client.submit_call(call, wallet, shielded=False), "burned_register")
-        else:
-            _ok(self.client.execute(bt.BurnedRegister(netuid=netuid), wallet), "burned_register")
+        # Ask for the coldkey password now, before a transaction exists. The SDK builds a shielded
+        # registration for a window of a few blocks; a password typed after that let it expire, and SDK
+        # 11.3.11 then refuses to broadcast it ("... nothing was broadcast — submit again"). unlock_coldkey
+        # keeps the key in memory; reading wallet.coldkey would decrypt, and prompt, again at signing time.
+        unlock = getattr(wallet, "unlock_coldkey", None)
+        if callable(unlock):
+            unlock()
+        for attempt in range(1, REGISTER_ATTEMPTS + 1):
+            if self.client.is_fast_blocks():
+                # The SDK sends registrations through the MEV shield, whose inner transaction lives for 8 blocks.
+                # On a 0.25 s development chain finality lags by about that much and the submission expires,
+                # so use the plain call there. Real networks take the shielded path below.
+                call = bt.calls.SubtensorModule.burned_register(netuid=netuid, hotkey=hotkey)
+                result = self.client.submit_call(call, wallet, shielded=False)
+            else:
+                result = self.client.execute(bt.BurnedRegister(netuid=netuid), wallet)
+            if result.success:
+                break
+            if "submit again" not in (result.message or "") or attempt == REGISTER_ATTEMPTS:
+                _ok(result, "burned_register")
+            log(f"registration not sent ({result.message}); trying again ({attempt}/{REGISTER_ATTEMPTS - 1})")
+            time.sleep(min(poll_s, 12.0))
+            if (uid := self.uid_of(netuid, hotkey)) is not None:
+                return uid
         uid = self.uid_of(netuid, hotkey)
         if uid is None:
             raise ChainError("registration was accepted but the hotkey has no UID")

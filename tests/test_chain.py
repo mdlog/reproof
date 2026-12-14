@@ -53,3 +53,44 @@ def test_register_is_a_no_op_for_a_registered_hotkey():
     client = FakeClient([977_000_000], balance_tao=0.0, registered=True)
     assert chain_with(client).register(709, WALLET, poll_s=0) == 7
     assert client.attempts == 0
+
+
+class FlakyClient(FakeClient):
+    """Refuses the first `refusals` submissions the way SDK 11.3.11 does when a shielded call would expire."""
+
+    def __init__(self, refusals, **kw):
+        super().__init__([500_000], balance_tao=0.05, **kw)
+        self.refusals, self.events = refusals, []
+
+    def execute(self, intent, wallet):
+        self.events.append("execute")
+        if self.refusals:
+            self.refusals -= 1
+            self.attempts += 1
+            return SimpleNamespace(success=False, message="the shielded transaction would expire before its carrier "
+                                                          "could land; nothing was broadcast — submit again")
+        return super().execute(intent, wallet)
+
+
+class UnlockingWallet(SimpleNamespace):
+    def unlock_coldkey(self):
+        self.events.append("unlock")
+        return "keypair"
+
+
+def test_register_unlocks_the_coldkey_before_building_the_transaction_and_retries_a_refusal():
+    client = FlakyClient(refusals=2)
+    wallet = UnlockingWallet(hotkey=WALLET.hotkey, coldkeypub=WALLET.coldkeypub, events=client.events)
+    logs = []
+    assert chain_with(client).register(709, wallet, log=logs.append, poll_s=0) == 7
+    assert client.events[0] == "unlock" and client.events.count("execute") == 3
+    assert len(logs) == 2 and "trying again" in logs[0]
+
+
+def test_register_gives_up_after_repeated_refusals():
+    import pytest
+    from reproof.chain import ChainError
+    client = FlakyClient(refusals=10)
+    with pytest.raises(ChainError, match="submit again"):
+        chain_with(client).register(709, WALLET, log=lambda m: None, poll_s=0)
+    assert client.attempts == 4
