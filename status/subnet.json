@@ -22,5 +22,6 @@
       "label": "always confirm",
       "note": "adversarial: confirms every report with an exploit that looks the part and does nothing"
     }
-  }
+  },
+  "validator_report_url": "https://github.com/mdlog/reproof/releases/download/validator-report/validator-report.json"
 }

@@ -118,6 +118,7 @@ class ValidatorNeuron:
                 task, truth = self.sampler.sample()
             rec = self.core.run_task(task, truth, clients)
             row = rec.to_json()
+            row["t"] = round(time.time(), 1)
             row["uids"] = {hk: uid_of.get(hk) for hk in rec.asked}
             row["unreachable"] = [hk for hk in rec.asked if hk not in rec.scores]
             self._append("tasks.jsonl", row)

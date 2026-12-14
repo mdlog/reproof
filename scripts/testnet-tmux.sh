@@ -26,15 +26,19 @@ miner() {   # miner <n> <policy>
 }
 validator=".venv/bin/reproof validator --network test --netuid $netuid --wallet reproof/validator --runtime docker"
 validator+=" --state-dir $run/state --intake $run/intake --allow-private-endpoints"
+# Canary cases kept on this machine only (never committed): REPROOF_PRIVATE_CORPUS, default ~/.reproof/private-corpus.
+private=${REPROOF_PRIVATE_CORPUS:-$HOME/.reproof/private-corpus}
+if [[ -d $private ]]; then validator+=" --private-corpus $(printf %q "$private")"; fi
 
 tmux new-session -d -s "$session" -c "$PWD" -n validator "$(keep validator "$validator")"
 tmux new-window -d -t "$session" -c "$PWD" -n m1 "$(keep miner1 "$(miner 1 reference)")"
 tmux new-window -d -t "$session" -c "$PWD" -n m2 "$(after miner1)$(keep miner2 "$(miner 2 lazy_refuter)")"
 tmux new-window -d -t "$session" -c "$PWD" -n m3 "$(after miner2)$(keep miner3 "$(miner 3 slop_confirmer)")"
 # Optional: REPROOF_STATUS_REPO=owner/repo also asks GitHub to rebuild that repository's public
-# status page every 30 minutes (scripts/status-kick.sh), as a backup for GitHub's own cron.
+# status page every 30 minutes (scripts/status-kick.sh), as a backup for GitHub's own cron, and uploads
+# the validator's signed report to the repository's `validator-report` release.
 if [[ -n ${REPROOF_STATUS_REPO:-} ]]; then
     tmux new-window -d -t "$session" -c "$PWD" -n status \
-        "scripts/status-kick.sh $(printf %q "$REPROOF_STATUS_REPO") 2>&1 | tee -a $(printf %q "$run/status-kick.log")"
+        "REPROOF_REPORT_STATE=$(printf %q "$run/state") REPROOF_REPORT_WALLET=reproof/validator REPROOF_REPORT_NETUID=$netuid scripts/status-kick.sh $(printf %q "$REPROOF_STATUS_REPO") 2>&1 | tee -a $(printf %q "$run/status-kick.log")"
 fi
 tmux list-windows -t "$session"

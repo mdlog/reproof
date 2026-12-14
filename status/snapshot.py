@@ -8,6 +8,10 @@ Everything the page shows about the subnet is read here from the chain, with the
 operator's role label for each hotkey) and the previous history, fetched from the live page so the
 history needs no commits. When the previous history cannot be read, it restarts from the snapshots
 saved in the repository (`seed`). A failed chain read fails the run and leaves the live page as it was.
+
+One section is not read from the chain: the validator's own report (status/validator_report.py), fetched
+from `validator_report_url`. It is kept only if its signature checks out, and the page shows which UID
+signed it and labels it as self-reported.
 """
 from __future__ import annotations
 
@@ -62,6 +66,27 @@ def seed_history(path: pathlib.Path, netuid: int) -> list[dict]:
     return points
 
 
+def validator_report(url: str | None, neurons: list[dict]) -> dict | None:
+    """The signed report, with who signed it. None when there is no URL or the fetch fails."""
+    if not url:
+        return None
+    sys.path.insert(0, str(HERE))
+    from validator_report import verify
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            doc = json.load(r)
+    except Exception as e:
+        print(f"validator report not read ({e})", file=sys.stderr)
+        return None
+    ok = verify(doc)
+    signer = next((n for n in neurons if n["hotkey"] == doc.get("signer")), None)
+    body = doc.get("body") if ok else None
+    return {"url": url, "signature_ok": ok, "signer": doc.get("signer"),
+            "signer_uid": signer["uid"] if signer else None,
+            "signer_has_permit": bool(signer and signer.get("validator_permit")),
+            "age_s": int(time.time() - body["generated_at"]) if body else None, "body": body}
+
+
 def read_chain(network: str, netuid: int) -> tuple[dict, str, int | None]:
     """The snapshot that `reproof subnet status --log` writes, its printed output, and the subnet's tempo."""
     from reproof import subnet
@@ -112,6 +137,7 @@ def main() -> int:
         "run_url": f"{server}/{repo}/actions/runs/{run}" if server and repo and run else None,
         "repo_url": f"{server}/{repo}" if server and repo else None,
         "commit": os.environ.get("GITHUB_SHA"),
+        "validator_report": validator_report(cfg.get("validator_report_url"), snap["neurons"]),
     }
 
     points = previous_history(args.previous, netuid)

@@ -110,6 +110,9 @@
   .tag { font: 500 12px/1 var(--mono); padding: 4px 7px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--text-2); }
   .tag.yes { color: var(--text); border-color: #3a4a58; }
   .sub { color: var(--text-3); font-size: 12.5px; }
+  .claim { margin: 0 0 16px; color: var(--text-2); font-size: 14px; }
+  .claim .status { font-weight: 600; color: var(--text); margin-right: 6px; }
+  .fine { margin: 14px 0 0; color: var(--text-3); font-size: 13px; max-width: 95ch; }
   table.small { font-size: 13px; } table.small td { padding: 8px 12px; }
 
   /* terminal + verify */
@@ -233,14 +236,23 @@
     <div class="scroll" id="neurons"></div>
   </section>
 
+  <section class="panel rise" style="animation-delay: 475ms" aria-labelledby="m-h" id="measured" hidden>
+    <div class="ph"><span class="no">03</span><h2 id="m-h">What the validator measured</h2>
+      <p>The chain shows weights, not the reasons for them. This section is the validator's own count of every
+        miner's answers on canaries, reports whose answer the validator knew in advance.</p></div>
+    <p class="claim"><span class="status" id="m-sig"><i></i><span></span></span> <span id="m-who"></span></p>
+    <div class="scroll" id="m-table"></div>
+    <p class="fine" id="m-totals"></p>
+  </section>
+
   <div class="two">
     <section class="panel term rise" style="animation-delay: 500ms" aria-labelledby="o-h">
-      <div class="ph"><span class="no">03</span><h2 id="o-h">The snapshot, verbatim</h2>
+      <div class="ph"><span class="no">04</span><h2 id="o-h">The snapshot, verbatim</h2>
         <p>What <span class="mono">reproof subnet status</span> printed in the run that made this page.</p></div>
       <pre id="verbatim"></pre>
     </section>
     <section class="panel verify rise" style="animation-delay: 550ms" aria-labelledby="v-h">
-      <div class="ph"><span class="no">04</span><h2 id="v-h">Check it yourself</h2>
+      <div class="ph"><span class="no">05</span><h2 id="v-h">Check it yourself</h2>
         <p>No explorer needed: both commands read the chain directly.</p></div>
 <pre id="cmds"><span class="c"># Bittensor's own CLI (comes with the SDK)</span>
 <span class="p">pip install "bittensor&gt;=11.3,&lt;12"</span>
@@ -382,6 +394,7 @@ function render() {
   $('#t4-s').textContent = [S.registered && `registered ${S.registered}`, S.burn && `registration burn ${S.burn}`].filter(Boolean).join(' · ');
 
   renderNeurons(ns, validator, miners);
+  renderMeasured(ns);
   renderVerbatim();
   renderFooter();
   drawChart();
@@ -416,6 +429,60 @@ function renderNeurons(ns, validator, miners) {
       el('td', { class: 'num' }, document.createTextNode(fmt(n.last_update)), el('div', { class: 'sub', text: `${fmt(since)} blocks ago` })));
   });
   $('#neurons').replaceChildren(el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)));
+}
+
+function renderMeasured(ns) {
+  const R = S.validator_report;
+  if (!R || !R.body) return;                 // no report, or its signature did not check out: show nothing
+  const W = R.body.window;
+  const byHk = Object.fromEntries(ns.map((n) => [n.hotkey, n]));
+  const pct = (x) => (x == null ? '–' : `${(x * 100).toFixed(x === 1 || x === 0 ? 0 : 1)}%`);
+  const sig = $('#m-sig');
+  const level = R.signature_ok && R.signer_has_permit ? 'good' : 'warn';
+  setStatus(sig, level, level === 'good' ? 'Self-reported, signature valid' : 'Self-reported, signer has no validator permit');
+  const who = R.signer_uid != null ? `uid ${R.signer_uid}` : 'a hotkey not on this subnet';
+  $('#m-who').textContent = `Signed by ${who} (${R.signer.slice(0, 6)}…${R.signer.slice(-4)}), the hotkey that sets weights. ` +
+    `The signature was checked when this page was built; it shows who wrote the numbers, not that they are true. ` +
+    `Report made ${ago(R.age_s * 1000)}.`;
+  const head = el('tr', {},
+    el('th', { text: 'UID' }), el('th', { text: 'Role' }),
+    el('th', { class: 'num', title: 'Canaries sent to this miner in the window', text: 'Canaries' }),
+    el('th', { class: 'num', title: 'CONFIRM with a PoC that reproduced in the validator sandbox', text: 'Proved' }),
+    el('th', { class: 'num', title: 'CONFIRM whose PoC did not reproduce', text: 'Failed PoCs' }),
+    el('th', { class: 'num', title: 'REFUTE of a report that was false', text: 'Right refutes' }),
+    el('th', { class: 'num', title: 'REFUTE of a report that was real', text: 'Missed bugs' }),
+    el('th', { class: 'num', text: 'Abstain' }),
+    el('th', { class: 'num', title: 'Of the real bugs sent to this miner, the share it proved', text: 'Recall' }),
+    el('th', { class: 'num', title: 'Share of its REFUTEs that were right', text: 'Refute precision' }),
+    el('th', { class: 'num', title: 'Mean verdict score per task, before calibration and the EMA', text: 'Mean score' }));
+  const rows = W.miners.map((m) => {
+    const n = byHk[m.hotkey];
+    const name = n ? label(n) : 'miner';
+    const mark = n ? el('span', { class: 'key', style: `background: ${hexOf(n)}; margin-right: 8px` }) : null;
+    const canaries = m.valid_asked + m.invalid_asked;
+    return el('tr', {},
+      el('td', {}, mark, el('span', { class: 'uid', text: m.uid == null ? '?' : String(m.uid) })),
+      el('td', {}, el('span', { class: 'role', text: name }), n ? null : el('span', { class: 'note', text: 'no longer registered' })),
+      el('td', { class: 'num', text: fmt(canaries) }),
+      el('td', { class: 'num', text: fmt(m.confirm_verified) }),
+      el('td', { class: 'num', text: fmt(m.confirm_failed) }),
+      el('td', { class: 'num', text: fmt(m.refute_correct) }),
+      el('td', { class: 'num', text: fmt(m.refute_missed_real) }),
+      el('td', { class: 'num', text: fmt(m.abstain) }),
+      el('td', { class: 'num', text: pct(m.valid_recall) }),
+      el('td', { class: 'num', text: pct(m.refute_precision) }),
+      el('td', { class: 'num', text: m.mean_score == null ? '–' : (m.mean_score > 0 ? '+' : '') + m.mean_score.toFixed(2) }));
+  });
+  $('#m-table').replaceChildren(el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)));
+  const A = R.body.all_time, L = R.body.live_verdicts;
+  const live = L.total ? `${fmt(L.total)} live report${L.total === 1 ? '' : 's'} judged (` +
+    Object.entries(L.by_status).map(([k, v]) => `${fmt(v)} ${k.replace('_', ' ')}`).join(', ') +
+    (L.median_time_to_verdict_s != null ? `; median ${Math.round(L.median_time_to_verdict_s)} s to a verdict)` : ')') : 'No live reports judged yet';
+  $('#m-totals').textContent = `The table covers the last ${fmt(W.tasks)} tasks. Since the start: ${fmt(A.tasks)} tasks, ` +
+    `${fmt(A.oracle_runs)} PoCs re-run in the sandbox (${(A.oracle_seconds / 3600).toFixed(1)} h of sandbox time, ` +
+    `${fmt(A.oracle_faults)} oracle fault${A.oracle_faults === 1 ? '' : 's'}). ${live}. ` +
+    'Case names, code and PoCs are never in the report, so private canaries stay private.';
+  $('#measured').hidden = false;
 }
 
 function renderVerbatim() {
