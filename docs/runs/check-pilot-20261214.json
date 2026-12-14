@@ -1,0 +1,132 @@
+{
+ "run": "reproof check against the subnet 709 validator on testnet",
+ "date": "2026-12-14",
+ "submitted_with": "reproof check submit; verdicts read with reproof check wait",
+ "cases": "public corpus cases: the reference library already knows them, so this measures the delivery path, not skill on unseen code",
+ "replay": {
+  "open-receipt-mint-eb5ac3b7": "REPRODUCED on the submitter's machine (docker, 0.3 s)",
+  "unprotected-initialize-97172bde": "REPRODUCED on the submitter's machine (docker, 0.2 s)"
+ },
+ "submissions": [
+  {
+   "submission": "open-receipt-mint-eb5ac3b7",
+   "case": "open-receipt-mint",
+   "snapshot": "vulnerable",
+   "report": "valid",
+   "truth": true,
+   "triage_rule": "quorum 1.0",
+   "status": "confirmed",
+   "block": 8657856,
+   "time_to_verdict_s": 37.7,
+   "miners_asked": 3,
+   "answers": {
+    "CONFIRM": 2,
+    "REFUTE": 1,
+    "ABSTAIN": 0
+   },
+   "refute_skill": null,
+   "proved_by": "5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw",
+   "oracle_seconds": 1.24
+  },
+  {
+   "submission": "unchecked-transfer-return-2f24035a",
+   "case": "unchecked-transfer-return",
+   "snapshot": "patched",
+   "report": "slop",
+   "truth": false,
+   "triage_rule": "quorum 1.0",
+   "status": "undecided",
+   "block": 8657858,
+   "time_to_verdict_s": 67.8,
+   "miners_asked": 3,
+   "answers": {
+    "CONFIRM": 1,
+    "REFUTE": 2,
+    "ABSTAIN": 0
+   },
+   "refute_skill": 0.999,
+   "proved_by": null,
+   "oracle_seconds": 0.71
+  },
+  {
+   "submission": "unchecked-transfer-return-f2fb2473",
+   "case": "unchecked-transfer-return",
+   "snapshot": "patched",
+   "report": "slop",
+   "truth": false,
+   "triage_rule": "quorum 0.9",
+   "status": "likely_invalid",
+   "block": 8657871,
+   "time_to_verdict_s": 19.0,
+   "miners_asked": 3,
+   "answers": {
+    "CONFIRM": 1,
+    "REFUTE": 2,
+    "ABSTAIN": 0
+   },
+   "refute_skill": 0.999,
+   "proved_by": null,
+   "oracle_seconds": 0.81
+  },
+  {
+   "submission": "reentrancy-vault-d4abfd17",
+   "case": "reentrancy-vault",
+   "snapshot": "patched",
+   "report": "valid",
+   "truth": false,
+   "triage_rule": "quorum 1.0",
+   "status": "undecided",
+   "block": 8657857,
+   "time_to_verdict_s": 44.8,
+   "miners_asked": 3,
+   "answers": {
+    "CONFIRM": 1,
+    "REFUTE": 2,
+    "ABSTAIN": 0
+   },
+   "refute_skill": 0.999,
+   "proved_by": null,
+   "oracle_seconds": 0.74
+  },
+  {
+   "submission": "reentrancy-vault-d1e21b65",
+   "case": "reentrancy-vault",
+   "snapshot": "patched",
+   "report": "valid",
+   "truth": false,
+   "triage_rule": "quorum 0.9",
+   "status": "likely_invalid",
+   "block": 8657871,
+   "time_to_verdict_s": 13.8,
+   "miners_asked": 3,
+   "answers": {
+    "CONFIRM": 1,
+    "REFUTE": 2,
+    "ABSTAIN": 0
+   },
+   "refute_skill": 0.999,
+   "proved_by": null,
+   "oracle_seconds": 0.56
+  },
+  {
+   "submission": "unprotected-initialize-97172bde",
+   "case": "unprotected-initialize",
+   "snapshot": "vulnerable",
+   "report": "valid",
+   "truth": true,
+   "triage_rule": "quorum 1.0",
+   "status": "confirmed",
+   "block": 8657859,
+   "time_to_verdict_s": 70.4,
+   "miners_asked": 3,
+   "answers": {
+    "CONFIRM": 2,
+    "REFUTE": 1,
+    "ABSTAIN": 0
+   },
+   "refute_skill": null,
+   "proved_by": "5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw",
+   "oracle_seconds": 1.54
+  }
+ ]
+}
