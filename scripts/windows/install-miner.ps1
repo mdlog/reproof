@@ -20,7 +20,7 @@
 #                         to install-miner.sh (see that script).
 
 function Install-ReproofMiner {
-    $ErrorActionPreference = 'Stop'
+    # No global 'Stop': Windows PowerShell 5.1 would turn any stderr line of wsl.exe into a fatal error.
     $distro = if ($env:REPROOF_DISTRO) { $env:REPROOF_DISTRO } else { 'Ubuntu' }
     $port = if ($env:REPROOF_PORT) { [int]$env:REPROOF_PORT } else { 8091 }
     $installer = 'https://raw.githubusercontent.com/mdlog/reproof/main/scripts/install-miner.sh'
@@ -62,7 +62,7 @@ function Install-ReproofMiner {
         if ($mode -ge 0) { $lines[$mode] = 'networkingMode=mirrored' }
         elseif ($section -ge 0) { $lines.Insert($section + 1, 'networkingMode=mirrored') }
         else { $lines.Add('[wsl2]'); $lines.Add('networkingMode=mirrored') }
-        Set-Content -Path $config -Value $lines -Encoding ascii
+        Set-Content -Path $config -Value $lines -Encoding ascii -ErrorAction Stop
         & wsl.exe --shutdown
     }
 
@@ -70,12 +70,12 @@ function Install-ReproofMiner {
     if (-not (Get-NetFirewallHyperVRule -Name 'ReproofMiner' -ErrorAction SilentlyContinue)) {
         Say "opening TCP port $port for WSL (Hyper-V firewall)"
         New-NetFirewallHyperVRule -Name 'ReproofMiner' -DisplayName "Reproof miner (TCP $port)" -Direction Inbound `
-            -VMCreatorId $wslVm -Protocol TCP -LocalPorts $port | Out-Null
+            -VMCreatorId $wslVm -Protocol TCP -LocalPorts $port -ErrorAction Stop | Out-Null
     }
     if (-not (Get-NetFirewallRule -Name 'ReproofMiner' -ErrorAction SilentlyContinue)) {
         Say "opening TCP port $port (Windows firewall)"
         New-NetFirewallRule -Name 'ReproofMiner' -DisplayName "Reproof miner (TCP $port)" -Direction Inbound `
-            -Protocol TCP -LocalPort $port -Action Allow | Out-Null
+            -Protocol TCP -LocalPort $port -Action Allow -ErrorAction Stop | Out-Null
     }
 
     # 4. Docker Desktop
