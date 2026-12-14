@@ -6,7 +6,20 @@
 
 **Team:** MDlabs
 
-**Status:** proposal. Nothing below is built yet; every mechanism claim is a design claim to be tested in the adversarial simulation and the testnet prototype (Checkpoint #2).
+**Status:** this is the Checkpoint #1 proposal, kept as it was written before any code existed. The subnet has since been built and runs on Bittensor testnet as subnet 709. Where the build differs from the proposal, the table below says so, and section 4.3 gives each defence as built with the test or run that shows it. The simulation that changed the scoring rules is in [`SIMULATION.md`](SIMULATION.md).
+
+**As built (14 December 2026)**
+
+| In the proposal | As built |
+|---|---|
+| Dendrite and synapses (`TriageTask`, `VerdictCommit`, `VerdictReveal`) | Bittensor 11 removed them. Validator and miner talk plain HTTP; every request is signed with `btauth/1` (`bittensor.http_auth`) and bound to the receiving hotkey. The miner answers with a commit, then a reveal (`reproof/net.py`, `reproof/protocol.py`) |
+| Intake gateway (FastAPI + Postgres) that returns signed verdicts | An intake directory and the `reproof check` command: `submit`, `wait`, `replay` ([`CHECK.md`](CHECK.md)). Verdicts are JSON files in the validator's state directory and are not signed. The validator's per-miner report on the status page is signed |
+| Storage in Postgres | JSON and JSONL files in the validator's state directory |
+| Canaries from an encrypted pool per validator | The public corpus in `corpus/` (4 EVM and 6 C cases), disguised for every task, plus a private corpus each validator keeps on its own machine (`--private-corpus`). The pool is not encrypted |
+| Docker with gVisor | Docker with no network, all capabilities dropped, a read-only root and fixed memory, CPU, pid and time budgets. gVisor is a switch (`REPROOF_DOCKER_RUNTIME=runsc`); the testnet validator runs without it |
+| Reference miner: an LLM agent with a tool loop | The reference miner applies the public corpus's techniques (`reproof/miners/policies.py`). The LLM miner is separate (`--policy agent`, smart contracts only) and has been tested against a stand-in for the API and the real sandbox, not against the API itself |
+| Dashboard | A static status page rebuilt every 30 minutes from the chain and the validator's signed report: https://mdlog.github.io/reproof/ |
+| Refutes paid by canary accuracy; PoCs with the same trace share a slot; routing not specified | Refutes paid by informedness; trace de-duplication off; every task goes to 4 miners drawn at random ([`SIMULATION.md`](SIMULATION.md), section 2) |
 
 ---
 
@@ -77,18 +90,21 @@ A miner's epoch score is an exponential moving average over tasks. Weights are t
 
 ### 4.3 Why each attack does not pay
 
-| Attacker | Attack | Defence |
-|---|---|---|
-| Slop miner | Always CONFIRM with an LLM-written "PoC" | The validator's oracle, not the miner, decides reproduction; every failed CONFIRM costs `−0.5` |
-| Lazy refuter | Always REFUTE (most reports are slop, so this looks safe) | Valid canaries and the retroactive reversal make blanket REFUTE strongly negative (`−2.0` per miss) |
-| Memorizer | Learns which historical CVEs are real | Patched-snapshot canaries flip the right answer to REFUTE |
-| PoC thief | Copies another miner's PoC | Commit-reveal ordering; copies arrive after the original commitment and earn the lower speed tier at best |
-| Sybil | Many hotkeys submit the same PoC | Deduplication by normalized artifact (EVM: hash of the exploit call trace; C: minimized crash input plus stack signature); duplicates share one reward; hotkey registration burn makes extra keys cost-positive |
-| Weight-copying validator | Copies consensus weights to earn dividends without verifying | Commit-reveal weights (drand time-lock) hide weights until reveal; each validator samples its own canaries, so honest weights carry information copiers only see one reveal period later |
-| Colluding validator | Leaks canary labels to one miner | Canaries are sampled per validator from an encrypted pool, so the leak lifts that miner only in one validator's scores; Yuma consensus clips the outlier and the validator's own trust drops |
-| Malicious PoC | PoC tries to escape the sandbox or exhaust the validator | gVisor-isolated containers, no network, pinned toolchain images by digest, CPU/memory/time budgets per run, size limits on bundles |
+Each row gives the proposal's defence, what the testnet build does, and the test or run that shows it. Test names are in `tests/`; the testnet figures are on the [status page](https://mdlog.github.io/reproof/).
 
-**Incentive-compatibility target** (to be shown in simulation before it is claimed): for any miner, the best response is to CONFIRM exactly the reports it can reproduce, REFUTE only when its private evidence says the report is invalid, and ABSTAIN otherwise; and `k` Sybil identities earn no more than one honest identity.
+| Attacker | Attack | Defence in the proposal | As built on testnet (14 December 2026) | Evidence |
+|---|---|---|---|---|
+| Slop miner | Always CONFIRM with an LLM-written "PoC" | The validator's oracle, not the miner, decides reproduction; every failed CONFIRM costs `−0.5` | As proposed: `confirm_fail = −0.5` in `reproof/scoring.py` | `test_failed_confirm_and_bad_reveal_cost_the_same`. On testnet the always-confirm miner (uid 3) holds incentive 0 |
+| Lazy refuter | Always REFUTE (most reports are slop, so this looks safe) | Valid canaries and the retroactive reversal make blanket REFUTE strongly negative (`−2.0` per miss) | As proposed (`refute_valid = −2.0`). In addition, live refutes are paid by informedness, which is zero for a miner that ignores the task, and 40% of canaries are real | `test_refute_on_canaries`, `test_live_refute_is_provisional_and_reversed_by_a_verified_poc`, `test_skill_measures`; `SIMULATION.md` sections 3.2 and 3.3. On testnet the always-refute miner (uid 2) holds incentive 0 |
+| Memorizer | Learns which historical CVEs are real | Patched-snapshot canaries flip the right answer to REFUTE | As proposed, plus a disguise: every canary gets a fresh salt, and in smart contracts new names for its contracts, interfaces, libraries and files | `test_memorizer_no_longer_recognises_a_disguised_canary`, `test_every_canary_gets_different_names_and_the_label_is_unchanged`, `test_reference_exploit_still_reproduces_on_a_disguised_snapshot` |
+| PoC thief | Copies another miner's PoC | Commit-reveal ordering; copies arrive after the original commitment and earn the lower speed tier at best | As proposed. The commit binds hotkey, verdict and bundle; only the validator that received the commit can ask for the reveal; verified PoCs are ranked by commit time | `test_commit_reveal_binds_hotkey_verdict_and_bundle`, `test_only_the_validator_that_got_the_commit_can_ask_for_the_reveal`, `test_verified_confirms_are_ranked_by_commit_time` |
+| Request relay | Replays a validator's signed request against another miner, or impersonates a validator | (not in the proposal) | `btauth/1` signatures bound to the receiving hotkey; only hotkeys with a validator permit are served | `test_request_signed_for_another_miner_is_rejected`, `test_unsigned_request_is_rejected`, `test_authenticated_caller_without_permit_is_refused` |
+| Sybil | Many hotkeys submit the same PoC | Deduplication by normalized artifact (EVM: hash of the exploit call trace; C: minimized crash input plus stack signature); duplicates share one reward; hotkey registration burn makes extra keys cost-positive | **Changed.** Every task goes to 4 miners drawn at random, so one solver behind several hotkeys is paid for the tasks it works on, not once per hotkey. Trace de-duplication is in the code (`dedup_traces`) but off: in simulation it did not stop Sybils and paid 25% more for a cosmetically changed PoC. The registration burn still applies | `SIMULATION.md` section 3.4: return per unit of work 1.2 to 1.7 with random routing, against 7.1 to 7.7 when every miner gets every task. The proposal's target of at most 1 is **not met yet**. `test_duplicate_pocs_share_one_slot` covers the switched-off rule |
+| Weight-copying validator | Copies consensus weights to earn dividends without verifying | Commit-reveal weights (drand time-lock) hide weights until reveal; each validator samples its own canaries, so honest weights carry information copiers only see one reveal period later | Commit-reveal weights are on for subnet 709 (`commit_reveal_weights_enabled = true`, period 1 tempo); the validator sets weights with `bt.SetWeights`, which commits through the drand time-lock. Each validator keeps its own private corpus | `btcli query subnet-hyperparameters --netuid 709 -n test`. **Not tested** against a real copier: the subnet has one validator |
+| Colluding validator | Leaks canary labels to one miner | Canaries are sampled per validator from an encrypted pool, so the leak lifts that miner only in one validator's scores; Yuma consensus clips the outlier and the validator's own trust drops | **Partly built.** The private corpus never leaves the validator's machine and its labels are not in the signed report. The encrypted pool is not built. Clipping is Yuma's, on chain (Yuma 3 is on for subnet 709) | `test_nothing_private_leaves_the_machine`. **Not tested** with a second validator |
+| Malicious PoC | PoC tries to escape the sandbox or exhaust the validator | gVisor-isolated containers, no network, pinned toolchain images by digest, CPU/memory/time budgets per run, size limits on bundles | Docker **without** gVisor on the testnet validator: no network, all capabilities dropped, no new privileges, read-only root, 2 GB memory, 2 CPUs, 512 pids and a time limit per run. Bundles are at most 256 KB and 16 files; a C PoC is data only (at most 128 KB). gVisor is a switch (`REPROOF_DOCKER_RUNTIME=runsc`). Images are built locally and referenced by tag, not pinned by digest | `reproof/sandbox/runner.py`; `test_malformed_bundle_is_rejected_before_anything_runs`, `test_check_c_bundle` |
+
+**Incentive-compatibility target** (checked in simulation against three specific deviations, each of which costs the deviating miner weight, in [`SIMULATION.md`](SIMULATION.md) section 3.6; that is a check, not a proof of equilibrium. The Sybil part is not met yet, see the table above): for any miner, the best response is to CONFIRM exactly the reports it can reproduce, REFUTE only when its private evidence says the report is invalid, and ABSTAIN otherwise; and `k` Sybil identities earn no more than one honest identity.
 
 ### 4.4 Validator cost stays bounded
 
@@ -102,6 +118,8 @@ Verification is far cheaper than exploitation: re-running a submitted PoC takes 
 - **The verdict record is public.** Canary accuracy per miner is measured continuously, which is exactly the reputation signal a centralized triage service asks customers to take on faith.
 
 ## 6. Technical architecture
+
+*This section is the plan as proposed. Transport, intake, storage, canary pool and sandbox were built differently; the table **As built** at the top of this document lists each change.*
 
 **Data flow.**
 
