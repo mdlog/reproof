@@ -176,12 +176,23 @@ if [ "${REPROOF_NO_START:-0}" = 1 ]; then
 fi
 say "starting the miner (Ctrl-C stops it; it asks for the coldkey password to pay the burn)"
 # Over SSH, run it in tmux so it keeps running after you log out. A later run replaces that session.
+# tmux refuses a terminal opened as /dev/tty, so it gets the terminal's own device (/dev/pts/N).
 if [ -n "${SSH_CONNECTION:-}" ] && [ -z "${TMUX:-}${STY:-}" ] && [ "${REPROOF_NO_TMUX:-0}" != 1 ]; then
-  command -v tmux >/dev/null || apt_install tmux
-  tmux kill-session -t reproof 2>/dev/null || true
-  say "in tmux session 'reproof': leave it running with Ctrl-b d, come back with: tmux attach -t reproof"
-  sleep 3
-  run="$(printf '%q ' "${cmd[@]}")"
-  tty_in exec tmux new-session -s reproof -c "$DIR" "$run; echo; echo 'The miner stopped. Press Enter to close.'; read -r _"
+  term=""
+  if [ -t 0 ]; then
+    term="$(tty)"
+  else
+    t="$(ps -o tty= -p $$ 2>/dev/null | tr -d ' ')"
+    [ -n "$t" ] && [ "$t" != "?" ] && [ -c "/dev/$t" ] && term="/dev/$t"
+  fi
+  if [ -n "$term" ]; then
+    command -v tmux >/dev/null || apt_install tmux
+    tmux kill-session -t reproof 2>/dev/null || true
+    say "in tmux session 'reproof': leave it running with Ctrl-b d, come back with: tmux attach -t reproof"
+    sleep 3
+    run="$(printf '%q ' "${cmd[@]}")"
+    exec tmux new-session -s reproof -c "$DIR" "$run; echo; echo 'The miner stopped. Press Enter to close.'; read -r _" <"$term"
+  fi
+  warn "found no terminal for tmux; the miner runs in this session and stops when it closes"
 fi
 tty_in exec "${cmd[@]}"
