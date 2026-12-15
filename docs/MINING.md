@@ -164,7 +164,8 @@ Cost control:
 - A cached PoC is re-run in the sandbox before the miner uses it.
 - `REPROOF_AGENT_MAX_PER_HOUR` (default 20) caps Claude calls. Over the cap,
   the miner answers with the library alone.
-- `REPROOF_AGENT_MODEL` defaults to `claude-opus-5-5`.
+- `REPROOF_AGENT_MODEL` defaults to `claude-sonnet-5-5`. Only that model
+  answers: there is no fallback to another model.
   `REPROOF_AGENT_EFFORT` defaults to `medium`.
 
 The key or the `ant auth login` sign-in is the miner's own. The validator never

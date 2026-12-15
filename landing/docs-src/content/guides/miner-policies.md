@@ -122,7 +122,7 @@ If neither the environment variable nor a profile is set, the miner reads `~/.co
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `REPROOF_AGENT_MODEL` | `claude-opus-5-5` | Model |
+| `REPROOF_AGENT_MODEL` | `claude-sonnet-5-5` | Model (no fallback to another model) |
 | `REPROOF_AGENT_EFFORT` | `medium` | Effort level |
 | `REPROOF_AGENT_MAX_PER_HOUR` | `20` | Claude calls per hour. Over the cap the miner answers with the library alone |
 | `REPROOF_AGENT_CACHE` | `~/.cache/reproof/agent-cache.json` | Judgement cache |

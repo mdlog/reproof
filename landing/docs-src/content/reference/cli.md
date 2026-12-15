@@ -254,7 +254,7 @@ An adversarial run with the real corpus, real PoCs and the real oracle, without 
 | `REPROOF_CC`, `REPROOF_SYMBOLIZER` | `clang`, `llvm-symbolizer` from `PATH` | C oracle: compiler and symbolizer. Set inside the C image |
 | `ANTHROPIC_API_KEY` | none | `agent` policy: API key |
 | `REPROOF_LLM_ENV` | `~/.config/reproof/llm.env` | `agent` policy: credentials file, read when no credentials are in the environment |
-| `REPROOF_AGENT_MODEL` | `claude-opus-5-5` | `agent` policy: model |
+| `REPROOF_AGENT_MODEL` | `claude-sonnet-5-5` | `agent` policy: model |
 | `REPROOF_AGENT_EFFORT` | `medium` | `agent` policy: effort level |
 | `REPROOF_AGENT_MAX_PER_HOUR` | `20` | `agent` policy: Claude calls per hour |
 | `REPROOF_AGENT_CACHE` | `~/.cache/reproof/agent-cache.json` | `agent` policy: judgement cache |

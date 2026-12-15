@@ -8,16 +8,21 @@ For an EVM task the policy
 4. CONFIRMs only with a PoC that reproduced here, REFUTEs only when Claude judged the report false with
    high confidence, and ABSTAINs otherwise.
 
-Cost control. Opus costs cents per call and the validator sends hundreds of canaries an hour, so the
+Cost control. Each Claude call costs cents and the validator sends hundreds of canaries an hour, so the
 miner remembers every snapshot it has judged, keyed by a fingerprint that ignores the per-task salt and
 the per-canary renaming (`fingerprint`), and caps Claude calls per hour. A snapshot is therefore paid for
 once. Cached PoCs are re-run in the sandbox before they are used, like the reference miner's library.
 
+Only the configured model answers: there is no server-side fallback to another model, so a request
+the model declines is counted as a refusal and the miner abstains.
+
 Credentials come from the environment (`ANTHROPIC_API_KEY`, or a profile from `ant auth login`). If
 neither is set, the file named by `REPROOF_LLM_ENV` (default `~/.config/reproof/llm.env`, lines of
-`NAME=value`) is read for `ANTHROPIC_*` variables only. Settings: `REPROOF_AGENT_MODEL` (default
-`claude-opus-5-5`), `REPROOF_AGENT_EFFORT` (default `medium`), `REPROOF_AGENT_MAX_PER_HOUR` (default 20),
-`REPROOF_AGENT_CACHE` (default `~/.cache/reproof/agent-cache.json`).
+`NAME=value`) is read for `ANTHROPIC_*` variables only. A key read from that file is sent only to the
+file's own `ANTHROPIC_BASE_URL`, or to api.anthropic.com: never to a gateway the shell happens to set.
+Settings: `REPROOF_AGENT_MODEL` (default `claude-sonnet-5-5`), `REPROOF_AGENT_EFFORT` (default
+`medium`), `REPROOF_AGENT_MAX_PER_HOUR` (default 20), `REPROOF_AGENT_CACHE` (default
+`~/.cache/reproof/agent-cache.json`).
 """
 from __future__ import annotations
 
@@ -88,18 +93,28 @@ def fingerprint(task: Task) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
-def _load_env_file() -> None:
+DEFAULT_BASE_URL = "https://api.anthropic.com"
+
+
+def _load_env_file() -> dict[str, str] | None:
+    """The `ANTHROPIC_*` lines of the reproof credentials file, or None when the environment already
+    holds credentials (or there is no file). Credentials found in the file are also exported."""
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return
+        return None
     path = os.path.expanduser(os.environ.get("REPROOF_LLM_ENV", "~/.config/reproof/llm.env"))
     if not os.path.isfile(path):
-        return
+        return None
+    found: dict[str, str] = {}
     with open(path) as fh:
         for line in fh:
             name, sep, value = line.strip().partition("=")
             name = name.removeprefix("export ").strip()
-            if sep and name.startswith("ANTHROPIC_") and name not in os.environ:
-                os.environ[name] = value.strip().strip('"').strip("'")
+            if sep and name.startswith("ANTHROPIC_"):
+                found[name] = value.strip().strip('"').strip("'")
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        if name in found:
+            os.environ[name] = found[name]
+    return found
 
 
 class AgentMiner:
@@ -107,7 +122,7 @@ class AgentMiner:
                  effort: str | None = None, max_per_hour: int | None = None, cache_path: str | None = None,
                  max_attempts: int = 3, margin_s: float = 20.0, log=print):
         self.library, self.runtime, self.log = library, runtime, log
-        self.model = model or os.environ.get("REPROOF_AGENT_MODEL", "claude-opus-5-5")
+        self.model = model or os.environ.get("REPROOF_AGENT_MODEL", "claude-sonnet-5-5")
         self.effort = effort or os.environ.get("REPROOF_AGENT_EFFORT", "medium")
         self.max_per_hour = int(max_per_hour if max_per_hour is not None else os.environ.get("REPROOF_AGENT_MAX_PER_HOUR", 20))
         self.max_attempts, self.margin_s = max_attempts, margin_s
@@ -124,9 +139,12 @@ class AgentMiner:
     # --- plumbing -------------------------------------------------------------------------------
     def client(self):
         if self._client is None:
-            _load_env_file()
+            from_file = _load_env_file()
             import anthropic
-            self._client = anthropic.Anthropic()
+            if from_file is None:
+                self._client = anthropic.Anthropic()
+            else:                                  # a key from our file goes where the file says, nowhere else
+                self._client = anthropic.Anthropic(base_url=from_file.get("ANTHROPIC_BASE_URL") or DEFAULT_BASE_URL)
         return self._client
 
     def _budget_left(self) -> bool:
@@ -211,10 +229,9 @@ class AgentMiner:
             left = deadline - time.time()
             if left < 8:
                 break
-            resp = self.client().with_options(timeout=left, max_retries=0).beta.messages.create(
+            resp = self.client().with_options(timeout=left, max_retries=0).messages.create(
                 model=self.model, max_tokens=16000, system=SYSTEM, messages=messages,
                 output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
-                betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                 cache_control={"type": "ephemeral"})
             self.usage["input_tokens"] += getattr(resp.usage, "input_tokens", 0) or 0
             self.usage["output_tokens"] += getattr(resp.usage, "output_tokens", 0) or 0

@@ -18,11 +18,11 @@ CASE = CASES[0]
 
 
 class FakeClient:
-    """Answers `beta.messages.create` from a script of (stop_reason, payload) pairs and records each request."""
+    """Answers `messages.create` from a script of (stop_reason, payload) pairs and records each request."""
 
     def __init__(self, script):
         self.script, self.requests = list(script), []
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.messages = SimpleNamespace(create=self._create)
 
     def with_options(self, **kw):
         return self
@@ -91,7 +91,8 @@ def test_confirms_only_with_a_poc_that_reproduced_here(tmp_path, sandbox):
     assert a.verdict is Verdict.CONFIRM and "WORKS" in a.bundle["Exploit.sol"]
     assert sandbox == ["contract Exploit { /* WORKS */ }"]
     req = client.requests[0]
-    assert req["model"] == "claude-opus-5-5" and req["fallbacks"] == "default"
+    assert req["model"] == "claude-sonnet-5-5"
+    assert "fallbacks" not in req and "betas" not in req           # only the configured model answers
     assert req["output_config"]["format"]["type"] == "json_schema" and "thinking" not in req
 
 
@@ -190,3 +191,26 @@ def test_end_to_end_in_the_real_sandbox(tmp_path):
     m = AgentMiner(lib, runtime="docker", client=FakeClient([reply("exploitable", 0.9, poc)] * 3),
                    cache_path=str(tmp_path / "d.json"), log=lambda *_: None)
     assert m.solve(task("patched_replay")).verdict is Verdict.ABSTAIN
+
+
+def test_a_key_from_the_file_is_never_sent_to_an_inherited_gateway(tmp_path, monkeypatch):
+    env = tmp_path / "llm.env"
+    env.write_text("ANTHROPIC_API_KEY=sk-ant-test-not-a-real-key\n")
+    monkeypatch.setenv("REPROOF_LLM_ENV", str(env))
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://gateway.example.invalid")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    m = AgentMiner(Library(ABSTAIN), cache_path=str(tmp_path / "cache.json"), log=lambda *_: None)
+    assert m.client().base_url.host == "api.anthropic.com"
+    assert m.model == "claude-sonnet-5-5"
+
+
+def test_the_file_may_name_its_own_endpoint(tmp_path, monkeypatch):
+    env = tmp_path / "llm.env"
+    env.write_text("ANTHROPIC_API_KEY=sk-ant-test-not-a-real-key\nANTHROPIC_BASE_URL=https://proxy.example.invalid\n")
+    monkeypatch.setenv("REPROOF_LLM_ENV", str(env))
+    monkeypatch.delenv("ANTHROPIC_BASE_URL", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    m = AgentMiner(Library(ABSTAIN), cache_path=str(tmp_path / "cache.json"), log=lambda *_: None)
+    assert m.client().base_url.host == "proxy.example.invalid"
