@@ -16,6 +16,7 @@
 #                        same network that runs with --allow-private-endpoints will reach it.
 #   REPROOF_POLICY       reference | agent                           (reference)
 #   REPROOF_NO_START=1   set everything up but do not start the miner
+#   REPROOF_NO_TMUX=1    over SSH, run the miner in this session instead of tmux session 'reproof'
 set -euo pipefail
 
 DIR="${REPROOF_DIR:-$HOME/reproof}"
@@ -36,18 +37,32 @@ tty_in() { if (exec </dev/tty) 2>/dev/null; then "$@" </dev/tty; else "$@"; fi; 
 wsl=0; grep -qi microsoft /proc/version 2>/dev/null && wsl=1
 sudo_cmd=""; [ "$(id -u)" -eq 0 ] || sudo_cmd="sudo"
 
+# A new server runs its automatic updates in its first minutes, and apt-get fails at once
+# while they hold the dpkg lock. Wait for any apt or dpkg run to finish first.
+apt_wait() {
+  command -v pgrep >/dev/null || return 0
+  local waited=0
+  while pgrep -x 'apt|apt-get|dpkg' >/dev/null; do
+    [ $waited -eq 0 ] && say "waiting for another apt or dpkg run to finish (on a new server: its automatic updates, a few minutes)"
+    [ $waited -ge 1800 ] && die "apt or dpkg is still busy after 30 minutes (see: ps -C apt,apt-get,dpkg -o pid,etime,cmd); run this again later"
+    sleep 5; waited=$((waited + 5))
+  done
+}
+apt_install() {
+  command -v apt-get >/dev/null || die "install $* with your package manager, then run this again"
+  apt_wait
+  say "installing $*"
+  tty_in $sudo_cmd apt-get -o DPkg::Lock::Timeout=600 update -qq
+  tty_in $sudo_cmd env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -qq "$@"
+}
+
 # 1. System packages
 need=()
 command -v git >/dev/null || need+=(git)
 command -v curl >/dev/null || need+=(curl)
 command -v python3 >/dev/null || need+=(python3)
 python3 -c 'import venv, ensurepip' 2>/dev/null || need+=(python3-venv)
-if [ ${#need[@]} -gt 0 ]; then
-  command -v apt-get >/dev/null || die "install ${need[*]} with your package manager, then run this again"
-  say "installing ${need[*]}"
-  tty_in $sudo_cmd apt-get update -qq
-  tty_in $sudo_cmd apt-get install -y -qq "${need[@]}"
-fi
+[ ${#need[@]} -eq 0 ] || apt_install "${need[@]}"
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || die "Python 3.10 or newer is needed (found $(python3 -V))"
 
 # 2. Docker: the miner tests its PoCs in the same sandbox images the validator uses
@@ -56,7 +71,20 @@ if ! docker info >/dev/null 2>&1; then
     die "Docker is not reachable from WSL. Start Docker Desktop on Windows and turn on
        Settings > Resources > WSL integration for this distribution, then run this again."
   fi
-  die "Docker is not reachable. Install it (Ubuntu: sudo apt-get install docker.io), add yourself to the
+  if ! command -v docker >/dev/null && command -v apt-get >/dev/null; then
+    pkgs=(docker.io)
+    apt-cache show docker-buildx >/dev/null 2>&1 && pkgs+=(docker-buildx)
+    apt_install "${pkgs[@]}"
+  fi
+  if command -v docker >/dev/null && command -v systemctl >/dev/null && ! $sudo_cmd docker info >/dev/null 2>&1; then
+    say "starting Docker"
+    tty_in $sudo_cmd systemctl enable --now docker >/dev/null 2>&1 || true
+  fi
+  if ! docker info >/dev/null 2>&1 && [ -n "$sudo_cmd" ] && sudo docker info >/dev/null 2>&1; then
+    tty_in sudo usermod -aG docker "$USER"
+    die "added $USER to the docker group. Log out and in again, then run this again."
+  fi
+  docker info >/dev/null 2>&1 || die "Docker is not reachable. Install it (Ubuntu: sudo apt-get install docker.io), add yourself to the
        docker group (sudo usermod -aG docker \$USER), log in again, then run this again."
 fi
 
@@ -118,6 +146,12 @@ else
   ip_args=(--external-ip "$public"); shown="$public"
 fi
 
+# A server with ufw turned on drops the validator's connections until the port is open.
+if [ $wsl -eq 0 ] && command -v ufw >/dev/null && $sudo_cmd ufw status 2>/dev/null | grep -q "Status: active"; then
+  say "opening TCP port $PORT in ufw"
+  tty_in $sudo_cmd ufw allow "$PORT/tcp" >/dev/null
+fi
+
 cmd=(.venv/bin/reproof miner --network test --netuid "$NETUID" --wallet "$WALLET/$HOTKEY"
      --port "$PORT" "${ip_args[@]}" --policy "$POLICY" --register)
 
@@ -141,4 +175,13 @@ if [ "${REPROOF_NO_START:-0}" = 1 ]; then
   exit 0
 fi
 say "starting the miner (Ctrl-C stops it; it asks for the coldkey password to pay the burn)"
+# Over SSH, run it in tmux so it keeps running after you log out. A later run replaces that session.
+if [ -n "${SSH_CONNECTION:-}" ] && [ -z "${TMUX:-}${STY:-}" ] && [ "${REPROOF_NO_TMUX:-0}" != 1 ]; then
+  command -v tmux >/dev/null || apt_install tmux
+  tmux kill-session -t reproof 2>/dev/null || true
+  say "in tmux session 'reproof': leave it running with Ctrl-b d, come back with: tmux attach -t reproof"
+  sleep 3
+  run="$(printf '%q ' "${cmd[@]}")"
+  tty_in exec tmux new-session -s reproof -c "$DIR" "$run; echo; echo 'The miner stopped. Press Enter to close.'; read -r _"
+fi
 tty_in exec "${cmd[@]}"

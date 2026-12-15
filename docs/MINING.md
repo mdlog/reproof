@@ -43,6 +43,14 @@ It does the steps below for you:
 - creates a wallet (write down the mnemonic it shows);
 - starts the miner with your public address.
 
+On a Linux server it also:
+- waits for the server's first automatic updates to let go of apt;
+- installs Docker (`docker.io`) if it is missing;
+- opens the miner's port in `ufw` if `ufw` is on;
+- over SSH, starts the miner in tmux session `reproof`, so it keeps running after you log out. Leave the session with Ctrl-b d. Come back with `tmux attach -t reproof`.
+
+Your provider's own firewall, such as a security group, still needs the port opened by hand.
+
 Run it again to update and restart. The settings, such as wallet name, port, address and policy, are environment variables listed at the top of [the script](../scripts/install-miner.sh).
 
 On **Windows 11** (22H2 or later), in PowerShell opened with "Run as administrator":
@@ -106,6 +114,18 @@ that happens.
 
 Keep it running with `tmux` or `systemd`; the miner does not restart itself
 after a crash.
+
+## Moving a registered miner to another machine
+
+A hotkey that already has a UID needs no new registration and no coldkey
+password. Copy two files from the old machine to the same paths on the new one:
+- `~/.bittensor/wallets/<wallet>/coldkeypub.txt`, the coldkey's public half;
+- `~/.bittensor/wallets/<wallet>/hotkeys/<hotkey>`.
+
+Leave the encrypted `coldkey` file where it is. Stop the old miner first. Then
+run the installer on the new machine with the same `REPROOF_WALLET` and
+`REPROOF_HOTKEY`. The miner publishes its new address on chain, and the
+validator reaches the same UID there from its next metagraph refresh.
 
 ## Writing your own miner
 
