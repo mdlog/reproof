@@ -3,6 +3,7 @@ import json
 import random
 from types import SimpleNamespace
 
+import httpx2
 import pytest
 
 from reproof.corpus import load_corpus
@@ -215,6 +216,133 @@ def test_the_log_names_the_domain_the_model_does_not_handle(tmp_path, sandbox):
     m, _ = miner(tmp_path, [], log=lines.append)
     m.solve(t)
     assert lines == [f"agent: task {t.task_id} source=library domain=c"]
+
+
+SUBQ_REPLY = {"assessment": "unsure", "confidence": 0.5, "root_cause": "Vault.withdraw",
+              "rationale": "because", "exploit_sol": ""}
+
+
+def subq_body(content=SUBQ_REPLY, finish="stop", prompt=100, completion=50):
+    return {"choices": [{"finish_reason": finish, "message": {"role": "assistant",
+                                                              "content": content if isinstance(content, str)
+                                                              else json.dumps(content)}}],
+            "usage": {"prompt_tokens": prompt, "completion_tokens": completion}}
+
+
+def subq_client(handler, **kw):
+    return agent_mod.SubQClient("k-subq", base_url=kw.pop("base_url", "https://api.subq.example/v1"),
+                                http=httpx2.Client(transport=httpx2.MockTransport(handler)), **kw)
+
+
+def test_a_subq_reply_is_mapped_onto_the_surface_the_miner_already_speaks():
+    seen = {}
+
+    def handler(request):
+        seen["url"], seen["auth"] = str(request.url), request.headers["Authorization"]
+        seen["timeout"] = request.extensions.get("timeout")
+        seen["body"] = json.loads(request.content)
+        return httpx2.Response(200, json=subq_body())
+
+    c = subq_client(handler)
+    r = c.with_options(timeout=12.5).messages.create(
+        model="subq-savant-1.4", max_tokens=16000, system="SYS", messages=[{"role": "user", "content": "hi"}],
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": {"type": "object"}}},
+        cache_control={"type": "ephemeral"})
+    assert r.stop_reason == "end_turn" and r.content[0].type == "text"
+    assert json.loads(r.content[0].text) == SUBQ_REPLY
+    assert r.usage.input_tokens == 100 and r.usage.output_tokens == 50
+    assert seen["url"] == "https://api.subq.example/v1/chat/completions"
+    assert seen["auth"] == "Bearer k-subq"
+    assert seen["timeout"]["read"] == 12.5                     # the task's deadline reaches the request
+    b = seen["body"]
+    assert b["model"] == "subq-savant-1.4" and b["max_tokens"] == 16000
+    assert b["messages"] == [{"role": "system", "content": "SYS"}, {"role": "user", "content": "hi"}]
+    assert b["reasoning_effort"] == "high"                     # the miner's "medium" maps to Savant's high
+    assert b["response_format"] == {"type": "json_schema",
+                                    "json_schema": {"name": "judgement", "strict": True,
+                                                    "schema": {"type": "object"}}}
+    assert "cache_control" not in b and "temperature" not in b  # Savant fixes temperature; never send it
+
+
+@pytest.mark.parametrize("finish, stop", [("content_filter", "refusal"), ("length", "max_tokens"),
+                                          ("stop", "end_turn"), (None, "end_turn")])
+def test_subq_finish_reasons_map_to_the_miner_vocabulary(finish, stop):
+    c = subq_client(lambda request: httpx2.Response(200, json=subq_body(finish=finish)))
+    r = c.messages.create(model="m", max_tokens=10, system="s", messages=[{"role": "user", "content": "u"}])
+    assert r.stop_reason == stop
+
+
+def test_a_subq_conversation_flattens_assistant_blocks_to_plain_text():
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx2.Response(200, json=subq_body())
+
+    messages = [{"role": "user", "content": "judge this"},
+                {"role": "assistant", "content": [SimpleNamespace(type="text", text=json.dumps(SUBQ_REPLY))]},
+                {"role": "user", "content": "fix it"}]
+    subq_client(handler).messages.create(model="m", max_tokens=10, system="s", messages=messages)
+    assert [m["content"] for m in seen["body"]["messages"]] == ["s", "judge this", json.dumps(SUBQ_REPLY), "fix it"]
+
+
+def test_subq_http_trouble_raises_so_the_task_logs_source_error():
+    c = subq_client(lambda request: httpx2.Response(429, json={"error": "rate limited"}))
+    with pytest.raises(httpx2.HTTPStatusError):
+        c.messages.create(model="m", max_tokens=10, system="s", messages=[{"role": "user", "content": "u"}])
+
+
+def test_provider_subq_builds_a_client_from_the_env_file(tmp_path, monkeypatch):
+    env = tmp_path / "llm.env"
+    env.write_text("SUBQ_API_KEY=k-subq\nSUBQ_BASE_URL=https://proxy.example/v1\nPATH=/evil\n")
+    for name in ("SUBQ_API_KEY", "SUBQ_BASE_URL", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("REPROOF_LLM_ENV", str(env))
+    monkeypatch.setenv("REPROOF_AGENT_PROVIDER", "subq")
+    path = __import__("os").environ["PATH"]
+    m = AgentMiner(Library(ABSTAIN), cache_path=str(tmp_path / "cache.json"), log=lambda *_: None)
+    c = m.client()
+    assert isinstance(c, agent_mod.SubQClient) and c.base_url == "https://proxy.example/v1"
+    assert m.model == "subq-savant-1.4" and __import__("os").environ["PATH"] == path
+    for name in ("SUBQ_API_KEY", "SUBQ_BASE_URL"):              # _load_env_file exported these; un-leak them
+        __import__("os").environ.pop(name, None)
+
+
+def test_provider_subq_with_a_key_in_the_environment_skips_the_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("REPROOF_AGENT_PROVIDER", "subq")
+    monkeypatch.setenv("SUBQ_API_KEY", "k-env")
+    monkeypatch.setenv("REPROOF_LLM_ENV", str(tmp_path / "no-such-file"))
+    m = AgentMiner(Library(ABSTAIN), cache_path=str(tmp_path / "cache.json"), log=lambda *_: None)
+    assert isinstance(m.client(), agent_mod.SubQClient) and m.client().base_url == "https://api.subq.ai/v1"
+
+
+def test_provider_subq_without_any_key_raises(tmp_path, monkeypatch):
+    for name in ("SUBQ_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("REPROOF_AGENT_PROVIDER", "subq")
+    monkeypatch.setenv("REPROOF_LLM_ENV", str(tmp_path / "no-such-file"))
+    m = AgentMiner(Library(ABSTAIN), cache_path=str(tmp_path / "cache.json"), log=lambda *_: None)
+    with pytest.raises(RuntimeError, match="SUBQ_API_KEY"):
+        m.client()
+
+
+def test_subq_answers_a_task_end_to_end(tmp_path, sandbox, monkeypatch):
+    """The whole policy, provider subq, against a scripted SubQ server: no anthropic import touched."""
+    monkeypatch.setenv("REPROOF_AGENT_PROVIDER", "subq")
+    monkeypatch.setenv("REPROOF_AGENT_MAX_TOKENS", "2000")
+    poc = "contract Exploit { /* WORKS */ }"
+
+    def handler(request):
+        body = json.loads(request.content)
+        assert body["model"] == "subq-savant-1.4" and body["max_tokens"] == 2000
+        assert body["messages"][0]["role"] == "system"
+        return httpx2.Response(200, json=subq_body({**SUBQ_REPLY, "assessment": "exploitable",
+                                                    "confidence": 0.9, "exploit_sol": poc}))
+
+    m = AgentMiner(Library(ABSTAIN), client=subq_client(handler), model="subq-savant-1.4",
+                   cache_path=str(tmp_path / "cache.json"), log=lambda *_: None)
+    a = m.solve(task())
+    assert a.verdict is Verdict.CONFIRM and "WORKS" in a.bundle["Exploit.sol"]
 
 
 def test_key_file_sets_only_anthropic_variables(tmp_path, monkeypatch):

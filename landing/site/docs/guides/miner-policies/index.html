@@ -212,12 +212,12 @@ interface<span class="t-w"> </span>ISetup<span class="t-w"> </span><span class="
 </ol>
 <p>It never reads <code>report_md</code> and calls no model. Its cost is its own sandbox runs, about 1 second each (measured 14 December 2026). It can only confirm bug classes its library already knows, which today means the four EVM and six C cases of the public corpus. Source: <a class="ext" href="https://github.com/mdlog/reproof/blob/main/reproof/miners/policies.py" rel="noopener"><code>reproof/miners/policies.py</code></a>.</p>
 <h2 id="the-agent-policy">The agent policy<a class="anchor" href="#the-agent-policy" title="Link to this section">#</a></h2>
-<p><code>--policy agent</code> puts Claude on top of the reference library. For each task:</p>
+<p><code>--policy agent</code> puts a language model on top of the reference library. For each task:</p>
 <ol>
 <li>The library runs first. If it confirms, or if the task is not EVM, its answer is final.</li>
 <li>The miner looks up the snapshot in its cache (see <a href="#cost-control">Cost control</a>).</li>
-<li>Claude gets the report, the spec and the snapshot, and returns a structured judgement: <code>exploitable</code>, <code>not_exploitable</code> or <code>unsure</code>, a confidence, a root cause, a rationale, and a full <code>Exploit.sol</code> if it judges the report real.</li>
-<li>The miner runs that PoC in its own sandbox under the task's spec. If it fails, the oracle's output goes back to Claude for a corrected version: up to three attempts, stopping 20 seconds before the task's deadline.</li>
+<li>The model gets the report, the spec and the snapshot, and returns a structured judgement: <code>exploitable</code>, <code>not_exploitable</code> or <code>unsure</code>, a confidence, a root cause, a rationale, and a full <code>Exploit.sol</code> if it judges the report real.</li>
+<li>The miner runs that PoC in its own sandbox under the task's spec. If it fails, the oracle's output goes back to the model for a corrected version: up to three attempts, stopping 20 seconds before the task's deadline.</li>
 </ol>
 <p>The answer follows from what happened:</p>
 <div class="table-wrap"><table>
@@ -247,14 +247,15 @@ interface<span class="t-w"> </span>ISetup<span class="t-w"> </span><span class="
 </tbody>
 </table></div>
 <p>An API error, a timeout, a cut-off response or a refusal by the model falls back to the library's answer, so trouble with the API never takes the miner down. When the library's techniques fitted and failed, that answer is a REFUTE, even if the model refused before judging the report.</p>
-<p>Every task writes one line to the miner's log saying where its answer came from: <code>agent: task &lt;id&gt; source=&lt;library|cache|budget|model|refusal|no-answer|error&gt;</code>, followed by details such as the model's assessment and the Claude calls used this hour. Count the sources with <code>grep -o 'source=[a-z-]*' miner.log | sort | uniq -c</code>.</p>
+<p>Every task writes one line to the miner's log saying where its answer came from: <code>agent: task &lt;id&gt; source=&lt;library|cache|budget|model|refusal|no-answer|error&gt;</code>, followed by details such as the model's assessment and the model calls used this hour. Count the sources with <code>grep -o 'source=[a-z-]*' miner.log | sort | uniq -c</code>.</p>
 <h3 id="set-it-up">Set it up<a class="anchor" href="#set-it-up" title="Link to this section">#</a></h3>
-<p>Install the extra dependencies and give the miner its own credentials, either <code>ANTHROPIC_API_KEY</code> in the environment, a profile from <code>ant auth login</code>, or a file of <code>ANTHROPIC_*</code> lines:</p>
+<p>Install the extra dependencies and give the miner its own credentials. Two providers answer, chosen by <code>REPROOF_AGENT_PROVIDER</code>: <code>anthropic</code> (<code>ANTHROPIC_API_KEY</code> in the environment, a profile from <code>ant auth login</code>, or a file of <code>ANTHROPIC_*</code> lines) and <code>subq</code> (<code>SUBQ_API_KEY</code>, SubQ Savant over its OpenAI-compatible API):</p>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>pip<span class="t-w"> </span>install<span class="t-w"> </span>-e<span class="t-w"> </span><span class="t-s2">&quot;.[chain,agent]&quot;</span>
 ant<span class="t-w"> </span>auth<span class="t-w"> </span>login
+<span class="t-c1"># or: put SUBQ_API_KEY=... in ~/.config/reproof/llm.env and export REPROOF_AGENT_PROVIDER=subq</span>
 reproof<span class="t-w"> </span>miner<span class="t-w"> </span>--network<span class="t-w"> </span><span class="t-nb">test</span><span class="t-w"> </span>--netuid<span class="t-w"> </span><span class="t-m">709</span><span class="t-w"> </span>--wallet<span class="t-w"> </span>mywallet/default<span class="t-w"> </span>--port<span class="t-w"> </span><span class="t-m">8091</span><span class="t-w"> </span><span class="t-se">\</span>
 <span class="t-w">  </span>--external-ip<span class="t-w"> </span><span class="t-s2">&quot;</span><span class="t-k">$(</span>curl<span class="t-w"> </span>-s<span class="t-w"> </span>https://api.ipify.org<span class="t-k">)</span><span class="t-s2">&quot;</span><span class="t-w"> </span>--policy<span class="t-w"> </span>agent</code></pre></div>
-<p>If neither the environment variable nor a profile is set, the miner reads <code>~/.config/reproof/llm.env</code> (or the file named by <code>REPROOF_LLM_ENV</code>) and takes only variables whose names start with <code>ANTHROPIC_</code>. Keep that file readable by you alone (<code>chmod 600</code>). The key is the miner's own; the validator never sees it.</p>
+<p>If neither the environment variable nor a profile is set, the miner reads <code>~/.config/reproof/llm.env</code> (or the file named by <code>REPROOF_LLM_ENV</code>) and takes only variables whose names start with <code>ANTHROPIC_</code> or <code>SUBQ_</code>. Keep that file readable by you alone (<code>chmod 600</code>). The key is the miner's own; the validator never sees it.</p>
 <h3 id="configuration">Configuration<a class="anchor" href="#configuration" title="Link to this section">#</a></h3>
 <div class="table-wrap"><table>
 <thead>
@@ -266,19 +267,29 @@ reproof<span class="t-w"> </span>miner<span class="t-w"> </span>--network<span c
 </thead>
 <tbody>
 <tr>
+<td><code>REPROOF_AGENT_PROVIDER</code></td>
+<td><code>anthropic</code></td>
+<td><code>anthropic</code> or <code>subq</code></td>
+</tr>
+<tr>
 <td><code>REPROOF_AGENT_MODEL</code></td>
-<td><code>claude-sonnet-5-5</code></td>
+<td><code>claude-sonnet-5-5</code> (<code>anthropic</code>), <code>subq-savant-1.4</code> (<code>subq</code>)</td>
 <td>Model (no fallback to another model)</td>
 </tr>
 <tr>
 <td><code>REPROOF_AGENT_EFFORT</code></td>
 <td><code>medium</code></td>
-<td>Effort level</td>
+<td>Effort level. Savant's reasoning is always on; <code>medium</code> becomes its <code>high</code></td>
 </tr>
 <tr>
 <td><code>REPROOF_AGENT_MAX_PER_HOUR</code></td>
 <td><code>20</code></td>
-<td>Claude calls per hour. Over the cap the miner answers with the library alone</td>
+<td>Model calls per hour. Over the cap the miner answers with the library alone</td>
+</tr>
+<tr>
+<td><code>REPROOF_AGENT_MAX_TOKENS</code></td>
+<td><code>16000</code></td>
+<td>Cap per answer. With subq the reasoning and the answer share this budget</td>
 </tr>
 <tr>
 <td><code>REPROOF_AGENT_CACHE</code></td>

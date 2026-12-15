@@ -87,12 +87,12 @@ It never reads `report_md` and calls no model. Its cost is its own sandbox runs,
 
 ## The agent policy
 
-`--policy agent` puts Claude on top of the reference library. For each task:
+`--policy agent` puts a language model on top of the reference library. For each task:
 
 1. The library runs first. If it confirms, or if the task is not EVM, its answer is final.
 2. The miner looks up the snapshot in its cache (see [Cost control](#cost-control)).
-3. Claude gets the report, the spec and the snapshot, and returns a structured judgement: `exploitable`, `not_exploitable` or `unsure`, a confidence, a root cause, a rationale, and a full `Exploit.sol` if it judges the report real.
-4. The miner runs that PoC in its own sandbox under the task's spec. If it fails, the oracle's output goes back to Claude for a corrected version: up to three attempts, stopping 20 seconds before the task's deadline.
+3. The model gets the report, the spec and the snapshot, and returns a structured judgement: `exploitable`, `not_exploitable` or `unsure`, a confidence, a root cause, a rationale, and a full `Exploit.sol` if it judges the report real.
+4. The miner runs that PoC in its own sandbox under the task's spec. If it fails, the oracle's output goes back to the model for a corrected version: up to three attempts, stopping 20 seconds before the task's deadline.
 
 The answer follows from what happened:
 
@@ -105,28 +105,31 @@ The answer follows from what happened:
 
 An API error, a timeout, a cut-off response or a refusal by the model falls back to the library's answer, so trouble with the API never takes the miner down. When the library's techniques fitted and failed, that answer is a REFUTE, even if the model refused before judging the report.
 
-Every task writes one line to the miner's log saying where its answer came from: `agent: task <id> source=<library|cache|budget|model|refusal|no-answer|error>`, followed by details such as the model's assessment and the Claude calls used this hour. Count the sources with `grep -o 'source=[a-z-]*' miner.log | sort | uniq -c`.
+Every task writes one line to the miner's log saying where its answer came from: `agent: task <id> source=<library|cache|budget|model|refusal|no-answer|error>`, followed by details such as the model's assessment and the model calls used this hour. Count the sources with `grep -o 'source=[a-z-]*' miner.log | sort | uniq -c`.
 
 ### Set it up
 
-Install the extra dependencies and give the miner its own credentials, either `ANTHROPIC_API_KEY` in the environment, a profile from `ant auth login`, or a file of `ANTHROPIC_*` lines:
+Install the extra dependencies and give the miner its own credentials. Two providers answer, chosen by `REPROOF_AGENT_PROVIDER`: `anthropic` (`ANTHROPIC_API_KEY` in the environment, a profile from `ant auth login`, or a file of `ANTHROPIC_*` lines) and `subq` (`SUBQ_API_KEY`, SubQ Savant over its OpenAI-compatible API):
 
 ```bash
 pip install -e ".[chain,agent]"
 ant auth login
+# or: put SUBQ_API_KEY=... in ~/.config/reproof/llm.env and export REPROOF_AGENT_PROVIDER=subq
 reproof miner --network test --netuid 709 --wallet mywallet/default --port 8091 \
   --external-ip "$(curl -s https://api.ipify.org)" --policy agent
 ```
 
-If neither the environment variable nor a profile is set, the miner reads `~/.config/reproof/llm.env` (or the file named by `REPROOF_LLM_ENV`) and takes only variables whose names start with `ANTHROPIC_`. Keep that file readable by you alone (`chmod 600`). The key is the miner's own; the validator never sees it.
+If neither the environment variable nor a profile is set, the miner reads `~/.config/reproof/llm.env` (or the file named by `REPROOF_LLM_ENV`) and takes only variables whose names start with `ANTHROPIC_` or `SUBQ_`. Keep that file readable by you alone (`chmod 600`). The key is the miner's own; the validator never sees it.
 
 ### Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `REPROOF_AGENT_MODEL` | `claude-sonnet-5-5` | Model (no fallback to another model) |
-| `REPROOF_AGENT_EFFORT` | `medium` | Effort level |
-| `REPROOF_AGENT_MAX_PER_HOUR` | `20` | Claude calls per hour. Over the cap the miner answers with the library alone |
+| `REPROOF_AGENT_PROVIDER` | `anthropic` | `anthropic` or `subq` |
+| `REPROOF_AGENT_MODEL` | `claude-sonnet-5-5` (`anthropic`), `subq-savant-1.4` (`subq`) | Model (no fallback to another model) |
+| `REPROOF_AGENT_EFFORT` | `medium` | Effort level. Savant's reasoning is always on; `medium` becomes its `high` |
+| `REPROOF_AGENT_MAX_PER_HOUR` | `20` | Model calls per hour. Over the cap the miner answers with the library alone |
+| `REPROOF_AGENT_MAX_TOKENS` | `16000` | Cap per answer. With subq the reasoning and the answer share this budget |
 | `REPROOF_AGENT_CACHE` | `~/.cache/reproof/agent-cache.json` | Judgement cache |
 | `REPROOF_LLM_ENV` | `~/.config/reproof/llm.env` | Credentials file, used only when no credentials are in the environment |
 

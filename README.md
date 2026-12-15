@@ -34,10 +34,10 @@ in it is in [`docs/SIMULATION.md`](docs/SIMULATION.md).
 
 | | |
 |---|---|
-| Works today | EVM and C domains. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime. Canaries disguised per task, private canaries per validator. `reproof check` for programs that send reports. A miner policy that puts Claude on top of the reference library (`--policy agent`) |
+| Works today | EVM and C domains. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime. Canaries disguised per task, private canaries per validator. `reproof check` for programs that send reports. A miner policy that puts an LLM (Anthropic Claude or SubQ Savant) on top of the reference library (`--policy agent`) |
 | On testnet | Subnet 709 since 13 December 2026: one validator and three miners on the owner's machine, plus two miners installed elsewhere with the one-command script. The one on a VPS (uid 5, 15 December) answers the validator over the public internet; the one on a Windows 11 PC (uid 4, 14 December) is registered but the validator cannot reach it. The reference miner holds almost all of the incentive, the two adversarial miners 0. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
 | Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md). On testnet, the validator publishes its own per-miner canary counts, signed with its hotkey, on the status page |
-| Not yet | A corpus of the proposal's size: four public EVM cases, six C cases and one private canary today. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). The Claude miner has been tested against a stand-in for the API and the real sandbox, not yet against the API itself |
+| Not yet | A corpus of the proposal's size: four public EVM cases, six C cases and one private canary today. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). The agent miner has run against the real Anthropic API on testnet since 15 December 2026 (see [`docs/TESTNET.md`](docs/TESTNET.md)); the SubQ Savant provider is built and tested against a scripted server, not yet live |
 
 ### Testnet neurons (subnet 709)
 
@@ -153,8 +153,9 @@ reproof validator --network test --netuid <N> --wallet <coldkey>/<hotkey> --runt
 `state/verdicts/`. The validator's ledger is in `state/ledger.json` and
 survives restarts.
 
-`--policy agent` puts Claude on top of the reference library, for reports the
-library cannot reproduce. Claude writes a PoC, the miner runs it in its own
+`--policy agent` puts a language model (Anthropic Claude, or SubQ Savant via
+`REPROOF_AGENT_PROVIDER=subq`) on top of the reference library, for reports the
+library cannot reproduce. The model writes a PoC, the miner runs it in its own
 sandbox and sends it back with the oracle's output until it works or the
 deadline nears, and it confirms only what reproduced. See
 [`docs/MINING.md`](docs/MINING.md).
@@ -227,7 +228,7 @@ reproof/
   validator/engine.py   one round: route, commit, reveal, verify, score
   neurons/              miner and validator programs
   miners/policies.py    reference miner and the adversarial miners
-  miners/agent.py       Claude on top of the reference library
+  miners/agent.py       an LLM (Claude or SubQ Savant) on top of the reference library
   check.py              submit a report to an intake, read and replay the verdict
   sandbox/              EVM and C oracle scripts and their Docker/local runner
   sim/                  abstract simulation, experiments, end-to-end run
@@ -265,7 +266,7 @@ landing/                landing page at https://reproof.mdloglabs.org (Caddy + C
 
 - **Event.** 2026 Bittensor Global Hackathon, Track 1 (Build a Subnet), 27 November 2026 to 12 January 2027.
 - **Pre-existing work: none.** Reproof was designed and written during the hackathon: the proposal for Checkpoint #1 ([`docs/PROPOSAL.md`](docs/PROPOSAL.md)), then all code in this repository, the corpus cases, the tests, the simulation, the testnet deployment (subnet 709, registered 13 December 2026), the status page and the landing page. It is not a fork of a subnet template or of another subnet.
-- **Third-party software it builds on**, used as published and not counted as our work: the Bittensor SDK (`bittensor` 11), Foundry (forge, anvil) and the Solidity compiler for the smart-contract sandbox, clang and its sanitizers for the C sandbox, Docker, the Anthropic API for the optional agent miner, and Caddy and cloudflared for the landing page.
+- **Third-party software it builds on**, used as published and not counted as our work: the Bittensor SDK (`bittensor` 11), Foundry (forge, anvil) and the Solidity compiler for the smart-contract sandbox, clang and its sanitizers for the C sandbox, Docker, the Anthropic API and the SubQ Savant API for the optional agent miner, and Caddy and cloudflared for the landing page.
 
 ## License
 

@@ -238,6 +238,10 @@ naming where its answer came from (`source=library|cache|budget|model|refusal|no
 format in `reproof/miners/agent.py`). Count them with
 `grep -o 'source=[a-z-]*' runs/testnet-709/agent.log | sort | uniq -c`.
 
+The miner can also answer through SubQ Savant (`REPROOF_AGENT_PROVIDER=subq`,
+key `SUBQ_API_KEY` in the same credentials file); that provider is built and
+tested against a scripted server but has not run on testnet yet.
+
 ## Keeping it alive
 
 A subnet that nobody validates still exists, but its miners' incentive goes
