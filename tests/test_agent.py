@@ -113,10 +113,35 @@ def test_never_confirms_a_poc_that_did_not_reproduce(tmp_path, sandbox):
 
 
 def test_refutes_only_when_confident(tmp_path, sandbox):
-    m, _ = miner(tmp_path, [reply("not_exploitable", 0.05)])
-    assert m.solve(task("patched_replay")).verdict is Verdict.REFUTE
-    m, _ = miner(tmp_path / "b", [reply("not_exploitable", 0.4)])
+    """`confidence` is how sure the model is of its own assessment: 0.95 not_exploitable = 95% false."""
+    m, _ = miner(tmp_path, [reply("not_exploitable", 0.95)])
+    a = m.solve(task("patched_replay"))
+    assert a.verdict is Verdict.REFUTE and a.confidence == pytest.approx(0.05)
+    m, _ = miner(tmp_path / "b", [reply("not_exploitable", 0.6)])
     assert m.solve(task("patched_replay")).verdict is Verdict.ABSTAIN
+
+
+def test_unsure_counts_as_even_odds_whatever_its_confidence(tmp_path, sandbox):
+    m, _ = miner(tmp_path, [reply("unsure", 0.99)])
+    assert m.solve(task("patched_replay")).verdict is Verdict.ABSTAIN
+    entry = next(iter(m.cache.values()))
+    assert entry["p_real"] == 0.5
+
+
+def test_a_cache_entry_from_before_p_real_keeps_its_old_meaning(tmp_path, sandbox):
+    """Entries written before this change stored the probability that the report is real in `confidence`."""
+    t = task("patched_replay")
+    old = {"assessment": "not_exploitable", "confidence": 0.05, "root_cause": "", "rationale": "old",
+           "exploit_sol": "", "reproduced": False, "tries": 1}
+    (tmp_path / "cache.json").write_text(json.dumps({fingerprint(t): old}))
+    m, client = miner(tmp_path, [])
+    assert m.solve(t).verdict is Verdict.REFUTE and client.requests == []
+
+
+def test_prompt_and_schema_define_confidence_as_certainty_in_the_assessment():
+    desc = agent_mod.SCHEMA["properties"]["confidence"]["description"]
+    for text in (desc, agent_mod.SYSTEM):
+        assert "your assessment is correct" in text
 
 
 def test_keeps_the_librarys_refute_unless_the_model_thinks_the_report_is_real(tmp_path, sandbox):
@@ -178,12 +203,12 @@ CONFIRM = Answer(Verdict.CONFIRM, 0.98, {"Exploit.sol": "x"})
     ([("end_turn", "not json")], ABSTAIN, "source=no-answer end=bad_json calls=1/20"),
     ([("end_turn", RuntimeError("connection reset"))], ABSTAIN,
      "source=error calls=1/20 error=RuntimeError: connection reset"),
-    ([reply("not_exploitable", 0.05)], ABSTAIN,
-     "source=model assessment=not_exploitable confidence=0.05 reproduced=no attempts=1 end=answer calls=1/20"),
+    ([reply("not_exploitable", 0.95)], ABSTAIN,
+     "source=model assessment=not_exploitable confidence=0.95 p_real=0.05 reproduced=no attempts=1 end=answer calls=1/20"),
     ([reply("exploitable", 0.9, "contract Exploit { /* WORKS */ }")], ABSTAIN,
-     "source=model assessment=exploitable confidence=0.90 reproduced=yes attempts=1 end=reproduced calls=1/20"),
+     "source=model assessment=exploitable confidence=0.90 p_real=0.90 reproduced=yes attempts=1 end=reproduced calls=1/20"),
     ([reply("exploitable", 0.9, "contract Exploit {}"), ("refusal", "{}")], ABSTAIN,
-     "source=model assessment=exploitable confidence=0.90 reproduced=no attempts=2 end=refusal calls=1/20"),
+     "source=model assessment=exploitable confidence=0.90 p_real=0.90 reproduced=no attempts=2 end=refusal calls=1/20"),
 ])
 def test_each_task_logs_one_line_saying_where_its_answer_came_from(tmp_path, sandbox, script, library, expect):
     lines, t = [], task()
@@ -203,7 +228,7 @@ def test_the_log_says_when_the_hourly_budget_answered(tmp_path, sandbox):
 
 def test_the_log_says_when_the_cache_answered(tmp_path, sandbox):
     lines = []
-    m, _ = miner(tmp_path, [reply("not_exploitable", 0.05)], log=lines.append)
+    m, _ = miner(tmp_path, [reply("not_exploitable", 0.95)], log=lines.append)
     m.solve(task(seed=1))
     again = task(seed=2)
     m.solve(again)

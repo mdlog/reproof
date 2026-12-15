@@ -23,7 +23,8 @@ Logging. Every task gets one line saying where its answer came from, before the 
 `library` means the model was not needed (a known technique reproduced, or `domain=c`); `budget` means
 the hourly cap was reached; `refusal`, `no-answer` (with `end=max_tokens|bad_json|no_time`) and
 `error` mean the model was asked but the library answered. `model` lines carry the model's
-`assessment`, `confidence`, `reproduced`, `attempts` and `end`. Lines that cost an API call carry
+`assessment`, `confidence` (its certainty in that assessment), `p_real` (the probability the report
+is real, derived from the two), `reproduced`, `attempts` and `end`. Lines that cost an API call carry
 `calls=<used>/<cap>` for the current hour. Count them with
 `grep -o 'source=[a-z-]*' agent.log | sort | uniq -c`.
 
@@ -78,14 +79,18 @@ Setup.<of_getter> at most the cap), storage_changed (slot of Setup.<of_getter> c
 
 Judge the code, not the report's confidence: reports are often wrong about where a bug is or invent bugs \
 the code does not have. If the claimed effect cannot be produced on this code, say not_exploitable. \
-`confidence` is your probability that the report describes a real bug that produces the spec's effect \
-on this snapshot."""
+`confidence` is how sure you are that your assessment is correct, from 0 to 1: not_exploitable with \
+0.95 means you are 95% sure the report is false; exploitable with 0.9 means you are 90% sure the bug \
+is real and produces the spec's effect on this snapshot. If you cannot decide, say unsure."""
+
+CONFIDENCE_HELP = ("How sure you are that your assessment is correct, from 0 to 1. "
+                   "not_exploitable with 0.95 means 95% sure the report is false.")
 
 SCHEMA = {
     "type": "object",
     "properties": {
         "assessment": {"type": "string", "enum": ["exploitable", "not_exploitable", "unsure"]},
-        "confidence": {"type": "number"},
+        "confidence": {"type": "number", "description": CONFIDENCE_HELP},
         "root_cause": {"type": "string"},
         "rationale": {"type": "string"},
         "exploit_sol": {"type": "string"},
@@ -297,7 +302,8 @@ class AgentMiner:
                 self._note(task, "no-answer", f"end={end}", calls)
             return known
         self._note(task, "model", f"assessment={entry['assessment']}",
-                   f"confidence={float(entry['confidence']):.2f}", f"reproduced={'yes' if entry['reproduced'] else 'no'}",
+                   f"confidence={float(entry['confidence']):.2f}", f"p_real={entry['p_real']:.2f}",
+                   f"reproduced={'yes' if entry['reproduced'] else 'no'}",
                    f"attempts={attempts}", f"end={end}", calls)
         entry["tries"] = (hit or {}).get("tries", 0) + 1
         with self._lock:
@@ -318,10 +324,17 @@ class AgentMiner:
                       entry["rationale"])
 
     @staticmethod
+    def _p_real(assessment: str, confidence) -> float:
+        """The probability that the report is real, from the model's assessment and its certainty in it."""
+        c = min(1.0, max(0.0, float(confidence)))
+        return c if assessment == "exploitable" else 1.0 - c if assessment == "not_exploitable" else 0.5
+
+    @staticmethod
     def _judgement(entry: dict, known: Answer) -> Answer:
         """No PoC reproduced. REFUTE when the model is confident the report is false, or when the library's
-        techniques fit and failed and the model does not think the report is real; ABSTAIN otherwise."""
-        p = min(1.0, max(0.0, float(entry.get("confidence", 0.5))))
+        techniques fit and failed and the model does not think the report is real; ABSTAIN otherwise.
+        Cache entries written before `p_real` existed stored that probability in `confidence`."""
+        p = min(1.0, max(0.0, float(entry["p_real"] if "p_real" in entry else entry.get("confidence", 0.5))))
         if entry["assessment"] == "not_exploitable" and p <= 0.15:
             return Answer(Verdict.REFUTE, max(0.02, p), None, "", entry.get("rationale", "")[:2000])
         if known.verdict is Verdict.REFUTE and entry["assessment"] != "exploitable":
@@ -359,6 +372,7 @@ class AgentMiner:
             except json.JSONDecodeError:
                 return last, "bad_json", calls
             last = {"assessment": data["assessment"], "confidence": data["confidence"],
+                    "p_real": self._p_real(data["assessment"], data["confidence"]),
                     "root_cause": data["root_cause"][:500], "rationale": data["rationale"][:2000],
                     "exploit_sol": "", "reproduced": False}
             if data["assessment"] != "exploitable" or not data["exploit_sol"].strip():

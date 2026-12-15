@@ -99,7 +99,7 @@ The answer follows from what happened:
 | Outcome | Answer |
 |---|---|
 | A PoC reproduced in the miner's sandbox | CONFIRM, confidence 0.97, with that PoC |
-| Claude judged the report `not_exploitable` with a validity of at most 0.15 (at least 85% sure it is false) | REFUTE |
+| The model judged the report `not_exploitable` and is at least 85% sure it is false (`confidence` ≥ 0.85) | REFUTE |
 | A library technique fitted and failed, and Claude did not judge the report exploitable | The library's REFUTE |
 | Anything else | ABSTAIN, confidence 0.5 |
 
