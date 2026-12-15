@@ -29,6 +29,10 @@
     "5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB": {
       "label": "outside miner",
       "note": "reference policy on a VPS, one-command install; answers the validator over the public internet"
+    },
+    "5CJH4nWPTiEKSGKyCkQ6MppnnnHVTgGcMBGjvzenntS2SiFd": {
+      "label": "agent miner",
+      "note": "Claude Sonnet 5.5 on top of the reference library; asks the model only about EVM reports the library cannot reproduce"
     }
   },
   "validator_report_url": "https://github.com/mdlog/reproof/releases/download/validator-report/validator-report.json"

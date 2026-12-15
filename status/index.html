@@ -287,7 +287,7 @@
 const $ = (s) => document.querySelector(s);
 // Series colour follows the role, never the rank. Miners not listed in status/subnet.json (anyone else's)
 // get the neutral ink: their strips and rows are named by uid, so the hue carries no identity.
-const ROLE_HEX = { 'reference miner': '#338ced', 'always refute': '#e76624', 'always confirm': '#00a888' };
+const ROLE_HEX = { 'reference miner': '#338ced', 'always refute': '#e76624', 'always confirm': '#00a888', 'agent miner': '#b57ae8' };
 const OTHER_HEX = '#8fa0b0';
 const hexOf = (n) => ROLE_HEX[label(n)] || OTHER_HEX;
 const MAX_STRIPS = 12;
