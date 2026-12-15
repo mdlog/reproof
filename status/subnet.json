@@ -21,6 +21,14 @@
     "5FS4XrMnAKd88pwSD9L8XjkyziZjGz9H6eZAe2hseyJd6Exh": {
       "label": "always confirm",
       "note": "adversarial: confirms every report with an exploit that looks the part and does nothing"
+    },
+    "5H6zCC4C3mrVH9CgkhMfUq6oGgPGPT8FxNPPz4pbDhAeEcdK": {
+      "label": "outside miner",
+      "note": "reference policy on a Windows 11 PC (WSL 2), one-command install; registered, not reachable from the validator"
+    },
+    "5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB": {
+      "label": "outside miner",
+      "note": "reference policy on a VPS, one-command install; answers the validator over the public internet"
     }
   },
   "validator_report_url": "https://github.com/mdlog/reproof/releases/download/validator-report/validator-report.json"

@@ -192,6 +192,20 @@ per-round weights are in
 [`runs/testnet-709-20261213.status.jsonl`](runs/testnet-709-20261213.status.jsonl) and
 [`runs/testnet-709-20261213.rounds.jsonl`](runs/testnet-709-20261213.rounds.jsonl).
 
+## A miner on another machine
+
+On 15 December 2026 a miner was set up on a VPS with the one-command installer
+of [`MINING.md`](MINING.md), using its own coldkey funded with 0.015 test TAO.
+It registered as uid 5 at the floor price of τ0.0005 and published
+`95.111.229.97:8091`. From the validator's next metagraph refresh it received
+tasks over the public internet, drawn at random with the miners on the
+validator's own machine. Of its first 110 scored answers, 108 were positive, the
+same pattern as the reference miner, whose policy it runs: two were refutations
+of valid reports that another miner then proved. The validator gave it its
+first weight, 0.004, at block 8664112. The miner on a Windows 11 PC (uid 4) is
+still registered but has never been reached: the validator's ledger shows no
+task answered by it.
+
 ## Keeping it alive
 
 A subnet that nobody validates still exists, but its miners' incentive goes
@@ -205,3 +219,12 @@ tested, and they do not restart themselves after a crash.
 of steps 4 and 5 in one `tmux` session, starts each again 60 seconds after it
 exits, and writes logs and the validator's state to `runs/testnet-<netuid>/`.
 It does not survive a reboot.
+
+That is how subnet 709 ran until 15 December 2026, when a reboot of its
+machine stopped the session, and with it every task to every miner, for 34
+minutes. Since then the validator, the three miners and the status-page job
+run as `systemd` user services, one per process, grouped in one target,
+restarted 60 seconds after any exit and started at boot (with lingering on,
+so no login is needed). Killing the validator with SIGKILL brought it back a
+minute later with its ledger restored. Do not run `testnet-tmux.sh` next to
+such services: it would start a second validator on the same hotkey and state.

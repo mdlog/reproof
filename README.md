@@ -35,9 +35,9 @@ in it is in [`docs/SIMULATION.md`](docs/SIMULATION.md).
 | | |
 |---|---|
 | Works today | EVM and C domains. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime. Canaries disguised per task, private canaries per validator. `reproof check` for programs that send reports. A miner policy that puts Claude on top of the reference library (`--policy agent`) |
-| On testnet | Subnet 709 since 13 December 2026: one validator and three miners on the owner's machine, plus a fourth miner registered from a Windows 11 PC on 14 December that the validator cannot reach yet. The reference miner has incentive 1.0, the two adversarial miners 0. Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
+| On testnet | Subnet 709 since 13 December 2026: one validator and three miners on the owner's machine, plus two miners installed elsewhere with the one-command script. The one on a VPS (uid 5, 15 December) answers the validator over the public internet; the one on a Windows 11 PC (uid 4, 14 December) is registered but the validator cannot reach it. The reference miner holds almost all of the incentive, the two adversarial miners 0. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
 | Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md). On testnet, the validator publishes its own per-miner canary counts, signed with its hotkey, on the status page |
-| Not yet | Miners on another machine than the validator's: the testnet miners publish a loopback address. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). A corpus of the proposal's size: four public EVM cases, six C cases and one private canary today. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). The Claude miner has been tested against a stand-in for the API and the real sandbox, not yet against the API itself |
+| Not yet | A corpus of the proposal's size: four public EVM cases, six C cases and one private canary today. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). The Claude miner has been tested against a stand-in for the API and the real sandbox, not yet against the API itself |
 
 ### Testnet neurons (subnet 709)
 
@@ -50,6 +50,7 @@ The validator is the subnet owner's hotkey. The miners are registered from other
 | 2 | adversarial: refutes every report | `5DPSqDw17FUnqD9UovzBtjn1rtypkK9wqJHw5q5UayCHXMHi` | `127.0.0.2:8092` |
 | 3 | adversarial: confirms every report with a PoC that does nothing | `5FS4XrMnAKd88pwSD9L8XjkyziZjGz9H6eZAe2hseyJd6Exh` | `127.0.0.2:8093` |
 | 4 | reference miner on a Windows 11 PC (WSL 2), installed with the one-command script | `5H6zCC4C3mrVH9CgkhMfUq6oGgPGPT8FxNPPz4pbDhAeEcdK` | `192.168.1.12:8091`, not reachable from the validator yet |
+| 5 | reference miner on a VPS, installed with the one-command script | `5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB` | `95.111.229.97:8091`, public |
 
 Check them on chain with `btcli query metagraph --netuid 709 -n test`, or on the [status page](https://mdlog.github.io/reproof/).
 

@@ -184,6 +184,8 @@ knows, and miners cannot tell them apart from live reports.
   rather than adding to what the subnet can verify. The validator also keeps
   private canaries the reference library has never seen; only a miner that can
   write a PoC for unseen code, such as `--policy agent`, earns on those.
-- A miner on another machine than the validator had not been tried before this
-  guide was written. If yours does not get tasks after following it, please open
-  an issue with the miner's first lines of output.
+- One miner on another machine has been run so far: on 15 December 2026 a VPS
+  set up with the one-command script registered as uid 5 and answered the
+  validator over the public internet (see [`TESTNET.md`](TESTNET.md#a-miner-on-another-machine)).
+  If yours does not get tasks after following this guide, please open an issue
+  with the miner's first lines of output.
