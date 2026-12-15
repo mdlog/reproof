@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://reproof.mdloglabs.org/sitemap.xml

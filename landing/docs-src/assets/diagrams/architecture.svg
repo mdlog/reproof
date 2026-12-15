@@ -1,0 +1,58 @@
+<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dg-arch-t">
+<title id="dg-arch-t">Architecture: a report receiver sends a report to the validator, the validator sends tasks to miners, miners return exploits, the validator re-runs every exploit in its sandbox, sets weights on the Bittensor chain, and the chain pays emission to miners.</title>
+<defs>
+<marker id="arch-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5a69"/></marker>
+<marker id="arch-hh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a5e75a"/></marker>
+</defs>
+<rect class="dg-box" x="1" y="40" width="172" height="108" rx="10"/>
+<text class="dg-t" x="16" y="68">Report receiver</text>
+<text class="dg-s" x="16" y="90">Bounty program, audit</text>
+<text class="dg-s" x="16" y="108">contest or maintainer</text>
+<text class="dg-m" x="16" y="132">reproof check</text>
+<rect class="dg-box" x="262" y="24" width="236" height="178" rx="12"/>
+<text class="dg-t" x="278" y="52">Validator</text>
+<text class="dg-m" x="278" y="71">uid 0 on testnet</text>
+<rect class="dg-box-soft" x="276" y="86" width="208" height="30" rx="7"/>
+<text class="dg-s" x="288" y="106">Tasks: canaries, intake</text>
+<rect class="dg-box-soft" x="276" y="122" width="208" height="30" rx="7"/>
+<text class="dg-s" x="288" y="142">Commit, then reveal</text>
+<rect class="dg-box-soft" x="276" y="158" width="208" height="30" rx="7"/>
+<text class="dg-s" x="288" y="178">Ledger: scores and skill</text>
+<rect class="dg-box-soft" x="600" y="24" width="186" height="166" rx="12"/>
+<rect class="dg-box-soft" x="594" y="30" width="186" height="166" rx="12"/>
+<rect class="dg-box" x="588" y="36" width="186" height="166" rx="12"/>
+<text class="dg-t" x="604" y="64">Miners</text>
+<text class="dg-m" x="604" y="83">uid 1 and up</text>
+<text class="dg-s" x="604" y="110">Answer CONFIRM with</text>
+<text class="dg-s" x="604" y="128">an exploit, or REFUTE</text>
+<text class="dg-s" x="604" y="157">Test the exploit in</text>
+<text class="dg-s" x="604" y="175">their own sandbox</text>
+<rect class="dg-box-hi" x="276" y="252" width="196" height="72" rx="10"/>
+<text class="dg-t" x="292" y="278">Sandbox</text>
+<text class="dg-s" x="292" y="298">Docker, no network.</text>
+<text class="dg-s" x="292" y="315">Re-runs every exploit</text>
+<rect class="dg-box" x="262" y="356" width="537" height="50" rx="10"/>
+<text class="dg-t" x="278" y="386">Bittensor chain</text>
+<text class="dg-s" x="396" y="386">netuid 709: weights, Yuma consensus, emission</text>
+<rect class="dg-box" x="1" y="356" width="172" height="50" rx="10"/>
+<text class="dg-t" x="16" y="377">Status page</text>
+<text class="dg-s" x="16" y="396">reads the chain</text>
+<line class="dg-line" x1="175" y1="74" x2="258" y2="74" marker-end="url(#arch-h)"/>
+<text class="dg-lab" x="217" y="64" text-anchor="middle">report, spec</text>
+<line class="dg-proof" x1="260" y1="114" x2="177" y2="114" marker-end="url(#arch-hh)"/>
+<text class="dg-lab-hi" x="217" y="134" text-anchor="middle">verdict, PoC</text>
+<line class="dg-line" x1="500" y1="74" x2="584" y2="74" marker-end="url(#arch-h)"/>
+<text class="dg-lab" x="542" y="64" text-anchor="middle">task</text>
+<line class="dg-proof" x1="586" y1="124" x2="502" y2="124" marker-end="url(#arch-hh)"/>
+<text class="dg-lab-hi" x="542" y="144" text-anchor="middle">exploit</text>
+<line class="dg-proof" x1="374" y1="204" x2="374" y2="248" marker-end="url(#arch-hh)"/>
+<text class="dg-lab-hi" x="383" y="231">re-run</text>
+<line class="dg-line" x1="488" y1="204" x2="488" y2="352" marker-end="url(#arch-h)"/>
+<text class="dg-lab" x="497" y="282">set_weights</text>
+<text class="dg-m" x="497" y="300">about every</text>
+<text class="dg-m" x="497" y="315">100 blocks</text>
+<line class="dg-line" x1="681" y1="354" x2="681" y2="206" marker-end="url(#arch-h)"/>
+<text class="dg-lab" x="691" y="284">emission</text>
+<line class="dg-line" x1="260" y1="381" x2="177" y2="381" marker-end="url(#arch-h)"/>
+<text class="dg-lab" x="217" y="372" text-anchor="middle">read</text>
+</svg>

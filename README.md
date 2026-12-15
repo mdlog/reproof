@@ -17,7 +17,7 @@
 
 A Bittensor subnet that decides whether a bug report is real.
 
-Site: **https://reproof.mdloglabs.org** · live status: **https://mdlog.github.io/reproof/**
+Site: **https://reproof.mdloglabs.org** · docs: **https://reproof.mdloglabs.org/docs/** · live status: **https://mdlog.github.io/reproof/**
 
 A task is a bug report plus a pinned snapshot of the code it is about. A miner
 answers CONFIRM with a proof-of-concept exploit, REFUTE, or ABSTAIN. The
@@ -239,6 +239,7 @@ docs/                   proposal, simulation results, run logs
 status/                 public status page: chain snapshot script, page, role labels,
                         the validator's signed report
 landing/                landing page at https://reproof.mdloglabs.org (Caddy + Cloudflare tunnel on Railway)
+  docs-src/             the docs at /docs/: Markdown sources and build.py, see docs-src/STYLE.md
 ```
 
 ## Known limits

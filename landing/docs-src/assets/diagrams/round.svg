@@ -1,0 +1,43 @@
+<svg viewBox="0 0 800 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dg-round-t">
+<title id="dg-round-t">One round in seven steps across four lanes: the validator picks a task and routes it to up to four miners, the miners commit a hash, then reveal their exploit, the validator re-runs each exploit in its sandbox, scores the answers, and sets weights on the chain.</title>
+<defs>
+<marker id="rd-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5a69"/></marker>
+<marker id="rd-hh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a5e75a"/></marker>
+</defs>
+<rect class="dg-lane" x="0" y="52" width="800" height="60" rx="8"/>
+<rect class="dg-lane" x="0" y="122" width="800" height="60" rx="8"/>
+<rect class="dg-lane" x="0" y="192" width="800" height="60" rx="8"/>
+<rect class="dg-lane" x="0" y="262" width="800" height="60" rx="8"/>
+<text class="dg-t" x="14" y="87">Validator</text>
+<text class="dg-t" x="14" y="157">Miners</text>
+<text class="dg-t" x="14" y="227">Sandbox</text>
+<text class="dg-t" x="14" y="297">Chain</text>
+<g text-anchor="middle">
+<text class="dg-t" x="146" y="20">Pick a task</text><text class="dg-m" x="146" y="38">canary or live</text>
+<text class="dg-t" x="248" y="20">Route</text><text class="dg-m" x="248" y="38">up to 4 miners</text>
+<text class="dg-t" x="350" y="20">Commit</text><text class="dg-m" x="350" y="38">a hash only</text>
+<text class="dg-t" x="452" y="20">Reveal</text><text class="dg-m" x="452" y="38">the exploit</text>
+<text class="dg-t" x="554" y="20">Re-run</text><text class="dg-m" x="554" y="38">own sandbox</text>
+<text class="dg-t" x="656" y="20">Score</text><text class="dg-m" x="656" y="38">into ledger</text>
+<text class="dg-t" x="752" y="20">Weights</text><text class="dg-m" x="752" y="38">~100 blocks</text>
+</g>
+<line class="dg-dash" x1="158" y1="82" x2="740" y2="82"/>
+<line class="dg-line" x1="248" y1="95" x2="248" y2="136" marker-end="url(#rd-h)"/>
+<line class="dg-line" x1="350" y1="139" x2="350" y2="98" marker-end="url(#rd-h)"/>
+<line class="dg-proof" x1="452" y1="139" x2="452" y2="98" marker-end="url(#rd-hh)"/>
+<line class="dg-proof" x1="554" y1="95" x2="554" y2="206" marker-end="url(#rd-hh)"/>
+<circle class="dg-dot" cx="554" cy="222" r="5"/>
+<text class="dg-lab-hi" x="566" y="226">did the effect hold?</text>
+<line class="dg-line" x1="752" y1="95" x2="752" y2="280" marker-end="url(#rd-h)"/>
+<circle cx="752" cy="292" r="4" fill="#4a5a69"/>
+<g text-anchor="middle" dominant-baseline="central">
+<circle class="dg-box" cx="146" cy="82" r="12"/><text class="dg-n" x="146" y="83">1</text>
+<circle class="dg-box" cx="248" cy="82" r="12"/><text class="dg-n" x="248" y="83">2</text>
+<circle class="dg-box" cx="248" cy="152" r="5"/>
+<circle class="dg-box" cx="350" cy="152" r="12"/><text class="dg-n" x="350" y="153">3</text>
+<circle class="dg-box-hi" cx="452" cy="152" r="12"/><text class="dg-n" x="452" y="153">4</text>
+<circle class="dg-box-hi" cx="554" cy="82" r="12"/><text class="dg-n" x="554" y="83">5</text>
+<circle class="dg-box" cx="656" cy="82" r="12"/><text class="dg-n" x="656" y="83">6</text>
+<circle class="dg-box" cx="752" cy="82" r="12"/><text class="dg-n" x="752" y="83">7</text>
+</g>
+</svg>

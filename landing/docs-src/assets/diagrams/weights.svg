@@ -1,0 +1,23 @@
+<svg viewBox="0 0 800 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dg-w-t">
+<title id="dg-w-t">From score to emission: per-task score, moving average with alpha 0.01, squared with negatives set to zero, normalized with a newcomer floor of 0.002, written with set_weights about every 100 blocks, combined by Yuma consensus each epoch, and paid as emission to miner hotkeys.</title>
+<defs><marker id="w-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5a69"/></marker></defs>
+<g text-anchor="middle">
+<rect class="dg-box" x="1" y="22" width="102" height="70" rx="10"/><text class="dg-t" x="52" y="52">Task score</text><text class="dg-m" x="52" y="73">+1.19, −2.66</text>
+<rect class="dg-box" x="117" y="22" width="102" height="70" rx="10"/><text class="dg-t" x="168" y="52">Average</text><text class="dg-m" x="168" y="73">EMA α 0.01</text>
+<rect class="dg-box" x="233" y="22" width="102" height="70" rx="10"/><text class="dg-t" x="284" y="52">Square</text><text class="dg-m" x="284" y="73">negatives → 0</text>
+<rect class="dg-box" x="349" y="22" width="102" height="70" rx="10"/><text class="dg-t" x="400" y="52">Normalize</text><text class="dg-m" x="400" y="73">floor 0.002</text>
+<rect class="dg-box" x="465" y="22" width="102" height="70" rx="10"/><text class="dg-t" x="516" y="52">set_weights</text><text class="dg-m" x="516" y="73">~100 blocks</text>
+<rect class="dg-box" x="581" y="22" width="102" height="70" rx="10"/><text class="dg-t" x="632" y="52">Yuma</text><text class="dg-m" x="632" y="73">each epoch</text>
+<rect class="dg-box" x="697" y="22" width="102" height="70" rx="10"/><text class="dg-t" x="748" y="52">Emission</text><text class="dg-m" x="748" y="73">to hotkeys</text>
+</g>
+<line class="dg-line" x1="104" y1="57" x2="114" y2="57" marker-end="url(#w-h)"/>
+<line class="dg-line" x1="220" y1="57" x2="230" y2="57" marker-end="url(#w-h)"/>
+<line class="dg-line" x1="336" y1="57" x2="346" y2="57" marker-end="url(#w-h)"/>
+<line class="dg-line" x1="452" y1="57" x2="462" y2="57" marker-end="url(#w-h)"/>
+<line class="dg-line" x1="568" y1="57" x2="578" y2="57" marker-end="url(#w-h)"/>
+<line class="dg-line" x1="684" y1="57" x2="694" y2="57" marker-end="url(#w-h)"/>
+<path class="dg-line" d="M1 108v8h566v-8"/>
+<text class="dg-lab" x="284" y="138" text-anchor="middle">Computed by the validator from its own sandbox results</text>
+<path class="dg-line" d="M581 108v8h218v-8"/>
+<text class="dg-lab" x="690" y="138" text-anchor="middle">Computed by the chain</text>
+</svg>

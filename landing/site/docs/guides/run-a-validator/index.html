@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run a validator · Reproof docs</title>
+<meta name="description" content="Run a second validator on testnet subnet 709 with its own canaries and intake, and check that its weights agree with the first.">
+<link rel="canonical" href="https://reproof.mdloglabs.org/docs/guides/run-a-validator/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Run a validator · Reproof docs">
+<meta property="og:description" content="Run a second validator on testnet subnet 709 with its own canaries and intake, and check that its weights agree with the first.">
+<meta property="og:url" content="https://reproof.mdloglabs.org/docs/guides/run-a-validator/">
+<meta property="og:image" content="https://reproof.mdloglabs.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0d11">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/docs/assets/docs.css?v=027e314bf6">
+<script src="/docs/assets/docs.js?v=027e314bf6" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="rp-mark" viewBox="0 0 125.1 100"><path fill="currentColor" fill-rule="evenodd" d="M0 0.2 0.4 0 3 -0 84.8 0 88.8 0.6 92.4 1.8 95.9 3.3 98.1 4.6 99.8 5.7 101.8 7.4 104 9.5 116.7 22.9 117.8 24.3 118.9 26.3 119.8 29.4 120 31.4 119.8 34 119.5 35.4 118.9 37.1 117.8 39.1 116.9 40.2 95.6 60.4 89.6 65.9 89.1 66.6 89.2 66.9 89.7 67.5 117.4 92.7 125.1 99.9 124.8 100 122 100 91.9 99.9 76.5 86.1 72.6 82.6 72 82.4 71.4 82.5 71 82.8 52.4 100 24.6 100 22.9 99.9 24.6 98.1 88.8 38.3 94.2 33.1 94.6 32.5 94.7 32 94.7 31.4 94.3 30.6 86.2 21.9 84.8 21 83.6 20.6 82.2 20.3 0.1 20.1 0 19.8Z"/></symbol><symbol id="rp-word" viewBox="0 0 443.8 100"><path fill="currentColor" fill-rule="evenodd" d="M423.4 0.4 428.1 -0 433.6 0.1 442.2 1.2 443.8 1.9 443.7 14 443.2 14.2 442.2 14.2 436.7 13.2 431.6 13.2 429.6 13.3 426.1 14.4 424 16 422.8 18 422.2 20.5 422 24.6 422.3 25.1 423 25.2 443.2 25.3 443.7 25.6 443.7 38.2 443.2 38.5 424 38.5 422.5 38.5 422.1 38.7 422.1 71 422.1 76.6 421.8 77.6 421.5 77.8 404.8 77.7 404.4 77.1 404.3 24.6 404.6 18.5 405.2 15.5 406.2 12.5 407.7 9.4 409.2 7.4 411.4 5.2 414.4 3.2 417.5 1.7 421 0.7ZM79.4 19 84.3 19 90.9 19.9 96.4 21.4 101.5 24 106.4 27.6 110.1 31.6 112.7 35.7 114.3 39.2 115.3 42.2 115.8 44.8 116.3 48.8 116.1 52.9 115.6 53.5 66.6 53.5 64.6 53.5 64.2 53.9 65 56.4 65.9 57.9 66.9 59.4 68.9 61.4 72.7 64.1 76.7 65.6 80.3 66.2 84.3 66.2 89.3 65.2 91.9 64.1 94.9 62.1 98.9 58.2 113.1 63.2 113.3 63.5 111.2 66.5 108.5 69.5 106 71.7 100.5 75.2 93.9 77.7 88.3 78.8 84.3 79.1 80.8 79.1 75.7 78.8 70.2 77.7 64.6 75.7 62.6 74.7 58.1 71.6 55.5 69.5 53.5 67.4 52.4 66 50.8 63.5 49.2 60.4 47.8 56.4 46.9 51.3 46.8 48.8 47.3 44.3 47.8 41.7 49.8 36.7 51.9 33.2 53.8 30.6 56.5 27.9 59.6 25.5 62.6 23.6 66.1 21.9 72.7 19.9ZM161.1 19 165.1 18.9 169.1 19.3 174.2 20.4 177.2 21.4 179.7 22.5 182.2 24 186.3 27.1 188.9 29.6 191.5 33.2 193.1 36.2 194.5 39.7 195.6 43.8 196 48.3 195.8 52.3 195 56.9 193.6 60.9 192 64 190.4 66.5 187.8 69.6 184.8 72.3 181.2 74.7 178.2 76.2 174.2 77.8 172.1 78.2 169.1 78.8 163.6 79.1 157.5 78.8 154.5 78.2 150.9 77.2 147.9 75.8 144.4 73.6 141.8 71.6 141.6 72 141.5 99.8 140.8 100 125.2 100 124.9 99.8 124.9 98.8 124.9 21.6 125.2 21 141.3 21.1 141.6 21.6 141.6 27.1 141.8 27.7 145.4 24.5 147.9 22.8 150.9 21.3 155.5 19.9ZM282.1 19 284.7 18.8 288.2 18.9 294.8 19.8 301.4 21.9 306.9 24.9 311 27.9 315.2 32.7 317.1 35.7 318.1 37.7 319.7 42.8 320.2 45.8 320.3 48.8 320.2 52.3 319.6 55.4 317.7 60.9 315.1 65.5 312 69.1 308.4 72.2 306.9 73.2 301.4 76.2 295.3 78.2 292.3 78.7 287.2 79.2 279.7 78.8 272.6 77.3 266.5 74.7 264 73.2 261.5 71.2 256.8 66.5 254.3 62.4 252.7 58.9 251.7 55.9 251.2 53.4 250.9 48.8 251.2 44.8 251.8 41.7 253.7 36.7 254.7 34.7 256.9 31.6 259.2 29.1 263.5 25.4 267.5 23 271.1 21.4 274.1 20.4 278.6 19.4ZM356.7 19 361.9 18.9 367 19.4 369.5 19.9 373 20.8 376.1 21.9 381.6 24.9 383.1 26 386.7 29.1 389.8 32.7 391.4 35.2 392.9 38.2 394.5 43.8 395 49.3 394.3 54.9 393.3 58.4 392.5 60.4 391 63.5 388.9 66.5 384.2 71.2 381.6 73.1 379.1 74.6 374.6 76.7 369 78.3 366 78.8 361.4 79.2 353.9 78.8 347.3 77.3 342.3 75.2 337.2 72.1 334.8 70 331.4 66.5 329.4 63.5 327.9 60.4 326.5 55.9 326 53.4 325.8 50.3 326 44.3 327 40.2 327.9 37.7 329.5 34.7 331.6 31.6 336.7 26.5 339.7 24.4 343.8 22.3 347.3 20.9 350.8 19.9ZM33.8 20 37.9 20 40.9 20.4 43.8 21 44.1 22.6 44 34.2 43.4 34.4 41.9 34 36.3 33.5 31.3 34 29.3 34.5 25.7 36.1 22.2 38.8 20.5 40.7 19.5 42.2 18.6 44.3 17.5 48.3 17.2 52.9 17.2 77.1 17 77.6 16.7 77.8 7.6 77.8 0.5 77.8 0.1 77.6 0 21.5 0.5 21 16.4 21 16.8 21.6 16.9 28.1 17.2 28.5 20.2 25.3 23.7 22.9 25.7 21.9 28.8 20.9ZM238.2 20 241.8 19.9 245.8 20.4 248 21 247.9 34.2 247.4 34.4 245.8 34 240.3 33.5 235.2 34.1 232.2 35 230.2 36 228.2 37.1 226.2 38.7 224.4 40.7 223.4 42.2 221.9 45.8 221.4 48.3 221.2 52.3 221.2 74.6 221.1 76.6 220.9 77.6 220.6 77.8 216.6 77.8 204.1 77.6 203.9 77.1 203.9 21.5 204.4 21.1 206 21 220.6 21 221 21.6 221.1 27.6 221.1 27.9 221.6 27.9 224.6 24.9 228.7 22.4 232.7 21ZM80.3 31.6 82.8 31.5 86.3 32 88.8 32.6 91.9 34 94.8 36.2 97.1 38.7 98 40.2 98.8 42.2 98.4 42.5 81.8 42.5 65.1 42.5 64.6 42.2 66.4 38.7 70.2 35 72.7 33.5 75.2 32.6 77.7 32ZM159.3 32.7 164.6 32.9 166.6 33.5 170.1 35 172.6 36.5 175.2 38.8 177.3 41.7 178.8 45.3 179.2 47.3 179.3 50.3 178.8 52.9 177.3 56.4 175.9 58.4 173.1 61.1 171.1 62.6 169.1 63.7 164.6 65.2 159.5 65.4 156 65.1 152.4 64.1 149.4 62.6 146.5 60.4 144.2 57.9 142.7 55.4 141.6 51.3 141.6 46.8 142.1 44.3 143.2 41.7 144.2 40.2 145.9 38.3 147.9 36.6 151.4 34.5 156 33ZM284.4 32.7 289.3 32.9 291.8 33.5 294.3 34.5 296.8 36 299.3 38 301.5 40.7 302.5 42.8 303.5 45.8 303.7 50.3 303.4 52.3 302.5 55.4 301.1 57.9 298.7 60.4 295.8 62.6 292.8 64.2 289.3 65.1 284.7 65.3 281.7 65.1 278.6 64.2 274.6 62.1 271.6 59.6 269.9 57.4 268.4 54.4 267.4 50.3 267.6 46.8 268.4 43.3 270 40.2 271.6 38.3 273.6 36.5 276.6 34.6 281.2 33.1ZM355.4 33.2 359.4 32.7 363.5 32.9 366.5 33.5 369 34.5 371.5 35.9 373.6 37.5 376.2 40.7 377.3 42.8 378.3 46.3 378.4 48.8 378.3 51.3 377.7 53.9 377.1 55.4 375.2 58.4 373 60.7 370.5 62.6 366.5 64.5 363 65.2 357.4 65.2 354.4 64.6 351.8 63.6 348.3 61.5 346.1 59.4 344.2 56.9 343 54.4 342.2 50.3 342.1 47.8 342.6 44.8 344.1 41.2 346.3 38.3 348.8 36.1 352.9 34Z"/></symbol></svg>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+  <div class="bar-in">
+    <button class="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <a class="brand" href="/" aria-label="Reproof home"><svg width="30" height="24" viewBox="0 0 125.1 100" aria-hidden="true"><use href="#rp-mark"/></svg><svg class="wm" width="93" height="21" viewBox="0 0 443.8 100" aria-hidden="true"><use href="#rp-word"/></svg></a>
+    <a class="bar-docs" href="/docs/">Docs</a>
+    <button class="search-open" type="button" aria-haspopup="dialog" aria-label="Search the docs">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="search-label">Search docs</span><kbd class="search-kbd">Ctrl K</kbd>
+    </button>
+    <nav class="bar-links" aria-label="Site">
+      <a href="https://mdlog.github.io/reproof/" class="ext">Live status</a>
+      <a href="https://github.com/mdlog/reproof" class="ext">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation">
+    <nav><div class="nav-group"><p class="nav-label">Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/get-started/quickstart/">Quickstart</a></li><li><a href="/docs/get-started/concepts/">Core concepts</a></li></ul></div><div class="nav-group"><p class="nav-label">How it works</p><ul><li><a href="/docs/how-it-works/architecture/">Architecture</a></li><li><a href="/docs/how-it-works/round/">Round lifecycle</a></li><li><a href="/docs/how-it-works/oracle/">Oracle and sandbox</a></li><li><a href="/docs/how-it-works/canaries/">Canaries</a></li><li><a href="/docs/how-it-works/verdicts/">Verdicts</a></li><li><a href="/docs/how-it-works/incentives/">Scoring and incentives</a></li><li><a href="/docs/how-it-works/economics/">Emissions and economics</a></li><li><a href="/docs/how-it-works/security/">Security model</a></li></ul></div><div class="nav-group"><p class="nav-label">Guides</p><ul><li><a href="/docs/guides/send-reports/">Send reports</a></li><li><a href="/docs/guides/run-a-miner/">Run a miner</a></li><li><a href="/docs/guides/miner-policies/">Miner policies</a></li><li><a href="/docs/guides/run-a-validator/" aria-current="page">Run a validator</a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul><li><a href="/docs/reference/cli/">CLI</a></li><li><a href="/docs/reference/spec/">Spec format</a></li><li><a href="/docs/reference/testnet/">Testnet deployment</a></li><li><a href="/docs/reference/limits/">Limits and roadmap</a></li><li><a href="/docs/reference/faq/">FAQ</a></li></ul></div></nav>
+  </aside>
+  <main class="main" id="content">
+    <article class="doc">
+      <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/docs/">Docs</a></li><li>Guides</li></ol></nav>
+      <h1>Run a validator</h1>
+      <p class="lede">Run a second validator on testnet subnet 709 with its own canaries and intake, and check that its weights agree with the first.</p>
+      <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#requirements" data-level="2">Requirements</a></li><li><a href="#install-and-register" data-level="2">Install and register</a></li><li><a href="#start-the-validator" data-level="2">Start the validator</a></li><li><a href="#private-canaries" data-level="2">Private canaries</a></li><li><a href="#serve-an-intake" data-level="2">Serve an intake</a></li><li><a href="#what-to-watch" data-level="2">What to watch</a></li><li><a href="#keep-it-running" data-level="2">Keep it running</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></details>
+      <div class="prose">
+<p>Subnet 709 has one validator today, the subnet owner's. A second one does three things:</p>
+<ul>
+<li><strong>It checks the first.</strong> Yuma consensus clips a validator's weights where they depart from the stake-weighted majority. With one validator, that validator alone decides incentive.</li>
+<li><strong>It brings its own canaries.</strong> Every validator keeps a private set of cases that miners never see in the repository. A miner that only memorizes the public corpus scores poorly against a validator whose canaries it has never met.</li>
+<li><strong>It serves its own intake.</strong> A bounty program can run a validator and send its reports there, as in <a href="/docs/guides/send-reports/">Send reports</a>.</li>
+</ul>
+<h2 id="requirements">Requirements<a class="anchor" href="#requirements" title="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux with Docker</td>
+<td>The validator re-runs every miner's PoC in the sandbox images: no network, a read-only root, CPU and memory limits</td>
+</tr>
+<tr>
+<td>CPU and memory</td>
+<td>Each sandbox run is capped at 2 CPUs and 2 GB of memory, and the validator runs PoCs one at a time, so plan for that plus the validator process. A round sends 6 tasks to 4 miners each; sandbox time on the live validator is about 1 second per PoC. No minimum machine has been benchmarked</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>No open port. A validator only connects out, to miners</td>
+</tr>
+<tr>
+<td>Test TAO</td>
+<td>For the registration burn (τ0.0005 on 14 December 2026) and for stake</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-caution">
+<p class="callout-title">Caution</p>
+<p>Always run with <code>--runtime docker</code>, the default. <code>--runtime local</code> runs miners' untrusted code directly on your machine.</p>
+</div>
+<h2 id="install-and-register">Install and register<a class="anchor" href="#install-and-register" title="Link to this section">#</a></h2>
+<div class="steps">
+<ol>
+<li>
+<p><strong>Install Reproof and both sandbox images.</strong> The validator runs canaries from both domains, so it needs the EVM image and the C image (clang 18, ASan, UBSan).</p>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>git<span class="t-w"> </span>clone<span class="t-w"> </span>https://github.com/mdlog/reproof<span class="t-w"> </span><span class="t-o">&amp;&amp;</span><span class="t-w"> </span><span class="t-nb">cd</span><span class="t-w"> </span>reproof
+python3<span class="t-w"> </span>-m<span class="t-w"> </span>venv<span class="t-w"> </span>.venv<span class="t-w"> </span><span class="t-o">&amp;&amp;</span><span class="t-w"> </span>.<span class="t-w"> </span>.venv/bin/activate
+pip<span class="t-w"> </span>install<span class="t-w"> </span>-e<span class="t-w"> </span><span class="t-s2">&quot;.[chain]&quot;</span>
+docker/reproof-evm/build.sh
+docker/reproof-c/build.sh</code></pre></div>
+</li>
+<li>
+<p><strong>Create a wallet and register a hotkey.</strong> <code>btcli wallet create</code> prints the mnemonic once: keep it.</p>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>btcli<span class="t-w"> </span>wallet<span class="t-w"> </span>create<span class="t-w"> </span>-w<span class="t-w"> </span>myval<span class="t-w"> </span>-H<span class="t-w"> </span>default
+btcli<span class="t-w"> </span>subnets<span class="t-w"> </span>register<span class="t-w"> </span>--netuid<span class="t-w"> </span><span class="t-m">709</span><span class="t-w"> </span>--network<span class="t-w"> </span><span class="t-nb">test</span><span class="t-w"> </span>-w<span class="t-w"> </span>myval<span class="t-w"> </span>-H<span class="t-w"> </span>default</code></pre></div>
+</li>
+<li>
+<p><strong>Add stake.</strong> A validator permit goes to the 64 neurons with the most stake (<code>max_validators</code> is 64). On a subnet this small, any stake is enough.</p>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>btcli<span class="t-w"> </span>stake<span class="t-w"> </span>add<span class="t-w"> </span>--netuid<span class="t-w"> </span><span class="t-m">709</span><span class="t-w"> </span>--network<span class="t-w"> </span><span class="t-nb">test</span><span class="t-w"> </span>-w<span class="t-w"> </span>myval<span class="t-w"> </span>-H<span class="t-w"> </span>default<span class="t-w"> </span>--amount-tao<span class="t-w"> </span><span class="t-m">1</span></code></pre></div>
+</li>
+</ol>
+</div>
+<p>The permit is assigned at the next epoch (tempo 360 blocks, about 72 minutes). The validator can run before that, but miners refuse it and the chain refuses its weights until then. Miners accept any hotkey that holds a permit, plus the subnet owner's.</p>
+<h2 id="start-the-validator">Start the validator<a class="anchor" href="#start-the-validator" title="Link to this section">#</a></h2>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>validator<span class="t-w"> </span>--network<span class="t-w"> </span><span class="t-nb">test</span><span class="t-w"> </span>--netuid<span class="t-w"> </span><span class="t-m">709</span><span class="t-w"> </span>--wallet<span class="t-w"> </span>myval/default<span class="t-w"> </span>--runtime<span class="t-w"> </span>docker<span class="t-w"> </span><span class="t-se">\</span>
+<span class="t-w">  </span>--state-dir<span class="t-w"> </span>state<span class="t-w"> </span>--intake<span class="t-w"> </span>intake<span class="t-w"> </span>--private-corpus<span class="t-w"> </span>~/.reproof/private-corpus</code></pre></div>
+<p>The validator signs <code>set_weights</code> with its hotkey, so it needs no coldkey password while it runs. The main options:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--fanout</code></td>
+<td><code>4</code></td>
+<td>Miners asked per task, drawn at random</td>
+</tr>
+<tr>
+<td><code>--tasks-per-round</code></td>
+<td><code>6</code></td>
+<td>Tasks per round</td>
+</tr>
+<tr>
+<td><code>--canary-share</code></td>
+<td><code>0.75</code></td>
+<td>Share of canaries while live reports are waiting</td>
+</tr>
+<tr>
+<td><code>--pause</code></td>
+<td><code>30</code></td>
+<td>Seconds per round</td>
+</tr>
+<tr>
+<td><code>--weights-every</code></td>
+<td><code>0</code></td>
+<td>Minimum blocks between <code>set_weights</code> calls, if longer than the subnet's rate limit</td>
+</tr>
+<tr>
+<td><code>--state-dir</code></td>
+<td><code>state</code></td>
+<td>Where the ledger, task log and verdicts go</td>
+</tr>
+<tr>
+<td><code>--intake</code></td>
+<td>none</td>
+<td>Directory of live reports</td>
+</tr>
+<tr>
+<td><code>--private-corpus</code></td>
+<td>none</td>
+<td>Directory of canaries kept on this machine only</td>
+</tr>
+<tr>
+<td><code>--allow-private-endpoints</code></td>
+<td>off</td>
+<td>Also contact miners that publish a loopback or private address</td>
+</tr>
+</tbody>
+</table></div>
+<p>All flags are in the <a href="/docs/reference/cli/#reproof-validator">CLI reference</a>.</p>
+<div class="callout callout-warning">
+<p class="callout-title">Warning</p>
+<p>By default the validator contacts only miners that publish a public address. A miner chooses the address it publishes, so a validator that connects to anything could be pointed at its own loopback or internal network. Use <code>--allow-private-endpoints</code> only when the miners you want to reach run on the same machine or LAN.</p>
+</div>
+<h2 id="private-canaries">Private canaries<a class="anchor" href="#private-canaries" title="Link to this section">#</a></h2>
+<p><code>--private-corpus DIR</code> adds cases from <code>DIR/&lt;domain&gt;/&lt;case id&gt;/</code>, in the same layout as the public corpus in <code>corpus/evm/</code> and <code>corpus/c/</code>: a <code>case.json</code>, a <code>vulnerable/</code> and a <code>patched/</code> snapshot, and an <code>exploit/</code>.</p>
+<p>On start, the validator prints a SHA-256 digest of each private case:</p>
+<div class="code" data-lang="text"><div class="code-head"><span>Text</span><button class="copy" type="button" aria-label="Copy Text to clipboard">Copy</button></div><pre><code>private canary evm/&lt;case id&gt; sha256 &lt;digest&gt;</code></pre></div>
+<p>Publish the digests, not the cases. You can reveal a case later, and anyone can check that it matches its digest. That proves the case was fixed in advance and not chosen after seeing the answers.</p>
+<p>Before you use a case, check that it behaves as labelled. The exploit must reproduce on <code>vulnerable/</code>, must not reproduce on <code>patched/</code>, and an empty exploit must not reproduce on <code>vulnerable/</code>:</p>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>python<span class="t-w"> </span>-c<span class="t-w"> </span><span class="t-s2">&quot;from reproof.corpus import load_case, verify_case, case_ok; \</span>
+<span class="t-s2">  print(case_ok(verify_case(load_case(&#39;evm&#39;, &#39;&lt;case id&gt;&#39;, root=&#39;</span><span class="t-nv">$HOME</span><span class="t-s2">/.reproof/private-corpus&#39;), &#39;docker&#39;)))&quot;</span></code></pre></div>
+<p>It prints <code>True</code> for a usable case. A mislabelled canary costs honest miners score, so a case that fails this check must not be used. Every canary reaches miners with new contract names and a new salt, so a miner cannot recognize a case by its names or by a hash. See <a href="/docs/how-it-works/canaries/">Canaries</a>.</p>
+<h2 id="serve-an-intake">Serve an intake<a class="anchor" href="#serve-an-intake" title="Link to this section">#</a></h2>
+<p>With <code>--intake DIR</code>, the validator reads live reports from that directory. Reports arrive there through <code>reproof check submit</code> (see <a href="/docs/guides/send-reports/">Send reports</a>). While reports are waiting, about one task in four is a live report. For each one, the validator writes a verdict file to <code>&lt;state-dir&gt;/verdicts/</code>, moves the report to <code>&lt;intake&gt;/done/</code>, and logs:</p>
+<div class="code" data-lang="text"><div class="code-head"><span>Text</span><button class="copy" type="button" aria-label="Copy Text to clipboard">Copy</button></div><pre><code>live report &lt;id&gt;.json: confirmed</code></pre></div>
+<p>The intake is a plain directory. Anyone who can write to it can submit reports, and anyone who can read the state directory can read the verdicts, so set the file permissions to match who you serve.</p>
+<h2 id="what-to-watch">What to watch<a class="anchor" href="#what-to-watch" title="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Log line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task &lt;id&gt; &lt;kind&gt; uid1:CON+1.19 ...</code></td>
+<td>One task: its kind as the validator knows it, then each miner's verdict and its score on that task</td>
+</tr>
+<tr>
+<td><code>weights on chain at block &lt;n&gt; (&lt;extrinsic&gt;): uid0=... uid1=...</code></td>
+<td>Weights accepted, about every 100 blocks (the subnet's <code>weights_rate_limit</code>)</td>
+</tr>
+<tr>
+<td><code>set_weights failed: ...</code></td>
+<td>Printed once per distinct error. Expected before the permit is assigned</td>
+</tr>
+<tr>
+<td><code>uid &lt;n&gt; publishes &lt;endpoint&gt;, which is not a public address; skipped (--allow-private-endpoints to contact it)</code></td>
+<td>A miner that published a private address</td>
+</tr>
+<tr>
+<td><code>no miner is serving yet</code></td>
+<td>No reachable miner on the subnet</td>
+</tr>
+<tr>
+<td><code>ledger restored: &lt;n&gt; miner(s)</code></td>
+<td>Printed on start when the state directory already holds a ledger</td>
+</tr>
+</tbody>
+</table></div>
+<p>The validator writes these files under its state directory:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ledger.json</code></td>
+<td>Each miner's moving average, task count and canary record. Restored on restart</td>
+</tr>
+<tr>
+<td><code>tasks.jsonl</code></td>
+<td>One line per task: who was asked, what each answered, how each answer scored</td>
+</tr>
+<tr>
+<td><code>rounds.jsonl</code></td>
+<td>One line per round</td>
+</tr>
+<tr>
+<td><code>verdicts/</code></td>
+<td>One file per live report</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>status/validator_report.py</code> condenses <code>tasks.jsonl</code> into per-miner canary accuracy and live-report counts, signed with your hotkey, without case ids, snapshots, reports or PoCs. The signature shows that the report came from the hotkey that sets weights; it does not prove the numbers.</p>
+<p>Two validators should agree that the reference miner earns, and that the always-refute and always-confirm miners (UIDs 2 and 3 on testnet) earn nothing. If they disagree, compare the two validators' reports before anything else.</p>
+<h2 id="keep-it-running">Keep it running<a class="anchor" href="#keep-it-running" title="Link to this section">#</a></h2>
+<p>The validator does not restart itself after a crash. Run it as a <code>systemd</code> user service, as in <a href="/docs/guides/run-a-miner/#keep-it-running">Run a miner</a>, with <code>Restart=always</code> and lingering on so it starts at boot. Keep the same <code>--state-dir</code> across restarts so the ledger carries over.</p>
+<p>The testnet validator runs this way. On 15 December 2026 a reboot of its machine stopped every task to every miner for 34 minutes, which is why it moved to <code>systemd</code>. In a test since then, killing it with SIGKILL brought it back a minute later with its ledger restored.</p>
+<div class="callout callout-caution">
+<p class="callout-title">Caution</p>
+<p>Never run two validators on the same hotkey or the same state directory. They would both set weights and both write the same ledger.</p>
+</div>
+<h2 id="limits-today">Limits today<a class="anchor" href="#limits-today" title="Link to this section">#</a></h2>
+<ul>
+<li>Validators do not share canaries or verdicts. Each one's view is its own, and Yuma consensus is what combines them.</li>
+<li>A validator with little stake gets a permit on this subnet only because the subnet is small. On a busy subnet, the threshold would be the top 64 by stake.</li>
+<li>The Docker sandbox uses the default runtime. The runner can use gVisor (<code>REPROOF_DOCKER_RUNTIME=runsc</code>), but the CLI does not expose it and it has not been exercised.</li>
+<li>Sandbox images are built locally and referenced by tag, not pinned by digest.</li>
+</ul>
+      </div>
+      <footer class="doc-foot"><p class="doc-meta"><span>Updated 15 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/guides/run-a-validator.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/miner-policies/" rel="prev"><span>Previous</span>Miner policies</a><a class="pager-next" href="/docs/reference/cli/" rel="next"><span>Next</span>CLI</a></nav></footer>
+    </article>
+    <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#requirements" data-level="2">Requirements</a></li><li><a href="#install-and-register" data-level="2">Install and register</a></li><li><a href="#start-the-validator" data-level="2">Start the validator</a></li><li><a href="#private-canaries" data-level="2">Private canaries</a></li><li><a href="#serve-an-intake" data-level="2">Serve an intake</a></li><li><a href="#what-to-watch" data-level="2">What to watch</a></li><li><a href="#keep-it-running" data-level="2">Keep it running</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></aside>
+  </main>
+</div>
+<footer class="site-foot">
+  <div class="site-foot-in">
+    <p>Reproof is open source under the MIT license. Built for the 2026 Bittensor Global Hackathon, Track 1.</p>
+    <p><a href="/">Home</a><a href="/docs/">Docs</a><a class="ext" href="https://mdlog.github.io/reproof/">Live status</a><a class="ext" href="https://github.com/mdlog/reproof">GitHub</a></p>
+  </div>
+</footer>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-labelledby="search-h" hidden>
+  <div class="search-box">
+    <h2 class="visually-hidden" id="search-h">Search the docs</h2>
+    <div class="search-field">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="search-q" type="search" placeholder="Search: oracle, canary, spec, systemd…" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-describedby="search-hint">
+      <button class="search-close" type="button" aria-label="Close search">Esc</button>
+    </div>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Results"></ul>
+    <p class="search-hint" id="search-hint">Arrow keys to move, Enter to open.</p>
+  </div>
+</div>
+</body>
+</html>

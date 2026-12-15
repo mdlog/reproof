@@ -59,6 +59,8 @@
   .navlinks a { color: var(--text-2); }
   .navlinks a:hover { color: var(--text); text-decoration: none; }
   .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .nav-docs { color: var(--text); font-weight: 600; font-size: 14.5px; padding: 0 6px; }
+  .nav-docs:hover { color: var(--accent); text-decoration: none; }
   .pill { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--mono); color: var(--text-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 11px; white-space: nowrap; }
   .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); display: inline-block; }
   .pill.on i { background: var(--accent); box-shadow: 0 0 0 0 rgba(165, 231, 90, .6); animation: ping 2.4s infinite; }
@@ -269,6 +271,7 @@
       <a href="#join">Mine</a>
     </div>
     <div class="nav-right">
+      <a class="nav-docs" href="/docs/">Docs</a>
       <span class="pill" id="live-pill" role="status"><i></i><span><span class="pl-net">testnet · </span>subnet 709<span class="pl-live"></span></span></span>
       <a class="btn small" href="https://github.com/mdlog/reproof">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -478,17 +481,17 @@ reproof check replay &lt;id&gt;               <span class="cm"># re-run that PoC
         <h3>Run a miner</h3>
         <p>Linux or WSL 2 with Docker, a public address and one open port. The script installs everything, creates a wallet and starts the miner.</p>
         <div class="code"><div class="head"><span>bash</span><button class="copy" data-copy="mine">copy</button></div><pre id="mine">bash &lt;(curl -fsSL https://raw.githubusercontent.com/mdlog/reproof/main/scripts/install-miner.sh)</pre></div>
-        <a href="https://github.com/mdlog/reproof/blob/main/docs/MINING.md">Mining guide, Windows 11 included →</a>
+        <a href="/docs/guides/run-a-miner/">Mining guide, Windows 11 included →</a>
       </div>
       <div class="role reveal">
         <h3>Write a better miner</h3>
         <p>The reference miner only knows the public corpus. For smart contracts, the <code>--policy agent</code> miner has Claude write an exploit and test it in its own sandbox before it answers. Unseen code is where the reward is.</p>
-        <a href="https://github.com/mdlog/reproof/blob/main/reproof/miners/agent.py">Read the agent miner →</a>
+        <a href="/docs/guides/miner-policies/">How the miner policies work →</a>
       </div>
       <div class="role reveal">
         <h3>Run a validator</h3>
         <p>A second validator makes the weights a consensus instead of one machine's view. It needs Docker, the sandbox images and some testnet stake.</p>
-        <a href="https://github.com/mdlog/reproof/blob/main/docs/VALIDATING.md">Validator guide →</a>
+        <a href="/docs/guides/run-a-validator/">Validator guide →</a>
       </div>
     </div>
   </div>
@@ -522,6 +525,7 @@ reproof check replay &lt;id&gt;               <span class="cm"># re-run that PoC
     <div>
       <h4>Project</h4>
       <ul>
+        <li><a href="/docs/">Documentation</a></li>
         <li><a href="https://github.com/mdlog/reproof">Source on GitHub</a></li>
         <li><a href="https://mdlog.github.io/reproof/">Live status page</a></li>
         <li><a href="https://www.hackquest.io/projects/Reproof">HackQuest project page</a></li>
@@ -533,7 +537,7 @@ reproof check replay &lt;id&gt;               <span class="cm"># re-run that PoC
         <li><a href="https://youtu.be/i9Qh4z53d_Q">Demo video</a></li>
         <li><a href="https://youtu.be/zYhtVaTJOyo">Pitch video</a></li>
         <li><a href="https://github.com/mdlog/reproof/blob/main/docs/PILOT.md">Pilot results</a></li>
-        <li><a href="https://github.com/mdlog/reproof/blob/main/docs/CHECK.md">reproof check guide</a></li>
+        <li><a href="/docs/guides/send-reports/">reproof check guide</a></li>
       </ul>
     </div>
   </div>
