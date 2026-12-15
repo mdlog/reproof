@@ -13,8 +13,19 @@ miner remembers every snapshot it has judged, keyed by a fingerprint that ignore
 the per-canary renaming (`fingerprint`), and caps Claude calls per hour. A snapshot is therefore paid for
 once. Cached PoCs are re-run in the sandbox before they are used, like the reference miner's library.
 
-Only the configured model answers: there is no server-side fallback to another model, so a request
-the model declines is counted as a refusal and the miner abstains.
+Only the configured model answers: there is no server-side fallback to another model. A request the
+model declines is counted as a refusal, and the task gets the reference library's answer (which is a
+REFUTE when the library's techniques fit and failed), exactly as when the hourly budget is spent.
+
+Logging. Every task gets one line saying where its answer came from, before the server's own
+`task <id> from <validator>: <verdict>` line:
+`agent: task <id> source=<library|cache|budget|model|refusal|no-answer|error> [field=value ...]`.
+`library` means the model was not needed (a known technique reproduced, or `domain=c`); `budget` means
+the hourly cap was reached; `refusal`, `no-answer` (with `end=max_tokens|bad_json|no_time`) and
+`error` mean the model was asked but the library answered. `model` lines carry the model's
+`assessment`, `confidence`, `reproduced`, `attempts` and `end`. Lines that cost an API call carry
+`calls=<used>/<cap>` for the current hour. Count them with
+`grep -o 'source=[a-z-]*' agent.log | sort | uniq -c`.
 
 Credentials come from the environment (`ANTHROPIC_API_KEY`, or a profile from `ant auth login`). If
 neither is set, the file named by `REPROOF_LLM_ENV` (default `~/.config/reproof/llm.env`, lines of
@@ -166,8 +177,14 @@ class AgentMiner:
 
     # --- the policy -----------------------------------------------------------------------------
     def solve(self, task: Task) -> Answer:
+        """Answers one task and logs one line saying where the answer came from:
+        `agent: task <id> source=<library|cache|budget|model|refusal|no-answer|error> ...`."""
         known = self.library.solve(task)
-        if known.verdict is Verdict.CONFIRM or task.domain != "evm":
+        if task.domain != "evm":
+            self._note(task, "library", f"domain={task.domain}")
+            return known
+        if known.verdict is Verdict.CONFIRM:
+            self._note(task, "library")
             return known
         key = fingerprint(task)
         with self._lock:
@@ -177,25 +194,39 @@ class AgentMiner:
             if hit.get("exploit_sol"):
                 res = self._verify(task, hit["exploit_sol"])
                 if res.ok and res.reproduced:
+                    self._note(task, "cache", f"assessment={hit['assessment']}", "reproduced=yes")
                     return self._confirm(hit)
             if not self._worth_retry(hit):
+                self._note(task, "cache", f"assessment={hit['assessment']}", "reproduced=no")
                 return self._judgement(hit, known)
         with self._lock:
             if not self._budget_left():
+                self._note(task, "budget", f"calls={len(self._calls)}/{self.max_per_hour}")
                 return known
             self._calls.append(time.time())
+            calls = f"calls={len(self._calls)}/{self.max_per_hour}"
         deadline = time.time() + max(10.0, task.deadline_s - self.margin_s)
         try:
-            entry = self._ask(task, deadline)
+            entry, end, attempts = self._ask(task, deadline)
         except Exception as e:                      # API trouble must never take the miner down
-            self.log(f"agent: {type(e).__name__}: {str(e)[:200]}")
+            self._note(task, "error", calls, f"error={type(e).__name__}: {' '.join(str(e).split())[:200]}")
             return known
         if entry is None:
+            if end == "refusal":
+                self._note(task, "refusal", calls)
+            else:
+                self._note(task, "no-answer", f"end={end}", calls)
             return known
+        self._note(task, "model", f"assessment={entry['assessment']}",
+                   f"confidence={float(entry['confidence']):.2f}", f"reproduced={'yes' if entry['reproduced'] else 'no'}",
+                   f"attempts={attempts}", f"end={end}", calls)
         entry["tries"] = (hit or {}).get("tries", 0) + 1
         with self._lock:
             self._remember(key, entry)
         return self._confirm(entry) if entry["reproduced"] else self._judgement(entry, known)
+
+    def _note(self, task: Task, source: str, *fields: str) -> None:
+        self.log(" ".join([f"agent: task {task.task_id} source={source}", *fields]))
 
     @staticmethod
     def _worth_retry(entry: dict) -> bool:
@@ -218,17 +249,20 @@ class AgentMiner:
             return known
         return Answer(Verdict.ABSTAIN, 0.5, None, "", "Not reproduced; no confident judgement either way.")
 
-    def _ask(self, task: Task, deadline: float) -> dict | None:
+    def _ask(self, task: Task, deadline: float) -> tuple[dict | None, str, int]:
+        """Returns (the model's last judgement or None, why the exchange ended, how many calls it took).
+        Ends: answer, reproduced, oracle_fault, attempts, no_time, refusal, max_tokens, bad_json."""
         files = "\n\n".join(f"=== src/{path} ===\n{text}" for path, text in sorted(task.snapshot.items()))
         prompt = (f"Report:\n\n{task.report_md}\n\nSpec (validator-owned):\n{json.dumps(task.spec, indent=1)}\n\n"
                   f"Snapshot:\n\n{files}\n\nJudge the report and, if it is real, write the full exploit/Exploit.sol.")
         messages = [{"role": "user", "content": prompt}]
         self.usage["llm_tasks"] += 1
-        last = None
+        last, calls = None, 0
         for attempt in range(self.max_attempts):
             left = deadline - time.time()
             if left < 8:
-                break
+                return last, "no_time", calls
+            calls += 1
             resp = self.client().with_options(timeout=left, max_retries=0).messages.create(
                 model=self.model, max_tokens=16000, system=SYSTEM, messages=messages,
                 output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
@@ -237,30 +271,29 @@ class AgentMiner:
             self.usage["output_tokens"] += getattr(resp.usage, "output_tokens", 0) or 0
             if resp.stop_reason == "refusal":
                 self.usage["refusals"] += 1
-                self.log(f"agent: model declined task {task.task_id}")
-                return last
+                return last, "refusal", calls
             if resp.stop_reason == "max_tokens":
-                return last
+                return last, "max_tokens", calls
             text = next((b.text for b in resp.content if b.type == "text"), "")
             try:
                 data = json.loads(text)
             except json.JSONDecodeError:
-                return last
+                return last, "bad_json", calls
             last = {"assessment": data["assessment"], "confidence": data["confidence"],
                     "root_cause": data["root_cause"][:500], "rationale": data["rationale"][:2000],
                     "exploit_sol": "", "reproduced": False}
             if data["assessment"] != "exploitable" or not data["exploit_sol"].strip():
-                return last
+                return last, "answer", calls
             res = self._verify(task, data["exploit_sol"], timeout=max(10, int(deadline - time.time())))
             if res.ok and res.reproduced:
                 last.update(exploit_sol=data["exploit_sol"], reproduced=True)
-                return last
+                return last, "reproduced", calls
             if not res.ok and res.fault == "oracle":
-                return last                            # the task itself is broken; another attempt will not help
+                return last, "oracle_fault", calls    # the task itself is broken; another attempt will not help
             feedback = {"stage": res.stage, "error": (res.error or "")[:3000], "effects": res.effects,
                         "exploit_reverted": res.exploit_reverted}
             messages += [{"role": "assistant", "content": resp.content},
                          {"role": "user", "content": "The PoC did not reproduce in the sandbox. Oracle output:\n"
                           + json.dumps(feedback, indent=1, default=str)
                           + "\nFix it and return the full corrected Exploit.sol, or change your assessment."}]
-        return last
+        return last, "attempts", calls

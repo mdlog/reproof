@@ -206,6 +206,38 @@ first weight, 0.004, at block 8664112. The miner on a Windows 11 PC (uid 4) is
 still registered but has never been reached: the validator's ledger shows no
 task answered by it.
 
+## The agent miner (uid 6)
+
+On 15 December 2026 at 17:34 WITA the LLM miner (`--policy agent`, Claude
+Sonnet 5.5 over the reference library) started on the validator's machine as
+uid 6, wallet `reproof_agent/default`, serving `127.0.0.2:8094`, as the
+`systemd` user service `reproof709-agent` in the same target as the others.
+Its key comes from `~/.config/reproof/llm.env` and goes to
+`api.anthropic.com` only. While it ran, the process held a TLS connection to
+that host, and the model's refusals came back as the API's
+`stop_reason: refusal`. This was the first run of the agent policy against
+the real API. The tests before it used a stand-in client.
+
+In its first ten minutes (17:34 to 17:44) it answered 57 tasks:
+
+| Answer | Tasks | Where it came from |
+|---|---|---|
+| CONFIRM | 21 | The reference library: a known technique reproduced, so the model was not asked |
+| REFUTE after a refusal | 16 | The model declined; the task got the library's REFUTE. 12 were false reports (+0.79 each), 4 were valid reports (-2.66 each) |
+| REFUTE, model judgement | 1 | The model judged the report not exploitable. This is the only entry in its cache |
+| REFUTE, other | 19 | Not attributable from that log: C-domain tasks, the hourly cap of 20 calls and cut-off responses all fell back to the library without a trace |
+
+The model wrote no exploit that reproduced, so every CONFIRM in that window
+came from the library. Its mean score per task over those 57, 0.65, sat
+between the reference miner on the same machine (uid 1, 0.71 in the same
+window) and the one on the VPS (uid 5, 0.52). Without the four refused valid
+reports its mean over the other 53 would have been 0.90.
+
+Since then every task gets one line in `runs/testnet-709/agent.log`
+naming where its answer came from (`source=library|cache|budget|model|refusal|no-answer|error`,
+format in `reproof/miners/agent.py`). Count them with
+`grep -o 'source=[a-z-]*' runs/testnet-709/agent.log | sort | uniq -c`.
+
 ## Keeping it alive
 
 A subnet that nobody validates still exists, but its miners' incentive goes

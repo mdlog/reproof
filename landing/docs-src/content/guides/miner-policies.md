@@ -103,7 +103,9 @@ The answer follows from what happened:
 | A library technique fitted and failed, and Claude did not judge the report exploitable | The library's REFUTE |
 | Anything else | ABSTAIN, confidence 0.5 |
 
-An API error or timeout falls back to the library's answer, so trouble with the API never takes the miner down.
+An API error, a timeout, a cut-off response or a refusal by the model falls back to the library's answer, so trouble with the API never takes the miner down. When the library's techniques fitted and failed, that answer is a REFUTE, even if the model refused before judging the report.
+
+Every task writes one line to the miner's log saying where its answer came from: `agent: task <id> source=<library|cache|budget|model|refusal|no-answer|error>`, followed by details such as the model's assessment and the Claude calls used this hour. Count the sources with `grep -o 'source=[a-z-]*' miner.log | sort | uniq -c`.
 
 ### Set it up
 
@@ -135,7 +137,7 @@ Each call allows up to 16,000 output tokens.
 The validator sends the same canary snapshots again and again, under new names and a new salt each time. The miner keeps every judgement in its cache, keyed by a fingerprint of the snapshot and spec that ignores the salt and the renaming, so each snapshot is paid for once. A cached PoC is re-run in the sandbox before the miner uses it. A cached judgement of "exploitable" whose PoC never reproduced gets one more paid attempt; after that the cached judgement is reused.
 
 > [!IMPORTANT]
-> The agent policy has been tested against a stand-in for the API and the real sandbox, never against the real API. It handles EVM only; C tasks get the library's answer. No testnet miner runs it today.
+> Since 15 December 2026 the agent policy runs on testnet as UID 6, against the real API. In its first 57 tasks the model wrote no exploit that reproduced: all 21 CONFIRMs came from the library, and the model declined 16 of the reports it was asked about. It handles EVM only; C tasks get the library's answer. Details in [`docs/TESTNET.md`](https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md#the-agent-miner-uid-6).
 
 Source: [`reproof/miners/agent.py`](https://github.com/mdlog/reproof/blob/main/reproof/miners/agent.py).
 

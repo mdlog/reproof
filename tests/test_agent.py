@@ -55,9 +55,9 @@ class Library:
 ABSTAIN = Answer(Verdict.ABSTAIN, 0.5)
 
 
-def miner(tmp_path, script, library=ABSTAIN, **kw):
+def miner(tmp_path, script, library=ABSTAIN, log=lambda *_: None, **kw):
     client = FakeClient(script)
-    m = AgentMiner(Library(library), client=client, cache_path=str(tmp_path / "cache.json"), log=lambda *_: None, **kw)
+    m = AgentMiner(Library(library), client=client, cache_path=str(tmp_path / "cache.json"), log=log, **kw)
     return m, client
 
 
@@ -165,6 +165,56 @@ def test_live_tasks_in_other_domains_go_to_the_library_only(tmp_path, sandbox):
     t = task()
     t = type(t)(**{**t.__dict__, "domain": "c"})
     assert m.solve(t) is ABSTAIN and client.requests == []
+
+
+CONFIRM = Answer(Verdict.CONFIRM, 0.98, {"Exploit.sol": "x"})
+
+
+@pytest.mark.parametrize("script, library, expect", [
+    ([], CONFIRM, "source=library"),
+    ([("refusal", "{}")], ABSTAIN, "source=refusal calls=1/20"),
+    ([("max_tokens", "{\"assess")], ABSTAIN, "source=no-answer end=max_tokens calls=1/20"),
+    ([("end_turn", "not json")], ABSTAIN, "source=no-answer end=bad_json calls=1/20"),
+    ([("end_turn", RuntimeError("connection reset"))], ABSTAIN,
+     "source=error calls=1/20 error=RuntimeError: connection reset"),
+    ([reply("not_exploitable", 0.05)], ABSTAIN,
+     "source=model assessment=not_exploitable confidence=0.05 reproduced=no attempts=1 end=answer calls=1/20"),
+    ([reply("exploitable", 0.9, "contract Exploit { /* WORKS */ }")], ABSTAIN,
+     "source=model assessment=exploitable confidence=0.90 reproduced=yes attempts=1 end=reproduced calls=1/20"),
+    ([reply("exploitable", 0.9, "contract Exploit {}"), ("refusal", "{}")], ABSTAIN,
+     "source=model assessment=exploitable confidence=0.90 reproduced=no attempts=2 end=refusal calls=1/20"),
+])
+def test_each_task_logs_one_line_saying_where_its_answer_came_from(tmp_path, sandbox, script, library, expect):
+    lines, t = [], task()
+    m, _ = miner(tmp_path, script, library=library, log=lines.append)
+    m.solve(t)
+    assert lines == [f"agent: task {t.task_id} {expect}"]
+
+
+def test_the_log_says_when_the_hourly_budget_answered(tmp_path, sandbox):
+    lines = []
+    m, _ = miner(tmp_path, [reply("unsure", 0.5)], max_per_hour=1, log=lines.append)
+    m.solve(task(seed=1))
+    other = task(case=next(c for c in CASES if c.id != CASE.id))
+    m.solve(other)
+    assert lines[-1] == f"agent: task {other.task_id} source=budget calls=1/1"
+
+
+def test_the_log_says_when_the_cache_answered(tmp_path, sandbox):
+    lines = []
+    m, _ = miner(tmp_path, [reply("not_exploitable", 0.05)], log=lines.append)
+    m.solve(task(seed=1))
+    again = task(seed=2)
+    m.solve(again)
+    assert lines[-1] == f"agent: task {again.task_id} source=cache assessment=not_exploitable reproduced=no"
+
+
+def test_the_log_names_the_domain_the_model_does_not_handle(tmp_path, sandbox):
+    lines, t = [], task()
+    t = type(t)(**{**t.__dict__, "domain": "c"})
+    m, _ = miner(tmp_path, [], log=lines.append)
+    m.solve(t)
+    assert lines == [f"agent: task {t.task_id} source=library domain=c"]
 
 
 def test_key_file_sets_only_anthropic_variables(tmp_path, monkeypatch):
