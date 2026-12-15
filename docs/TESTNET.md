@@ -242,6 +242,21 @@ The miner can also answer through SubQ Savant (`REPROOF_AGENT_PROVIDER=subq`,
 key `SUBQ_API_KEY` in the same credentials file); that provider is built and
 tested against a scripted server but has not run on testnet yet.
 
+At about 18:15 WITA the same day the live miner was switched to Savant. Where
+Claude had refused every call, Savant answered: of its first five judgements
+four were `not_exploitable` on false reports (scored +0.79 each), and the
+fifth, task `9f73bc…` at 18:24, judged a `valid_misdescribed` report real,
+wrote an `Exploit.sol` that reproduced in the miner's sandbox, and CONFIRMed
+with p=0.97 — the first model-written exploit confirmed on the subnet, scored
++1.19. Savant read `confidence` as its certainty in its own assessment rather
+than the probability the report was real, so the prompt and schema were
+changed to define it that way (commit 4fc2ffd); the miner now derives
+`p_real`, the probability the report is real, and cache entries written
+before the change keep their old meaning. After the change, a live check on
+two corpus cases answered 4/4 correctly: both false reports refuted with
+p_real 0.01 and 0.03, both valid ones confirmed with model PoCs that
+reproduced.
+
 ## Keeping it alive
 
 A subnet that nobody validates still exists, but its miners' incentive goes
