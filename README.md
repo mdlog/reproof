@@ -4,6 +4,14 @@
     <img src="brand/reproof-logo.svg" alt="Reproof" width="240">
   </picture>
 </p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Bittensor-000000?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTMuNSA3LjVRMy41IDUgNiA1SDIwLjVNMTIuNSA1VjE2LjVRMTIuNSAxOS41IDE1LjUgMTkuNVExNyAxOS41IDE4LjIgMTguNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D" alt="Bittensor">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white" alt="Solidity">
+  <img src="https://img.shields.io/badge/Foundry-D4561F?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEuNSA2SDIyLjVWOS41SDE4UTE1LjggMTAgMTUuOCAxMi41VjE0TDE5LjUgMTcuMlYxOS41SDQuNVYxNy4yTDguMiAxNFYxMi41UTguMiAxMC42IDUuOCAxMFEyLjggOS4yIDEuNSA2WiIvPjwvc3ZnPg%3D%3D" alt="Foundry">
+  <img src="https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white" alt="C">
+</p>
 
 # Reproof
 
