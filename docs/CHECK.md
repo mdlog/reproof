@@ -1,6 +1,6 @@
 # Sending a report to Reproof
 
-This is for whoever receives bug reports: a bounty program, an audit contest, or a protocol team. You hand the subnet a report and the code it is about. The subnet answers in one of three ways:
+This is for whoever receives bug reports: a bounty program, an audit contest, or a protocol team. You hand the subnet a report and the code it is about. The subnet answers in one of three ways (a fourth, `failed`, means the validator could not run what you sent):
 
 - **confirmed**: a miner's PoC reproduced the claimed effect in the validator's sandbox. The PoC comes with the answer.
 - **likely_invalid**: no PoC reproduced, and miners with a measured track record refuted the report.
@@ -40,6 +40,8 @@ Every listed effect must hold. An effect that already holds before the PoC runs 
 
 ## Steps
 
+These commands run on the validator's machine. If the validator's operator hosts an intake, use `--gateway URL` in place of `--intake` and `--state` and run them anywhere: see [GATEWAY.md](GATEWAY.md).
+
 The validator reads an intake directory (`reproof validator --intake DIR`) and writes verdicts to `<state-dir>/verdicts/`. On the testnet deployment these are `runs/testnet-709/intake` and `runs/testnet-709/state`.
 
 1. **Submit the report.** The command prints a submission id.
@@ -49,7 +51,7 @@ The validator reads an intake directory (`reproof validator --intake DIR`) and w
      --snapshot ./my-target --report ./report.md --spec ./spec.json
    ```
 
-   It refuses a submission the validator could not run: no `Setup.sol`, no effects, an empty report, or more than 2 MiB of code.
+   It refuses a submission the validator could not run: no `Setup.sol`, no effects, an unknown effect, an empty report, or more than 2 MiB of code.
 
 2. **Wait for the verdict.** `--out` writes a confirmed report's PoC to that directory.
 
@@ -70,9 +72,11 @@ The validator reads an intake directory (`reproof validator --intake DIR`) and w
 ## What happens in between
 
 1. The validator mixes live reports with canaries. It takes a waiting report into about one task in four, so the report is usually picked up within one round.
-2. It sends the report to four randomly chosen miners. They do not know which tasks are live.
-3. Each miner commits to an answer before any answer is revealed. A miner that CONFIRMs must attach a PoC.
-4. The validator re-runs every PoC in its own sandbox. The first one that reproduces makes the report `confirmed`.
+2. It runs your code once with a PoC that does nothing. If the code does not build, Setup reverts, the spec names a getter that does not exist, or the effect already holds, the report comes back `failed` with the reason and no miner sees it.
+3. It sends the report to four randomly chosen miners. They do not know which tasks are live.
+4. Each miner commits to an answer before any answer is revealed. A miner that CONFIRMs must attach a PoC.
+5. The validator re-runs every PoC in its own sandbox. The first one that reproduces makes the report `confirmed`.
+6. If the result is `undecided`, the report goes round once more, to every miner that is online and with 300 seconds instead of 120.
 
 The report and the code go to the miners the validator picked. Do not send code under an embargo you are not allowed to share.
 
@@ -93,5 +97,5 @@ The oracle builds the snapshot with clang 18 under ASan and UBSan. A report coun
   - EVM: Solidity 0.8.28, EVM cancun, Foundry without network access.
   - C: clang 18 with ASan and UBSan.
 - The LLM miner (`--policy agent`) handles EVM only.
-- The intake is a directory on the validator's machine. A hosted intake with authentication is future work.
+- The intake is a directory on the validator's machine. `reproof gateway` puts an authenticated HTTP API in front of it ([GATEWAY.md](GATEWAY.md)); the testnet validator does not offer a public one yet.
 - One of the honest miners that answer on testnet (uid 5) runs the reference policy, which confirms only bug classes its technique library already knows. The other two (uids 1 and 6) run the LLM miner (`--policy agent`, see [MINING.md](MINING.md)), which is built to handle reports on code that no library knows; their record is still short.

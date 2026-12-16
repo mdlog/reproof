@@ -65,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--intake", default=None, help="directory with live reports (see reproof/intake.py)")
     v.add_argument("--private-corpus", default=None,
                    help="directory of canary cases kept on this machine only (<dir>/<domain>/<case id>/)")
+    v.add_argument("--trusted-miners", default="", metavar="HOTKEY,...",
+                   help="the only miners that get a report marked restricted (default: none, such reports fail)")
 
     if argv and argv[0] in ("corpus", "sim", "e2e", "localnet", "subnet", "check", "gateway"):
         if argv[0] == "check":
@@ -97,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
                         fanout=args.fanout, tasks_per_round=args.tasks_per_round, canary_share=args.canary_share,
                         state_dir=args.state_dir, intake_dir=args.intake, weights_every_blocks=args.weights_every,
                         allow_private_endpoints=args.allow_private_endpoints, private_corpus=args.private_corpus,
+                        trusted_miners=tuple(h.strip() for h in args.trusted_miners.split(",") if h.strip()),
                         log=_log).run(pause_s=args.pause, max_rounds=args.rounds)
     return 0
 

@@ -29,8 +29,11 @@
     padding: 6px 12px; margin-right: 12px; cursor: pointer; }
   #files { margin-top: 8px; }
   #list { margin-top: 16px; }
+  .check input { width: 16px; height: 16px; margin: 0 6px 0 0; vertical-align: -2px; accent-color: var(--accent); }
+  .check .hint { margin-left: 22px; }
   button:disabled { opacity: .5; cursor: default; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
   .notice { border-left: 3px solid var(--warn); padding: 8px 14px; background: var(--panel); }
   #message { min-height: 1.5em; margin-top: 14px; }
   #message.bad { color: var(--crit); }
@@ -64,6 +67,8 @@
   "run_value_wei": "0",
   "effects": [{"kind": "eth_drained", "of_getter": "target()", "max_remaining_wei": "1000000000000000000"}]
 }</textarea>
+    <label id="restricted-row" class="check" hidden><input id="restricted" type="checkbox"> Restricted
+      <span class="hint">Only miners this intake's operator trusts will see the code. Fewer miners means fewer chances of a proof.</span></label>
     <button id="send" type="submit">Send report</button>
     <div id="message" role="status"></div>
   </form>
@@ -110,7 +115,8 @@ $("form").addEventListener("submit", async ev => {
   say("Sending...");
   try {
     const got = await call("POST", "v1/reports", { name: $("name").value || "report", domain: "evm", snapshot: files,
-                                                   report_md: $("report").value, spec });
+                                                   report_md: $("report").value, spec,
+                                                   restricted: $("restricted").checked });
     say("Queued as " + got.id + ". A verdict takes from under a minute to several minutes.");
     await list();
   } catch (e) { say(e.message, true); }
@@ -146,6 +152,7 @@ async function show(id) {
   } catch (e) { say(e.message, true); }
 }
 
+fetch("health").then(r => r.json()).then(h => { $("restricted-row").hidden = !h.restricted; }).catch(() => {});
 $("refresh").addEventListener("click", () => list().then(() => say("")).catch(e => say(e.message, true)));
 </script>
 </body>

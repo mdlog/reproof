@@ -18,9 +18,10 @@ import time
 
 from ..chain import Chain, ChainError
 from ..chain_math import weights_by_uid
-from ..corpus import load_all, load_corpus
+from ..corpus import NOOP_BUNDLES, load_all, load_corpus
 from ..intake import Intake
 from ..net import HttpMinerClient, endpoint_is_public
+from ..sandbox.runner import IMAGES, docker_available
 from ..scoring import ScoringParams
 from ..tasks import CanarySampler
 from ..validator.engine import ValidatorCore
@@ -28,6 +29,10 @@ from ..validator.engine import ValidatorCore
 
 LIVE_ATTEMPTS = 2            # an undecided report is asked once more before the verdict is final
 RETRY_DEADLINE_S = 300.0     # the second time every serving miner is asked, and gets this long
+
+
+class CannotRun(Exception):
+    """This report can never be judged as submitted; the message goes back to whoever sent it."""
 
 
 def case_digest(case) -> str:
@@ -63,7 +68,7 @@ class ValidatorNeuron:
                  tasks_per_round: int = 6, canary_share: float = 0.75, state_dir: str = "state",
                  intake_dir: str | None = None, weights_every_blocks: int = 0, wait_for_weights: bool = False,
                  allow_private_endpoints: bool | None = None, params: ScoringParams | None = None,
-                 private_corpus: str | None = None, log=print):
+                 private_corpus: str | None = None, trusted_miners: tuple[str, ...] = (), log=print):
         self.chain = Chain(network, persistent=True)
         self.netuid, self.wallet, self.log = netuid, wallet, log
         self.hotkey = wallet.hotkey.ss58_address
@@ -73,6 +78,7 @@ class ValidatorNeuron:
         # Miners on loopback or a private network are contacted only on a local chain, or when asked to.
         local = network == "local" or network.startswith(("ws://127.", "ws://localhost"))
         self.allow_private = local if allow_private_endpoints is None else allow_private_endpoints
+        self.trusted = frozenset(trusted_miners)             # the only miners that see a restricted report
         self._skipped: set[str] = set()
         self._last_weights_error = ""
         self.rng = random.SystemRandom()       # routing and canary choice must not be predictable
@@ -115,15 +121,12 @@ class ValidatorNeuron:
 
         queue = self.intake.pending()
         for _ in range(self.tasks_per_round):
-            source, attempt, fanout = None, 1, None
-            if queue and self.rng.random() >= self.canary_share:
-                source = queue.pop(0)
+            live = self._next_live(queue, clients) if queue and self.rng.random() >= self.canary_share else None
+            source, attempt = (live[0], live[1]) if live else (None, 1)
+            if live:
                 try:
-                    attempt = self.intake.attempt(source)
-                    task, truth = self.intake.load(source, self.rng)
-                    if attempt > 1:
-                        task, fanout = dataclasses.replace(task, deadline_s=RETRY_DEADLINE_S), len(clients)
-                    rec = self.core.run_task(task, truth, clients, fanout)
+                    rec = self.core.run_task(*live[2:])
+                    task, truth = live[2], live[3]
                 except Exception as e:          # a report nobody can run must not stop the ones behind it
                     self._set_aside(source, e)
                     continue
@@ -142,10 +145,11 @@ class ValidatorNeuron:
                            "answers": {v: sum(ts.verdict.value == v for ts in rec.scores.values())
                                        for v in ("CONFIRM", "REFUTE", "ABSTAIN")},
                            "oracle_seconds": round(rec.oracle_seconds, 2), "attempts": attempt,
+                           **({"restricted": True} if self.intake.restricted(source) else {}),
                            **rec.triage(self.core.ledger.skills())}
                 if verdict["status"] == "undecided" and attempt < LIVE_ATTEMPTS:
                     self.intake.requeue(source, attempt + 1)
-                    self.log(f"live report {os.path.basename(source)}: undecided, asking every miner again "
+                    self.log(f"live report {os.path.basename(source)}: undecided, asking again "
                              f"with {RETRY_DEADLINE_S:.0f} s")
                 else:
                     self._write_verdict(task.task_id, verdict)
@@ -162,6 +166,47 @@ class ValidatorNeuron:
         self.rounds += 1
         self._append("rounds.jsonl", {k: v for k, v in summary.items() if k != "tasks"})
         return summary
+
+    def _next_live(self, queue: list[str], clients: list):
+        """The first waiting report that can go out now, as (source, attempt, task, truth, miners, fanout).
+
+        A report that can never run is set aside. One that only has to wait (its trusted miners are offline, or
+        the sandbox is down) keeps its place, and the reports behind it go first.
+        """
+        while queue:
+            source = queue.pop(0)
+            try:
+                attempt, pool, fanout = self.intake.attempt(source), clients, None
+                task, truth = self.intake.load(source, self.rng)
+                if self.intake.restricted(source):
+                    if not self.trusted:
+                        raise CannotRun("the report is restricted and this validator has no trusted miners")
+                    pool = [c for c in clients if c.hotkey in self.trusted]
+                if not pool or (attempt == 1 and not self._sandbox_accepts(task)):
+                    self.log(f"live report {os.path.basename(source)}: waiting for "
+                             f"{'the sandbox' if pool else 'a trusted miner'}")
+                    continue
+                if attempt > 1:
+                    task, fanout = dataclasses.replace(task, deadline_s=RETRY_DEADLINE_S), len(pool)
+                return source, attempt, task, truth, pool, fanout
+            except Exception as e:
+                self._set_aside(source, e)
+        return None
+
+    def _sandbox_accepts(self, task) -> bool:
+        """Runs a PoC that does nothing. Without this, code that does not build looks to a miner like a false
+        report: no PoC can reproduce on it, so it could come back likely_invalid. False: try again later."""
+        try:
+            res, error = self.core.verify(task, NOOP_BUNDLES[task.domain]), None
+        except Exception as e:
+            res, error = None, f"{type(e).__name__}: {e}"
+        if res is not None and res.ok and res.stage != "timeout":
+            if res.reproduced:
+                raise CannotRun("the spec's effect already holds before any PoC runs, so it cannot prove anything")
+            return True
+        if self.core.runtime == "docker" and not docker_available(IMAGES[task.domain]):
+            return False
+        raise CannotRun(error or f"the sandbox stopped at {res.stage}: {res.error or 'no reason given'}")
 
     def _maybe_set_weights(self, scores: dict[str, float], peers, owner_hotkey: str, me) -> dict:
         # The chain knows when this hotkey last set weights, so the spacing survives a restart.
@@ -191,11 +236,12 @@ class ValidatorNeuron:
     # --- state -----------------------------------------------------------------
 
     def _set_aside(self, source: str, error: Exception) -> None:
-        name, reason = os.path.basename(source), f"{type(error).__name__}: {error}"[:300]
+        name = os.path.basename(source)
+        reason = (str(error) if isinstance(error, CannotRun) else f"{type(error).__name__}: {error}")[:2000]
         self._write_verdict("failed-" + name[:-5], {"source": name, "status": "failed", "error": reason,
                                                     "judged_at": round(time.time(), 1)})
         self.intake.failed(source)
-        self.log(f"live report {name}: cannot be run, set aside ({reason})")
+        self.log(f"live report {name}: cannot be run, set aside ({reason[:200]!r})")
 
     def _write_verdict(self, name: str, verdict: dict) -> None:
         path = os.path.join(self.state_dir, "verdicts", name + ".json")

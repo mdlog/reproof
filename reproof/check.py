@@ -5,6 +5,9 @@
     reproof check wait   ID --intake DIR --state DIR [--timeout 3600] [--out DIR]
     reproof check replay ID --intake DIR --state DIR      re-run the subnet's PoC in your own sandbox
 
+    With a hosted intake, `--gateway URL` takes the place of both directories and the API key is read from
+    REPROOF_API_KEY. `replay` then also needs --snapshot and --spec, so it runs on your files, not the host's.
+
 The intake is a directory the validator reads (`reproof validator --intake DIR`). The verdict lands in
 the validator's `<state>/verdicts/`. `replay` is for a program that does not want to trust the
 validator: it runs the attached PoC against the submitted snapshot, under the same spec, on this machine.
@@ -21,6 +24,7 @@ import sys
 import time
 
 from . import protocol as P
+from . import remote
 from .sandbox.runner import MAX_SNAPSHOT_BYTES
 
 TEXT_SUFFIXES = {"evm": (".sol",), "c": (".c", ".h")}        # what the sandbox of each domain can build
@@ -55,6 +59,8 @@ def validate(item: dict) -> None:
     domain = item.get("domain", "evm")
     if domain not in ("evm", "c"):
         raise CheckError(f"unknown domain {domain!r}: evm or c")
+    if not isinstance(item.get("restricted", False), bool):
+        raise CheckError("restricted must be true or false")
     if not isinstance(snap, dict):
         raise CheckError("the snapshot must map file paths to file contents")
     if not snap:
@@ -177,17 +183,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="reproof check", description="Submit a bug report to a validator and read the verdict.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("submit", help="queue a report")
-    s.add_argument("--intake", required=True)
+    s.add_argument("--intake")
     s.add_argument("--snapshot", required=True, help="directory with the code under test")
     s.add_argument("--report", required=True, help="the report as the reporter wrote it (markdown)")
     s.add_argument("--spec", required=True, help="JSON with the effects that would make the report true")
     s.add_argument("--domain", default="evm")
     s.add_argument("--name", default=None, help="label for the submission id (default: the snapshot's folder name)")
+    s.add_argument("--restricted", action="store_true", help="only the miners the validator's operator trusts see it")
     for name in ("status", "wait", "replay"):
         p = sub.add_parser(name)
         p.add_argument("id")
-        p.add_argument("--intake", required=True)
-        p.add_argument("--state", required=True, help="the validator's --state-dir")
+        p.add_argument("--intake")
+        p.add_argument("--state", help="the validator's --state-dir")
         if name == "wait":
             p.add_argument("--timeout", type=float, default=3600)
             p.add_argument("--poll", type=float, default=10)
@@ -195,23 +202,41 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--out", default=None, help="write a confirmed report's PoC here")
         if name == "replay":
             p.add_argument("--runtime", default="docker", choices=["docker", "local"])
+            p.add_argument("--snapshot", help="with --gateway: the directory you submitted")
+            p.add_argument("--spec", help="with --gateway: the spec you submitted")
+            p.add_argument("--domain", default="evm")
+    for p in sub.choices.values():
+        p.add_argument("--gateway", metavar="URL", help="a hosted intake, instead of the validator's directories")
     args = ap.parse_args(argv)
+    local = [args.intake] + ([args.state] if args.cmd != "submit" else [])
+    if any(local) if args.gateway else not all(local):
+        sub.choices[args.cmd].error("give either --gateway or the validator's " +
+                                    ("--intake" if args.cmd == "submit" else "--intake and --state"))
     try:
+        host = remote.Remote(args.gateway) if args.gateway else None
         if args.cmd == "submit":
             with open(args.spec) as fh:
                 spec = json.load(fh)
             with open(args.report) as fh:
                 report = fh.read()
             item = {"domain": args.domain, "snapshot": read_snapshot(args.snapshot, args.domain),
-                    "report_md": report, "spec": spec}
-            sid = submit(args.intake, item, args.name or os.path.basename(os.path.normpath(args.snapshot)))
-            print(sid)
+                    "report_md": report, "spec": spec, **({"restricted": True} if args.restricted else {})}
+            name = args.name or os.path.basename(os.path.normpath(args.snapshot))
+            validate(item)
+            print(host.submit(item, name) if host else submit(args.intake, item, name))
             return 0
         if args.cmd == "replay":
-            v = find_verdict(args.state, args.id)
+            if host and not (args.snapshot and args.spec):
+                raise CheckError("with --gateway, replay needs --snapshot and --spec: the files you submitted")
+            v = host.status(args.id) if host else find_verdict(args.state, args.id)
             if not v or v.get("status") != "confirmed":
                 raise CheckError(f"{args.id} has no confirmed verdict with a PoC")
-            item = load_submission(args.intake, args.id)
+            if host:
+                with open(args.spec) as fh:
+                    item = {"domain": args.domain, "snapshot": read_snapshot(args.snapshot, args.domain),
+                            "spec": json.load(fh)}
+            else:
+                item = load_submission(args.intake, args.id)
             from .sandbox.runner import run_poc
             res = run_poc(item.get("domain", "evm"), item["snapshot"], v["poc"], item["spec"], runtime=args.runtime)
             print(f"{args.id}: {'REPRODUCED' if res.ok and res.reproduced else 'NOT reproduced'} "
@@ -221,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if res.ok and res.reproduced else 1
         deadline = time.time() + (args.timeout if args.cmd == "wait" else 0)
         while True:
-            v = status(args.intake, args.state, args.id)
+            v = host.status(args.id) if host else status(args.intake, args.state, args.id)
             if v["status"] not in ("queued", "judged, verdict not written yet") or time.time() >= deadline:
                 break
             time.sleep(args.poll)
@@ -230,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
             for p in write_poc(v, args.out):
                 print(f"  wrote {p}")
         return 0 if v["status"] in ("confirmed", "likely_invalid", "undecided") else 2      # 2: failed or no verdict
-    except (CheckError, OSError, json.JSONDecodeError) as e:
+    except (CheckError, remote.RemoteError, OSError, json.JSONDecodeError) as e:
         print(f"reproof check: {e}", file=sys.stderr)
         return 2
 

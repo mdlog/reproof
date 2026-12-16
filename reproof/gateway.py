@@ -36,7 +36,7 @@ MAX_BODY_BYTES = P.MAX_REQUEST_BYTES
 MAX_CONCURRENT = 16
 DRAIN_BYTES, DRAIN_S = 4 * MAX_BODY_BYTES, 10.0        # how much of a refused body is read and thrown away
 DAY_S = 86400.0
-FIELDS = ("domain", "snapshot", "report_md", "spec")          # all a client decides; nothing else is queued
+FIELDS = ("domain", "snapshot", "report_md", "spec", "restricted")    # all a client decides; nothing else is queued
 HIDDEN = ("source",)                                          # verdict fields that stay on this machine
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "submit.html")
 _REPORT_PATH = re.compile(r"/v1/reports/([a-z0-9-]{1,60})")
@@ -99,7 +99,8 @@ class Gateway:
     """What the HTTP handler calls. Holds who submitted what; everything else lives in the validator's files."""
 
     def __init__(self, intake: str, state: str, data: str, *, domains: tuple[str, ...] = ("evm",),
-                 max_queue: int = 100, log=print):
+                 max_queue: int = 100, restricted: bool = False, log=print):
+        self.restricted = restricted                   # the validator has trusted miners for such reports
         self.intake, self.state, self.domains, self.max_queue, self.log = intake, state, domains, max_queue, log
         self.keys = KeyStore(os.path.join(data, "keys.json"))
         self.ledger = os.path.join(data, "submissions.jsonl")
@@ -129,6 +130,8 @@ class Gateway:
             check.validate(item)
         except check.CheckError as e:
             raise Refused(400, str(e)) from None
+        if item.get("restricted") and not self.restricted:
+            raise Refused(400, "this intake takes no restricted reports: its validator has no trusted miners")
         name = body.get("name") if isinstance(body.get("name"), str) else "report"
         with self._lock:                        # the limits and the write are one step
             now = time.time()
@@ -223,7 +226,7 @@ def _handler(gw: Gateway):
             if path == "/":
                 return self._page()
             if path == "/health":
-                return self._json(200, {"ok": True, "domains": list(gw.domains)})
+                return self._json(200, {"ok": True, "domains": list(gw.domains), "restricted": gw.restricted})
             match = _REPORT_PATH.fullmatch(path)
             if path != "/v1/reports" and not match:
                 return self._json(404, {"error": "not found"})
@@ -276,6 +279,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8090)
     s.add_argument("--domains", default="evm", help="comma-separated: evm, c (default: evm)")
     s.add_argument("--max-queue", type=int, default=100)
+    s.add_argument("--restricted", action="store_true",
+                   help="take restricted reports; the validator must run with --trusted-miners")
     k = sub.add_parser("key", help="manage API keys").add_subparsers(dest="key_cmd", required=True)
     for name in ("add", "list", "revoke"):
         p = k.add_parser(name)
@@ -306,7 +311,8 @@ def main(argv: list[str] | None = None) -> int:
 
     def log(msg: str) -> None:
         print(f"{time.strftime('%H:%M:%S')} {msg}", flush=True)
-    httpd = serve(Gateway(args.intake, args.state, args.data, domains=domains, max_queue=args.max_queue, log=log),
+    httpd = serve(Gateway(args.intake, args.state, args.data, domains=domains, max_queue=args.max_queue,
+                          restricted=args.restricted, log=log),
                   args.host, args.port)
     log(f"gateway on http://{args.host}:{httpd.server_address[1]} for {', '.join(domains)}")
     try:

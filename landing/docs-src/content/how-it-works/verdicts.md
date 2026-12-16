@@ -49,6 +49,9 @@ whose exploits failed (`failed_pocs`).
 Nobody proved the report and the refuters' combined record is not strong enough. Reproof has no opinion it can
 back, and says so. An `undecided` report should be handled as if the subnet had not seen it.
 
+Before a report ends here it is asked twice: the second time every miner that is online gets it, with 300 seconds
+instead of 120.
+
 ## Impact, not explanation
 
 The oracle checks the effect in the spec, not the report's explanation. A report that names the wrong function
@@ -84,7 +87,9 @@ The validator writes one JSON file per live report to `<state-dir>/verdicts/<tas
 | `miners_asked` | How many miners got the task |
 | `answers` | Counts of CONFIRM, REFUTE and ABSTAIN among the miners that answered |
 | `oracle_seconds` | Sandbox time spent on this report |
-| `status` | `confirmed`, `likely_invalid` or `undecided` |
+| `attempts` | 1, or 2 when the first round was undecided |
+| `status` | `confirmed`, `likely_invalid`, `undecided`, or `failed` when the validator could not run the report |
+| `error` | For `failed`: the reason, such as the compiler's message |
 | `by`, `root_cause`, `poc` | For `confirmed`: the proving hotkey, its note and the exploit |
 | `refuted_by`, `refute_skill`, `failed_pocs` | Otherwise: the refuters, their summed skill, and miners whose exploits failed |
 

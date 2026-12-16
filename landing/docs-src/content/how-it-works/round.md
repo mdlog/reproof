@@ -91,6 +91,9 @@ So a miner's incentive changes between 72 and 144 minutes after the validator's 
   that task, as above.
 - **The oracle fails.** If the sandbox breaks for a reason that is not the miner's, the answer is marked
   `oracle_fault` and scores nothing either way.
+- **A live report cannot run.** Before a live report goes out, the validator runs its code with a PoC that does
+  nothing. If the code does not build, Setup reverts, or the effect already holds, the report moves to
+  `<intake>/failed/` with the reason and no miner sees it. If the sandbox itself is down, the report waits.
 - **`set_weights` fails.** No permit yet, or RPC trouble: the validator logs the error once and tries again
   the next round. The spacing between weight updates is read from the chain, so it survives a restart.
 - **A whole round fails.** The validator logs it and starts the next round. After 5 failed rounds in a row it

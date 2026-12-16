@@ -239,6 +239,9 @@ report while reports wait. The sandbox itself is a small share.</p>
   that task, as above.</li>
 <li><strong>The oracle fails.</strong> If the sandbox breaks for a reason that is not the miner's, the answer is marked
   <code>oracle_fault</code> and scores nothing either way.</li>
+<li><strong>A live report cannot run.</strong> Before a live report goes out, the validator runs its code with a PoC that does
+  nothing. If the code does not build, Setup reverts, or the effect already holds, the report moves to
+  <code>&lt;intake&gt;/failed/</code> with the reason and no miner sees it. If the sandbox itself is down, the report waits.</li>
 <li><strong><code>set_weights</code> fails.</strong> No permit yet, or RPC trouble: the validator logs the error once and tries again
   the next round. The spacing between weight updates is read from the chain, so it survives a restart.</li>
 <li><strong>A whole round fails.</strong> The validator logs it and starts the next round. After 5 failed rounds in a row it

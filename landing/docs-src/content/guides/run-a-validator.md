@@ -7,7 +7,7 @@ Subnet 709 has one validator today, the subnet owner's. A second one does three 
 
 - **It checks the first.** Yuma consensus clips a validator's weights where they depart from the stake-weighted majority. With one validator, that validator alone decides incentive.
 - **It brings its own canaries.** Every validator keeps a private set of cases that miners never see in the repository. A miner that only memorizes the public corpus scores poorly against a validator whose canaries it has never met.
-- **It serves its own intake.** A bounty program can run a validator and send its reports there, as in [Send reports](/docs/guides/send-reports/).
+- **It serves its own intake.** A bounty program can run a validator and send its reports there, as in [Send reports](/docs/guides/send-reports/). [`docs/GATEWAY.md`](https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md) covers opening that intake to others over HTTPS.
 
 ## Requirements
 
@@ -21,7 +21,22 @@ Subnet 709 has one validator today, the subnet owner's. A second one does three 
 > [!CAUTION]
 > Always run with `--runtime docker`, the default. `--runtime local` runs miners' untrusted code directly on your machine.
 
+## Install with one command
+
+On Ubuntu or Debian, this installs everything, builds both sandbox images and checks them on a known case:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mdlog/reproof/main/scripts/install-validator.sh)
+```
+
+It creates a wallet if you have none, writes a `systemd` unit and prints the commands to register, stake and start. It does not spend TAO or start the validator.
+
+> [!WARNING]
+> Run one validator per hotkey. Two that share a hotkey overwrite each other's weights.
+
 ## Install and register
+
+The same by hand:
 
 {{steps}}
 1. **Install Reproof and both sandbox images.** The validator runs canaries from both domains, so it needs the EVM image and the C image (clang 18, ASan, UBSan).
@@ -68,6 +83,7 @@ The validator signs `set_weights` with its hotkey, so it needs no coldkey passwo
 | `--weights-every` | `0` | Minimum blocks between `set_weights` calls, if longer than the subnet's rate limit |
 | `--state-dir` | `state` | Where the ledger, task log and verdicts go |
 | `--intake` | none | Directory of live reports |
+| `--trusted-miners` | none | Hotkeys, comma-separated: the only miners that get a report marked `restricted` |
 | `--private-corpus` | none | Directory of canaries kept on this machine only |
 | `--allow-private-endpoints` | off | Also contact miners that publish a loopback or private address |
 

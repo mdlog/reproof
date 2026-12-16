@@ -78,7 +78,8 @@ The proposal
 subnet would earn outside emissions. None of the following exists yet:
 
 - **Paid verdicts.** Bug bounty platforms and security teams that receive outside reports would pay per
-  verdict through a hosted intake API. Today the intake is a directory on the validator's machine.
+  verdict through a hosted intake API. The API exists (`reproof gateway`), with a daily limit per key; payment
+  does not.
 - **A free tier.** Maintainers of critical open-source projects would get verdicts for free, funded by the
   owner's share of emissions.
 - **Buybacks.** Revenue from paid verdicts would buy the subnet's alpha.

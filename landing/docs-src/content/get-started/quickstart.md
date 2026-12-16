@@ -6,7 +6,7 @@ description: Send a bug report to the live subnet, wait for the verdict, and re-
 This walkthrough repeats a run made on subnet 709 on 15 December 2026, with the real outputs. It sends three reports about one small contract: a true report, a false report on the same code, and the false report again after the bug was fixed.
 
 > [!IMPORTANT]
-> Today the intake is a directory on the validator's machine, so these commands run there. A hosted intake with authentication is on the [roadmap](/docs/reference/limits/). If you run your own validator, you have your own intake; see [Run a validator](/docs/guides/run-a-validator/).
+> Today the intake is a directory on the validator's machine, so these commands run there. Where an operator [hosts the intake](/docs/guides/send-reports/#through-a-hosted-intake), the same commands take `--gateway URL` and run anywhere. If you run your own validator, you have your own intake; see [Run a validator](/docs/guides/run-a-validator/).
 
 ## Before you start
 

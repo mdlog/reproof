@@ -51,7 +51,7 @@
       <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/docs/">Docs</a></li><li>Reference</li></ol></nav>
       <h1>CLI</h1>
       <p class="lede">Every reproof command and flag with its default, as defined in the source, plus the environment variables the tools read.</p>
-      <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#commands" data-level="2">Commands</a></li><li><a href="#chain-options" data-level="2">Chain options</a></li><li><a href="#reproof-check" data-level="2">reproof check</a><ul><li><a href="#reproof-check-submit" data-level="3">reproof check submit</a></li><li><a href="#reproof-check-status" data-level="3">reproof check status</a></li><li><a href="#reproof-check-wait" data-level="3">reproof check wait</a></li><li><a href="#reproof-check-replay" data-level="3">reproof check replay</a></li><li><a href="#exit-codes" data-level="3">Exit codes</a></li></ul></li><li><a href="#reproof-miner" data-level="2">reproof miner</a></li><li><a href="#reproof-validator" data-level="2">reproof validator</a></li><li><a href="#reproof-subnet" data-level="2">reproof subnet</a><ul><li><a href="#reproof-subnet-create" data-level="3">reproof subnet create</a></li><li><a href="#reproof-subnet-status" data-level="3">reproof subnet status</a></li></ul></li><li><a href="#reproof-localnet" data-level="2">reproof localnet</a><ul><li><a href="#reproof-localnet-up" data-level="3">reproof localnet up</a></li><li><a href="#reproof-localnet-down" data-level="3">reproof localnet down</a></li><li><a href="#reproof-localnet-demo" data-level="3">reproof localnet demo</a></li></ul></li><li><a href="#reproof-corpus" data-level="2">reproof corpus</a></li><li><a href="#reproof-sim" data-level="2">reproof sim</a></li><li><a href="#reproof-e2e" data-level="2">reproof e2e</a></li><li><a href="#environment-variables" data-level="2">Environment variables</a></li></ul></nav></details>
+      <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#commands" data-level="2">Commands</a></li><li><a href="#chain-options" data-level="2">Chain options</a></li><li><a href="#reproof-check" data-level="2">reproof check</a><ul><li><a href="#reproof-check-submit" data-level="3">reproof check submit</a></li><li><a href="#reproof-check-status" data-level="3">reproof check status</a></li><li><a href="#reproof-check-wait" data-level="3">reproof check wait</a></li><li><a href="#reproof-check-replay" data-level="3">reproof check replay</a></li><li><a href="#exit-codes" data-level="3">Exit codes</a></li></ul></li><li><a href="#reproof-gateway" data-level="2">reproof gateway</a></li><li><a href="#reproof-miner" data-level="2">reproof miner</a></li><li><a href="#reproof-validator" data-level="2">reproof validator</a></li><li><a href="#reproof-subnet" data-level="2">reproof subnet</a><ul><li><a href="#reproof-subnet-create" data-level="3">reproof subnet create</a></li><li><a href="#reproof-subnet-status" data-level="3">reproof subnet status</a></li></ul></li><li><a href="#reproof-localnet" data-level="2">reproof localnet</a><ul><li><a href="#reproof-localnet-up" data-level="3">reproof localnet up</a></li><li><a href="#reproof-localnet-down" data-level="3">reproof localnet down</a></li><li><a href="#reproof-localnet-demo" data-level="3">reproof localnet demo</a></li></ul></li><li><a href="#reproof-corpus" data-level="2">reproof corpus</a></li><li><a href="#reproof-sim" data-level="2">reproof sim</a></li><li><a href="#reproof-e2e" data-level="2">reproof e2e</a></li><li><a href="#environment-variables" data-level="2">Environment variables</a></li></ul></nav></details>
       <div class="prose">
 <p>Reproof installs one command, <code>reproof</code>. <code>pip install -e .</code> gives the offline commands; <code>pip install -e ".[chain]"</code> adds what <code>miner</code>, <code>validator</code>, <code>subnet</code> and <code>localnet</code> need, and <code>".[chain,agent]"</code> adds the Anthropic SDK and the HTTP client the <code>agent</code> miner policy uses. Every command prints its own help:</p>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>&lt;command&gt;<span class="t-w"> </span>--help</code></pre></div>
@@ -67,6 +67,10 @@
 <tr>
 <td><a href="#reproof-check"><code>reproof check</code></a></td>
 <td>Submit a report to a validator's intake and read its verdict</td>
+</tr>
+<tr>
+<td><a href="#reproof-gateway"><code>reproof gateway</code></a></td>
+<td>Host a validator's intake over HTTP</td>
 </tr>
 <tr>
 <td><a href="#reproof-miner"><code>reproof miner</code></a></td>
@@ -132,7 +136,7 @@
 </tbody>
 </table></div>
 <h2 id="reproof-check">reproof check<a class="anchor" href="#reproof-check" title="Link to this section">#</a></h2>
-<p>Submit a bug report to a validator and read the verdict. The intake and state directories belong to the validator: its <code>--intake</code> and <code>--state-dir</code>. See <a href="/docs/guides/send-reports/">Send reports</a>.</p>
+<p>Submit a bug report to a validator and read the verdict. The intake and state directories belong to the validator: its <code>--intake</code> and <code>--state-dir</code>. With a <a href="/docs/guides/send-reports/#through-a-hosted-intake">hosted intake</a>, every command takes <code>--gateway URL</code> in place of both, and reads the API key from <code>REPROOF_API_KEY</code>. See <a href="/docs/guides/send-reports/">Send reports</a>.</p>
 <h3 id="reproof-check-submit">reproof check submit<a class="anchor" href="#reproof-check-submit" title="Link to this section">#</a></h3>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>check<span class="t-w"> </span>submit<span class="t-w"> </span>--intake<span class="t-w"> </span>DIR<span class="t-w"> </span>--snapshot<span class="t-w"> </span>DIR<span class="t-w"> </span>--report<span class="t-w"> </span>FILE<span class="t-w"> </span>--spec<span class="t-w"> </span>FILE<span class="t-w"> </span><span class="t-o">[</span>--domain<span class="t-w"> </span>evm<span class="t-p">|</span>c<span class="t-o">]</span><span class="t-w"> </span><span class="t-o">[</span>--name<span class="t-w"> </span>NAME<span class="t-o">]</span></code></pre></div>
 <div class="table-wrap"><table>
@@ -145,9 +149,9 @@
 </thead>
 <tbody>
 <tr>
-<td><code>--intake</code></td>
-<td>required</td>
-<td>The validator's intake directory</td>
+<td><code>--intake</code> or <code>--gateway</code></td>
+<td>one is required</td>
+<td>The validator's intake directory, or the address of a hosted intake</td>
 </tr>
 <tr>
 <td><code>--snapshot</code></td>
@@ -174,12 +178,17 @@
 <td>the snapshot's folder name</td>
 <td>Label for the submission id</td>
 </tr>
+<tr>
+<td><code>--restricted</code></td>
+<td>off</td>
+<td>Only the miners the operator trusts see the report</td>
+</tr>
 </tbody>
 </table></div>
 <p>Reads <code>.sol</code> files (EVM) or C source and header files (C) from the snapshot directory and its subdirectories, skipping names that start with a dot. Checks the submission, writes it to the intake, and prints the submission id: the label, lowercased, with anything other than <code>a-z</code>, <code>0-9</code> and <code>-</code> turned into <code>-</code>, cut to 40 characters, followed by <code>-</code> and eight hex digits.</p>
 <h3 id="reproof-check-status">reproof check status<a class="anchor" href="#reproof-check-status" title="Link to this section">#</a></h3>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>check<span class="t-w"> </span>status<span class="t-w"> </span>ID<span class="t-w"> </span>--intake<span class="t-w"> </span>DIR<span class="t-w"> </span>--state<span class="t-w"> </span>DIR<span class="t-w"> </span><span class="t-o">[</span>--out<span class="t-w"> </span>DIR<span class="t-o">]</span></code></pre></div>
-<p>Prints the current state of a submission once: a verdict, <code>queued</code>, <code>judged, verdict not written yet</code>, or <code>unknown</code>. <code>--out</code> writes a confirmed report's PoC to that directory.</p>
+<p>Prints the current state of a submission once: a verdict, <code>failed</code>, <code>queued</code>, <code>judged, verdict not written yet</code>, or <code>unknown</code>. <code>--out</code> writes a confirmed report's PoC to that directory.</p>
 <h3 id="reproof-check-wait">reproof check wait<a class="anchor" href="#reproof-check-wait" title="Link to this section">#</a></h3>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>check<span class="t-w"> </span><span class="t-nb">wait</span><span class="t-w"> </span>ID<span class="t-w"> </span>--intake<span class="t-w"> </span>DIR<span class="t-w"> </span>--state<span class="t-w"> </span>DIR<span class="t-w"> </span><span class="t-o">[</span>--timeout<span class="t-w"> </span><span class="t-m">3600</span><span class="t-o">]</span><span class="t-w"> </span><span class="t-o">[</span>--poll<span class="t-w"> </span><span class="t-m">10</span><span class="t-o">]</span><span class="t-w"> </span><span class="t-o">[</span>--out<span class="t-w"> </span>DIR<span class="t-o">]</span></code></pre></div>
 <div class="table-wrap"><table>
@@ -220,7 +229,7 @@
 </table></div>
 <h3 id="reproof-check-replay">reproof check replay<a class="anchor" href="#reproof-check-replay" title="Link to this section">#</a></h3>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>check<span class="t-w"> </span>replay<span class="t-w"> </span>ID<span class="t-w"> </span>--intake<span class="t-w"> </span>DIR<span class="t-w"> </span>--state<span class="t-w"> </span>DIR<span class="t-w"> </span><span class="t-o">[</span>--runtime<span class="t-w"> </span>docker<span class="t-p">|</span>local<span class="t-o">]</span></code></pre></div>
-<p>Re-runs a confirmed report's PoC against the snapshot as submitted, under the submitted spec, on this machine. <code>--runtime</code> is <code>docker</code> by default; <code>local</code> uses the host's toolchain.</p>
+<p>Re-runs a confirmed report's PoC against the snapshot as submitted, under the submitted spec, on this machine. <code>--runtime</code> is <code>docker</code> by default; <code>local</code> uses the host's toolchain. With <code>--gateway</code>, also pass the <code>--snapshot</code> and <code>--spec</code> you submitted (and <code>--domain c</code> for C): the PoC then runs on your files.</p>
 <h3 id="exit-codes">Exit codes<a class="anchor" href="#exit-codes" title="Link to this section">#</a></h3>
 <div class="table-wrap"><table>
 <thead>
@@ -242,13 +251,60 @@
 <td><code>check status</code>, <code>check wait</code></td>
 <td>A verdict: <code>confirmed</code>, <code>likely_invalid</code> or <code>undecided</code></td>
 <td></td>
-<td>No verdict yet, unknown id, or an error</td>
+<td><code>failed</code>, no verdict yet, unknown id, or an error</td>
 </tr>
 <tr>
 <td><code>check replay</code></td>
 <td>The PoC reproduced on this machine</td>
 <td>The PoC did not reproduce</td>
 <td>No confirmed verdict, or an error</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="reproof-gateway">reproof gateway<a class="anchor" href="#reproof-gateway" title="Link to this section">#</a></h2>
+<p>Hosts a validator's intake over HTTP, with API keys and a web form. It listens on loopback and needs a TLS proxy in front. Setup and API: <a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md" rel="noopener"><code>docs/GATEWAY.md</code></a>.</p>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>gateway<span class="t-w"> </span>key<span class="t-w"> </span>add<span class="t-w"> </span>NAME<span class="t-w"> </span>--data<span class="t-w"> </span>DIR<span class="t-w"> </span><span class="t-o">[</span>--daily-limit<span class="t-w"> </span><span class="t-m">50</span><span class="t-o">]</span>
+reproof<span class="t-w"> </span>gateway<span class="t-w"> </span>key<span class="t-w"> </span>list<span class="t-w"> </span>--data<span class="t-w"> </span>DIR
+reproof<span class="t-w"> </span>gateway<span class="t-w"> </span>key<span class="t-w"> </span>revoke<span class="t-w"> </span>ID<span class="t-w"> </span>--data<span class="t-w"> </span>DIR
+reproof<span class="t-w"> </span>gateway<span class="t-w"> </span>serve<span class="t-w"> </span>--intake<span class="t-w"> </span>DIR<span class="t-w"> </span>--state<span class="t-w"> </span>DIR<span class="t-w"> </span>--data<span class="t-w"> </span>DIR<span class="t-w"> </span><span class="t-o">[</span>options<span class="t-o">]</span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag of <code>serve</code></th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--intake</code>, <code>--state</code></td>
+<td>required</td>
+<td>The validator's <code>--intake</code> and <code>--state-dir</code></td>
+</tr>
+<tr>
+<td><code>--data</code></td>
+<td>required</td>
+<td>Where key hashes and the record of who sent what are kept</td>
+</tr>
+<tr>
+<td><code>--host</code>, <code>--port</code></td>
+<td><code>127.0.0.1</code>, <code>8090</code></td>
+<td>Address to listen on</td>
+</tr>
+<tr>
+<td><code>--domains</code></td>
+<td><code>evm</code></td>
+<td><code>evm</code>, <code>c</code> or both, comma-separated</td>
+</tr>
+<tr>
+<td><code>--max-queue</code></td>
+<td><code>100</code></td>
+<td>Reports that may wait before new ones are refused</td>
+</tr>
+<tr>
+<td><code>--restricted</code></td>
+<td>off</td>
+<td>Take restricted reports. The validator must run with <code>--trusted-miners</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -368,6 +424,11 @@
 <td><code>--intake</code></td>
 <td>none</td>
 <td>Directory with live reports</td>
+</tr>
+<tr>
+<td><code>--trusted-miners</code></td>
+<td>none</td>
+<td>Hotkeys, comma-separated: the only miners that get a report marked <code>restricted</code>. Without it, such reports fail</td>
 </tr>
 <tr>
 <td><code>--private-corpus</code></td>
@@ -613,6 +674,11 @@
 <td>C oracle: compiler and symbolizer. Set inside the C image</td>
 </tr>
 <tr>
+<td><code>REPROOF_API_KEY</code></td>
+<td>none</td>
+<td><code>reproof check --gateway</code>: the key the intake's operator gave you</td>
+</tr>
+<tr>
 <td><code>REPROOF_AGENT_PROVIDER</code></td>
 <td><code>anthropic</code></td>
 <td><code>agent</code> policy: model provider, <code>anthropic</code> or <code>subq</code></td>
@@ -663,7 +729,7 @@
       </div>
       <footer class="doc-foot"><p class="doc-meta"><span>Updated 16 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/reference/cli.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/run-a-validator/" rel="prev"><span>Previous</span>Run a validator</a><a class="pager-next" href="/docs/reference/spec/" rel="next"><span>Next</span>Spec format</a></nav></footer>
     </article>
-    <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#commands" data-level="2">Commands</a></li><li><a href="#chain-options" data-level="2">Chain options</a></li><li><a href="#reproof-check" data-level="2">reproof check</a><ul><li><a href="#reproof-check-submit" data-level="3">reproof check submit</a></li><li><a href="#reproof-check-status" data-level="3">reproof check status</a></li><li><a href="#reproof-check-wait" data-level="3">reproof check wait</a></li><li><a href="#reproof-check-replay" data-level="3">reproof check replay</a></li><li><a href="#exit-codes" data-level="3">Exit codes</a></li></ul></li><li><a href="#reproof-miner" data-level="2">reproof miner</a></li><li><a href="#reproof-validator" data-level="2">reproof validator</a></li><li><a href="#reproof-subnet" data-level="2">reproof subnet</a><ul><li><a href="#reproof-subnet-create" data-level="3">reproof subnet create</a></li><li><a href="#reproof-subnet-status" data-level="3">reproof subnet status</a></li></ul></li><li><a href="#reproof-localnet" data-level="2">reproof localnet</a><ul><li><a href="#reproof-localnet-up" data-level="3">reproof localnet up</a></li><li><a href="#reproof-localnet-down" data-level="3">reproof localnet down</a></li><li><a href="#reproof-localnet-demo" data-level="3">reproof localnet demo</a></li></ul></li><li><a href="#reproof-corpus" data-level="2">reproof corpus</a></li><li><a href="#reproof-sim" data-level="2">reproof sim</a></li><li><a href="#reproof-e2e" data-level="2">reproof e2e</a></li><li><a href="#environment-variables" data-level="2">Environment variables</a></li></ul></nav></aside>
+    <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#commands" data-level="2">Commands</a></li><li><a href="#chain-options" data-level="2">Chain options</a></li><li><a href="#reproof-check" data-level="2">reproof check</a><ul><li><a href="#reproof-check-submit" data-level="3">reproof check submit</a></li><li><a href="#reproof-check-status" data-level="3">reproof check status</a></li><li><a href="#reproof-check-wait" data-level="3">reproof check wait</a></li><li><a href="#reproof-check-replay" data-level="3">reproof check replay</a></li><li><a href="#exit-codes" data-level="3">Exit codes</a></li></ul></li><li><a href="#reproof-gateway" data-level="2">reproof gateway</a></li><li><a href="#reproof-miner" data-level="2">reproof miner</a></li><li><a href="#reproof-validator" data-level="2">reproof validator</a></li><li><a href="#reproof-subnet" data-level="2">reproof subnet</a><ul><li><a href="#reproof-subnet-create" data-level="3">reproof subnet create</a></li><li><a href="#reproof-subnet-status" data-level="3">reproof subnet status</a></li></ul></li><li><a href="#reproof-localnet" data-level="2">reproof localnet</a><ul><li><a href="#reproof-localnet-up" data-level="3">reproof localnet up</a></li><li><a href="#reproof-localnet-down" data-level="3">reproof localnet down</a></li><li><a href="#reproof-localnet-demo" data-level="3">reproof localnet demo</a></li></ul></li><li><a href="#reproof-corpus" data-level="2">reproof corpus</a></li><li><a href="#reproof-sim" data-level="2">reproof sim</a></li><li><a href="#reproof-e2e" data-level="2">reproof e2e</a></li><li><a href="#environment-variables" data-level="2">Environment variables</a></li></ul></nav></aside>
   </main>
 </div>
 <footer class="site-foot">

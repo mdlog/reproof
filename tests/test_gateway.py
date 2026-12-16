@@ -188,3 +188,15 @@ def test_the_key_commands(tmp_path, capsys):
     assert "acme" in listing and key not in listing
     assert gateway.main(["key", "revoke", key.split("_")[1], "--data", data]) == 0
     assert gateway.main(["key", "revoke", "ffffffff", "--data", data]) == 1
+
+
+def test_restricted_reports_are_taken_only_where_the_validator_has_trusted_miners(tmp_path):
+    dirs = [str(tmp_path / d) for d in ("intake", "state", "data")]
+    body = {**REPORT, "restricted": True}
+    closed = gateway.Gateway(*dirs, log=lambda m: None)
+    key = closed.authenticate("Bearer " + closed.keys.add("client"))
+    with pytest.raises(gateway.Refused, match="restricted"):
+        closed.submit(key, body)
+    sid = gateway.Gateway(*dirs, restricted=True, log=lambda m: None).submit(key, body)["id"]
+    with open(os.path.join(dirs[0], sid + ".json")) as fh:
+        assert json.load(fh)["restricted"] is True

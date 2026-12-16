@@ -4,7 +4,7 @@ Subnet 709 has one validator today, the subnet owner's. A second validator does 
 
 - It checks the first. Yuma consensus clips a validator's weights where they depart from the stake-weighted majority, so one validator alone decides incentive.
 - It brings its own canaries. Every validator keeps a private set of cases that miners never see in the repository. A miner that only memorizes the public corpus scores poorly against a validator whose canaries it has never met.
-- It serves its own intake. A bounty program can run a validator and send its reports there (see [CHECK.md](CHECK.md)).
+- It serves its own intake. A bounty program can run a validator and send its reports there (see [CHECK.md](CHECK.md)). [GATEWAY.md](GATEWAY.md) covers opening that intake to others over HTTPS.
 
 ## What you need
 
@@ -13,7 +13,19 @@ Subnet 709 has one validator today, the subnet owner's. A second validator does 
 - **No open port.** A validator connects out to miners. Miners accept it once its hotkey holds a validator permit.
 - **Test TAO** for the registration burn (τ0.0005 on 14 December 2026) and for stake. `max_validators` is 64, so a permit goes to the 64 neurons with the most stake. On a subnet this small, any stake is enough.
 
-## Steps
+## One command
+
+On Ubuntu or Debian, this installs everything, builds both sandbox images and checks them on a known case:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mdlog/reproof/main/scripts/install-validator.sh)
+```
+
+It creates a wallet if you have none, writes a systemd unit and prints the commands to register, stake and start. It does not spend TAO or start the validator.
+
+Run one validator per hotkey. Two that share a hotkey overwrite each other's weights.
+
+## Steps by hand
 
 ```bash
 git clone https://github.com/mdlog/reproof && cd reproof

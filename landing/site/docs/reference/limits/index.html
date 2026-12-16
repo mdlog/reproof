@@ -62,9 +62,9 @@
 </ul>
 <h2 id="intake-and-verdicts">Intake and verdicts<a class="anchor" href="#intake-and-verdicts" title="Link to this section">#</a></h2>
 <ul>
-<li><strong>No hosted intake.</strong> Reports go in through a directory on the validator's machine (<code>reproof validator --intake DIR</code>), so today <code>reproof check</code> runs there. An authenticated intake API is future work.</li>
+<li><strong>No public intake on testnet.</strong> Reports go in through a directory on the validator's machine (<code>reproof validator --intake DIR</code>). <code>reproof gateway</code> puts an authenticated HTTP API and a web form in front of it (<a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md" rel="noopener">how to host one</a>), but the testnet validator does not offer one to the public yet.</li>
 <li><strong>Verdicts are not signed.</strong> They are JSON files in the validator's state directory. A <code>confirmed</code> verdict does not need a signature, because you can re-run its exploit with <code>reproof check replay</code>. A <code>likely_invalid</code> verdict has no such check. The validator's per-miner report on the <a class="ext" href="https://mdlog.github.io/reproof/" rel="noopener">status page</a> is signed.</li>
-<li><strong>Code goes to miners.</strong> The validator sends your report and code to the miners it picks. Do not send code under an embargo you are not allowed to share.</li>
+<li><strong>Code goes to miners.</strong> The validator sends your report and code to the miners it picks. Do not send code under an embargo you are not allowed to share. A <a href="/docs/guides/send-reports/#before-you-send">restricted</a> report goes only to miners the operator trusts, but the link to a miner is plain HTTP and a miner with a language model sends the code to its provider.</li>
 <li><strong>The impact is proved, not the explanation.</strong> A report with the right impact and the wrong cause comes back <code>confirmed</code>, with the real root cause in the verdict. See <a href="/docs/how-it-works/verdicts/">Verdicts</a>.</li>
 </ul>
 <h2 id="miners">Miners<a class="anchor" href="#miners" title="Link to this section">#</a></h2>
@@ -132,7 +132,7 @@
 <tr>
 <td>3–11 Jan</td>
 <td>C/C++ domain; intake and CLI; dashboard; pilot verdicts</td>
-<td>C domain, <code>reproof check</code> and the status page are done. A hosted intake and the unseen-code pilot are not</td>
+<td>C domain, <code>reproof check</code> and the status page are done. The software for a hosted intake is ready; a public one and the unseen-code pilot are not</td>
 </tr>
 <tr>
 <td>12 Jan</td>

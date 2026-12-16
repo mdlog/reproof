@@ -5,6 +5,11 @@ __pycache__/
 out/
 cache/
 /runs/
+/state/
+/intake/
+/gateway-data/
+/private-corpus/
+/reproof-validator.service
 *.log
 .env
 .localnet/

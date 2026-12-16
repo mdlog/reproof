@@ -11,7 +11,8 @@ the program's scope, not from the reporter. A file is moved to `done/` once
 the round that judged it is logged, and to `failed/` when the validator cannot
 run it, so that one broken file never blocks the reports behind it. A report
 that comes back undecided stays in the queue for one more attempt, recorded in
-the file's `attempt` field.
+the file's `attempt` field. `"restricted": true` sends a report only to the miners the
+operator trusts (`reproof validator --trusted-miners`).
 """
 from __future__ import annotations
 
@@ -37,6 +38,11 @@ class Intake:
     def attempt(path: str) -> int:
         with open(path) as fh:
             return int(json.load(fh).get("attempt", 1))
+
+    @staticmethod
+    def restricted(path: str) -> bool:
+        with open(path) as fh:
+            return bool(json.load(fh).get("restricted"))        # anything but an explicit no restricts it
 
     def requeue(self, path: str, attempt: int) -> None:
         """Leaves the report in the queue for another attempt, with its place and submission time unchanged."""

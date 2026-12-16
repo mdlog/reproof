@@ -107,6 +107,8 @@ whose exploits failed (<code>failed_pocs</code>).</p>
 <h2 id="undecided">undecided<a class="anchor" href="#undecided" title="Link to this section">#</a></h2>
 <p>Nobody proved the report and the refuters' combined record is not strong enough. Reproof has no opinion it can
 back, and says so. An <code>undecided</code> report should be handled as if the subnet had not seen it.</p>
+<p>Before a report ends here it is asked twice: the second time every miner that is online gets it, with 300 seconds
+instead of 120.</p>
 <h2 id="impact-not-explanation">Impact, not explanation<a class="anchor" href="#impact-not-explanation" title="Link to this section">#</a></h2>
 <p>The oracle checks the effect in the spec, not the report's explanation. A report that names the wrong function
 or the wrong bug class is still confirmed if the code is vulnerable to the claimed impact and a miner proves it.
@@ -164,8 +166,16 @@ the question that decides a payout. It does not certify the report's analysis.</
 <td>Sandbox time spent on this report</td>
 </tr>
 <tr>
+<td><code>attempts</code></td>
+<td>1, or 2 when the first round was undecided</td>
+</tr>
+<tr>
 <td><code>status</code></td>
-<td><code>confirmed</code>, <code>likely_invalid</code> or <code>undecided</code></td>
+<td><code>confirmed</code>, <code>likely_invalid</code>, <code>undecided</code>, or <code>failed</code> when the validator could not run the report</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>For <code>failed</code>: the reason, such as the compiler's message</td>
 </tr>
 <tr>
 <td><code>by</code>, <code>root_cause</code>, <code>poc</code></td>

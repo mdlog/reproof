@@ -6,7 +6,7 @@ description: Hand the subnet a bug report and the code it is about, then read ba
 This guide is for whoever receives bug reports: a bounty program, an audit contest, or a protocol team. You give the subnet three things: the code, the report, and the effect that would make the report true. A validator mixes the report in with its canaries, miners try to prove it, and you get back one of three verdicts.
 
 > [!IMPORTANT]
-> The intake is a directory on the validator's machine. There is no hosted API yet. To send a report today you need write access to that directory and read access to the validator's state directory, or you run your own validator (see [Run a validator](/docs/guides/run-a-validator/)). On testnet there is one validator, the subnet owner's.
+> The intake is a directory on the validator's machine. A validator's operator can [host it over HTTPS](#through-a-hosted-intake), but the testnet validator, the subnet owner's, does not offer a public intake yet. Until it does, you need access to that machine or your own validator (see [Run a validator](/docs/guides/run-a-validator/)).
 
 ## Before you start
 
@@ -96,6 +96,21 @@ This one funds Setup with 10 ETH, gives the attacker 1 ETH, and counts the repor
 
 `reproof check status <id>` takes the same `--intake` and `--state` flags and prints the current state once, without waiting.
 
+### Through a hosted intake
+
+If the operator runs `reproof gateway`, you get an address and an API key, and the same commands work from any machine. `--gateway` takes the place of `--intake` and `--state`:
+
+```bash
+export REPROOF_API_KEY=rpf_...
+reproof check submit --gateway https://intake.example.org \
+  --snapshot ./my-target --report ./report.md --spec ./spec.json
+reproof check wait <id> --gateway https://intake.example.org --out ./poc
+reproof check replay <id> --gateway https://intake.example.org \
+  --snapshot ./my-target --spec ./spec.json
+```
+
+`replay` fetches the PoC and runs it on your files, not on the operator's copy. The address also serves a web form. You see only the reports sent with your own key. The API and the setup are in [`docs/GATEWAY.md`](https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md).
+
 ### Rejected submissions
 
 `check submit` refuses a submission the validator could not run, and prints the reason:
@@ -107,6 +122,9 @@ This one funds Setup with 10 ETH, gives the attacker 1 ETH, and counts the repor
 | `a C snapshot needs harness.c with LLVMFuzzerTestOneInput and no main()` | See [C code](#c-code) |
 | `the snapshot is N bytes; the limit is 2097152` | Trim the snapshot to the contracts in scope |
 | `the spec lists no effects: ...` | Add at least one effect |
+| `unknown effect ...` | Use an effect kind from the [spec reference](/docs/reference/spec/#effect-kinds) |
+| `illegal path ...` | Use relative paths of letters, digits, `_`, `-` and `.` |
+| `the message to a miner would be N bytes; ...` | Trim the snapshot or the report |
 | `the report is empty` | Check the `--report` path |
 | `unknown domain ...: evm or c` | Use `--domain evm` (the default) or `--domain c` |
 
@@ -117,6 +135,8 @@ This one funds Setup with 10 ETH, gives the attacker 1 ETH, and counts the repor
 | `confirmed` | A miner's PoC reproduced the spec's effect in the validator's sandbox. The PoC is attached | Re-run it with `check replay`, then handle the report as valid |
 | `likely_invalid` | No PoC reproduced, and the miners that refuted the report have, together, a canary skill of at least 0.9 | Treat it as a well-founded opinion, not a proof |
 | `undecided` | Neither of the above | Triage it by hand, as you would without the subnet |
+
+A fourth status, `failed`, is not a verdict. It means the validator could not run what you sent: the code does not build, Setup reverts, the spec names a getter that does not exist, or the effect already holds without any PoC. The reason, such as the compiler's message, comes with it. No miner saw the report; fix it and send it again.
 
 `confirmed` is a proof: one miner is enough, and you can check it without trusting the validator. `likely_invalid` is an opinion weighted by track record. A miner's skill is its informedness on canaries (true-positive rate plus true-negative rate, minus one), at most 1.0. A miner that refutes everything has a skill of 0 and moves nothing. How the threshold was chosen is on the [Verdicts](/docs/how-it-works/verdicts/) page.
 
@@ -131,7 +151,7 @@ A confirmed verdict looks like this:
   The PoC reproduced the spec's effect in the validator's sandbox. `reproof check replay` re-runs it on this machine.
 ```
 
-Before the verdict exists, `check status` reports `queued` (still in the intake) or `judged, verdict not written yet`. An id the validator has never seen reports `unknown`. `check status` and `check wait` exit with 0 on any of the three verdicts and with 2 otherwise, so a script can tell a verdict from a timeout. `check replay` exits with 0 when the PoC reproduced on your machine and 1 when it did not, and prints a line such as:
+Before the verdict exists, `check status` reports `queued` (still in the intake) or `judged, verdict not written yet`. An id the validator has never seen reports `unknown`. `check status` and `check wait` exit with 0 on any of the three verdicts and with 2 otherwise (`failed`, or no verdict yet). `check replay` exits with 0 when the PoC reproduced on your machine and 1 when it did not, and prints a line such as:
 
 ```text
 <id>: REPRODUCED on this machine (docker, stage done, 0.3 s)
@@ -142,10 +162,12 @@ followed by the before and after values of each effect.
 ## What happens in between
 
 1. The validator takes a waiting report into about one task in four. With its default of 6 tasks per round, a report is usually picked up within one round.
-2. It sends the report, under a new task id and with a salted copy of the snapshot, to four miners drawn at random. Miners cannot tell a live report from a canary.
-3. Each miner commits to an answer before any answer is revealed. A miner that confirms must attach a PoC.
-4. The validator re-runs every revealed PoC in its own sandbox. The first one that reproduces makes the report `confirmed`.
-5. The validator writes the verdict to `<state-dir>/verdicts/` and moves your submission to `<intake>/done/`.
+2. It runs the code once with a PoC that does nothing. Code that cannot run gets the status `failed` here, before any miner sees it.
+3. It sends the report, under a new task id and with a salted copy of the snapshot, to four miners drawn at random. Miners cannot tell a live report from a canary.
+4. Each miner commits to an answer before any answer is revealed. A miner that confirms must attach a PoC.
+5. The validator re-runs every revealed PoC in its own sandbox. The first one that reproduces makes the report `confirmed`.
+6. An `undecided` report goes round once more, to every miner that is online and with 300 seconds instead of 120.
+7. The validator writes the verdict to `<state-dir>/verdicts/` and moves your submission to `<intake>/done/`.
 
 The [Round lifecycle](/docs/how-it-works/round/) page covers each step.
 
@@ -181,9 +203,11 @@ The oracle builds the snapshot with clang 18 under ASan and UBSan. The report is
 > [!WARNING]
 > The report and the code go to the miners the validator picked, and miners are run by other people. Do not send code under an embargo you are not allowed to share.
 
+An operator can name miners it trusts (`reproof validator --trusted-miners`). A report sent with `--restricted` then goes only to those. That limits who receives the code; it does not stop a trusted miner from keeping it, and fewer miners means `undecided` is more likely.
+
 ## Limits today
 
 - Two domains, on pinned toolchains: EVM (Solidity 0.8.28, cancun, Foundry with no network access) and C (clang 18 with ASan and UBSan).
-- The testnet miners run the `reference` policy. It does not use AI, does not read the report, and confirms only bug classes its technique library knows. On other code it abstains, and the verdict is `undecided`.
+- One of the honest miners that answer on testnet (UID 5) runs the `reference` policy. It does not use AI, does not read the report, and confirms only bug classes its technique library knows. The other two (UIDs 1 and 6) run the `agent` policy, for EVM only.
 - How the subnet handles code no miner has seen has not been measured. The `agent` policy is built for it; see [Miner policies](/docs/guides/miner-policies/).
 - Testnet emissions have no market value, and nobody pays per verdict yet. See [Limits and roadmap](/docs/reference/limits/).

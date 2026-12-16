@@ -51,12 +51,12 @@
       <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/docs/">Docs</a></li><li>Guides</li></ol></nav>
       <h1>Send reports</h1>
       <p class="lede">Hand the subnet a bug report and the code it is about, then read back a verdict you can check on your own machine.</p>
-      <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#before-you-start" data-level="2">Before you start</a></li><li><a href="#what-you-send" data-level="2">What you send</a><ul><li><a href="#the-snapshot" data-level="3">The snapshot</a></li><li><a href="#the-report" data-level="3">The report</a></li><li><a href="#the-spec" data-level="3">The spec</a></li></ul></li><li><a href="#submit-and-read-the-verdict" data-level="2">Submit and read the verdict</a><ul><li><a href="#rejected-submissions" data-level="3">Rejected submissions</a></li></ul></li><li><a href="#the-three-verdicts" data-level="2">The three verdicts</a></li><li><a href="#what-happens-in-between" data-level="2">What happens in between</a></li><li><a href="#measured-on-testnet" data-level="2">Measured on testnet</a></li><li><a href="#c-code" data-level="2">C code</a></li><li><a href="#before-you-send" data-level="2">Before you send</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></details>
+      <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#before-you-start" data-level="2">Before you start</a></li><li><a href="#what-you-send" data-level="2">What you send</a><ul><li><a href="#the-snapshot" data-level="3">The snapshot</a></li><li><a href="#the-report" data-level="3">The report</a></li><li><a href="#the-spec" data-level="3">The spec</a></li></ul></li><li><a href="#submit-and-read-the-verdict" data-level="2">Submit and read the verdict</a><ul><li><a href="#through-a-hosted-intake" data-level="3">Through a hosted intake</a></li><li><a href="#rejected-submissions" data-level="3">Rejected submissions</a></li></ul></li><li><a href="#the-three-verdicts" data-level="2">The three verdicts</a></li><li><a href="#what-happens-in-between" data-level="2">What happens in between</a></li><li><a href="#measured-on-testnet" data-level="2">Measured on testnet</a></li><li><a href="#c-code" data-level="2">C code</a></li><li><a href="#before-you-send" data-level="2">Before you send</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></details>
       <div class="prose">
 <p>This guide is for whoever receives bug reports: a bounty program, an audit contest, or a protocol team. You give the subnet three things: the code, the report, and the effect that would make the report true. A validator mixes the report in with its canaries, miners try to prove it, and you get back one of three verdicts.</p>
 <div class="callout callout-important">
 <p class="callout-title">Important</p>
-<p>The intake is a directory on the validator's machine. There is no hosted API yet. To send a report today you need write access to that directory and read access to the validator's state directory, or you run your own validator (see <a href="/docs/guides/run-a-validator/">Run a validator</a>). On testnet there is one validator, the subnet owner's.</p>
+<p>The intake is a directory on the validator's machine. A validator's operator can <a href="#through-a-hosted-intake">host it over HTTPS</a>, but the testnet validator, the subnet owner's, does not offer a public intake yet. Until it does, you need access to that machine or your own validator (see <a href="/docs/guides/run-a-validator/">Run a validator</a>).</p>
 </div>
 <h2 id="before-you-start">Before you start<a class="anchor" href="#before-you-start" title="Link to this section">#</a></h2>
 <p>You need:</p>
@@ -144,6 +144,15 @@
 </ol>
 </div>
 <p><code>reproof check status &lt;id&gt;</code> takes the same <code>--intake</code> and <code>--state</code> flags and prints the current state once, without waiting.</p>
+<h3 id="through-a-hosted-intake">Through a hosted intake<a class="anchor" href="#through-a-hosted-intake" title="Link to this section">#</a></h3>
+<p>If the operator runs <code>reproof gateway</code>, you get an address and an API key, and the same commands work from any machine. <code>--gateway</code> takes the place of <code>--intake</code> and <code>--state</code>:</p>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code><span class="t-nb">export</span><span class="t-w"> </span><span class="t-nv">REPROOF_API_KEY</span><span class="t-o">=</span>rpf_...
+reproof<span class="t-w"> </span>check<span class="t-w"> </span>submit<span class="t-w"> </span>--gateway<span class="t-w"> </span>https://intake.example.org<span class="t-w"> </span><span class="t-se">\</span>
+<span class="t-w">  </span>--snapshot<span class="t-w"> </span>./my-target<span class="t-w"> </span>--report<span class="t-w"> </span>./report.md<span class="t-w"> </span>--spec<span class="t-w"> </span>./spec.json
+reproof<span class="t-w"> </span>check<span class="t-w"> </span><span class="t-nb">wait</span><span class="t-w"> </span>&lt;id&gt;<span class="t-w"> </span>--gateway<span class="t-w"> </span>https://intake.example.org<span class="t-w"> </span>--out<span class="t-w"> </span>./poc
+reproof<span class="t-w"> </span>check<span class="t-w"> </span>replay<span class="t-w"> </span>&lt;id&gt;<span class="t-w"> </span>--gateway<span class="t-w"> </span>https://intake.example.org<span class="t-w"> </span><span class="t-se">\</span>
+<span class="t-w">  </span>--snapshot<span class="t-w"> </span>./my-target<span class="t-w"> </span>--spec<span class="t-w"> </span>./spec.json</code></pre></div>
+<p><code>replay</code> fetches the PoC and runs it on your files, not on the operator's copy. The address also serves a web form. You see only the reports sent with your own key. The API and the setup are in <a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md" rel="noopener"><code>docs/GATEWAY.md</code></a>.</p>
 <h3 id="rejected-submissions">Rejected submissions<a class="anchor" href="#rejected-submissions" title="Link to this section">#</a></h3>
 <p><code>check submit</code> refuses a submission the validator could not run, and prints the reason:</p>
 <div class="table-wrap"><table>
@@ -173,6 +182,18 @@
 <tr>
 <td><code>the spec lists no effects: ...</code></td>
 <td>Add at least one effect</td>
+</tr>
+<tr>
+<td><code>unknown effect ...</code></td>
+<td>Use an effect kind from the <a href="/docs/reference/spec/#effect-kinds">spec reference</a></td>
+</tr>
+<tr>
+<td><code>illegal path ...</code></td>
+<td>Use relative paths of letters, digits, <code>_</code>, <code>-</code> and <code>.</code></td>
+</tr>
+<tr>
+<td><code>the message to a miner would be N bytes; ...</code></td>
+<td>Trim the snapshot or the report</td>
 </tr>
 <tr>
 <td><code>the report is empty</code></td>
@@ -211,6 +232,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>A fourth status, <code>failed</code>, is not a verdict. It means the validator could not run what you sent: the code does not build, Setup reverts, the spec names a getter that does not exist, or the effect already holds without any PoC. The reason, such as the compiler's message, comes with it. No miner saw the report; fix it and send it again.</p>
 <p><code>confirmed</code> is a proof: one miner is enough, and you can check it without trusting the validator. <code>likely_invalid</code> is an opinion weighted by track record. A miner's skill is its informedness on canaries (true-positive rate plus true-negative rate, minus one), at most 1.0. A miner that refutes everything has a skill of 0 and moves nothing. How the threshold was chosen is on the <a href="/docs/how-it-works/verdicts/">Verdicts</a> page.</p>
 <p>A confirmed verdict looks like this:</p>
 <div class="code" data-lang="text"><div class="code-head"><span>Text</span><button class="copy" type="button" aria-label="Copy Text to clipboard">Copy</button></div><pre><code>&lt;id&gt;: confirmed
@@ -219,15 +241,17 @@
   proved by        &lt;hotkey prefix&gt;...
   root cause       &lt;file:function (note)&gt;
   The PoC reproduced the spec&#39;s effect in the validator&#39;s sandbox. `reproof check replay` re-runs it on this machine.</code></pre></div>
-<p>Before the verdict exists, <code>check status</code> reports <code>queued</code> (still in the intake) or <code>judged, verdict not written yet</code>. An id the validator has never seen reports <code>unknown</code>. <code>check status</code> and <code>check wait</code> exit with 0 on any of the three verdicts and with 2 otherwise, so a script can tell a verdict from a timeout. <code>check replay</code> exits with 0 when the PoC reproduced on your machine and 1 when it did not, and prints a line such as:</p>
+<p>Before the verdict exists, <code>check status</code> reports <code>queued</code> (still in the intake) or <code>judged, verdict not written yet</code>. An id the validator has never seen reports <code>unknown</code>. <code>check status</code> and <code>check wait</code> exit with 0 on any of the three verdicts and with 2 otherwise (<code>failed</code>, or no verdict yet). <code>check replay</code> exits with 0 when the PoC reproduced on your machine and 1 when it did not, and prints a line such as:</p>
 <div class="code" data-lang="text"><div class="code-head"><span>Text</span><button class="copy" type="button" aria-label="Copy Text to clipboard">Copy</button></div><pre><code>&lt;id&gt;: REPRODUCED on this machine (docker, stage done, 0.3 s)</code></pre></div>
 <p>followed by the before and after values of each effect.</p>
 <h2 id="what-happens-in-between">What happens in between<a class="anchor" href="#what-happens-in-between" title="Link to this section">#</a></h2>
 <ol>
 <li>The validator takes a waiting report into about one task in four. With its default of 6 tasks per round, a report is usually picked up within one round.</li>
+<li>It runs the code once with a PoC that does nothing. Code that cannot run gets the status <code>failed</code> here, before any miner sees it.</li>
 <li>It sends the report, under a new task id and with a salted copy of the snapshot, to four miners drawn at random. Miners cannot tell a live report from a canary.</li>
 <li>Each miner commits to an answer before any answer is revealed. A miner that confirms must attach a PoC.</li>
 <li>The validator re-runs every revealed PoC in its own sandbox. The first one that reproduces makes the report <code>confirmed</code>.</li>
+<li>An <code>undecided</code> report goes round once more, to every miner that is online and with 300 seconds instead of 120.</li>
 <li>The validator writes the verdict to <code>&lt;state-dir&gt;/verdicts/</code> and moves your submission to <code>&lt;intake&gt;/done/</code>.</li>
 </ol>
 <p>The <a href="/docs/how-it-works/round/">Round lifecycle</a> page covers each step.</p>
@@ -251,17 +275,18 @@
 <p class="callout-title">Warning</p>
 <p>The report and the code go to the miners the validator picked, and miners are run by other people. Do not send code under an embargo you are not allowed to share.</p>
 </div>
+<p>An operator can name miners it trusts (<code>reproof validator --trusted-miners</code>). A report sent with <code>--restricted</code> then goes only to those. That limits who receives the code; it does not stop a trusted miner from keeping it, and fewer miners means <code>undecided</code> is more likely.</p>
 <h2 id="limits-today">Limits today<a class="anchor" href="#limits-today" title="Link to this section">#</a></h2>
 <ul>
 <li>Two domains, on pinned toolchains: EVM (Solidity 0.8.28, cancun, Foundry with no network access) and C (clang 18 with ASan and UBSan).</li>
-<li>The testnet miners run the <code>reference</code> policy. It does not use AI, does not read the report, and confirms only bug classes its technique library knows. On other code it abstains, and the verdict is <code>undecided</code>.</li>
+<li>One of the honest miners that answer on testnet (UID 5) runs the <code>reference</code> policy. It does not use AI, does not read the report, and confirms only bug classes its technique library knows. The other two (UIDs 1 and 6) run the <code>agent</code> policy, for EVM only.</li>
 <li>How the subnet handles code no miner has seen has not been measured. The <code>agent</code> policy is built for it; see <a href="/docs/guides/miner-policies/">Miner policies</a>.</li>
 <li>Testnet emissions have no market value, and nobody pays per verdict yet. See <a href="/docs/reference/limits/">Limits and roadmap</a>.</li>
 </ul>
       </div>
       <footer class="doc-foot"><p class="doc-meta"><span>Updated 15 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/guides/send-reports.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/how-it-works/security/" rel="prev"><span>Previous</span>Security model</a><a class="pager-next" href="/docs/guides/run-a-miner/" rel="next"><span>Next</span>Run a miner</a></nav></footer>
     </article>
-    <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#before-you-start" data-level="2">Before you start</a></li><li><a href="#what-you-send" data-level="2">What you send</a><ul><li><a href="#the-snapshot" data-level="3">The snapshot</a></li><li><a href="#the-report" data-level="3">The report</a></li><li><a href="#the-spec" data-level="3">The spec</a></li></ul></li><li><a href="#submit-and-read-the-verdict" data-level="2">Submit and read the verdict</a><ul><li><a href="#rejected-submissions" data-level="3">Rejected submissions</a></li></ul></li><li><a href="#the-three-verdicts" data-level="2">The three verdicts</a></li><li><a href="#what-happens-in-between" data-level="2">What happens in between</a></li><li><a href="#measured-on-testnet" data-level="2">Measured on testnet</a></li><li><a href="#c-code" data-level="2">C code</a></li><li><a href="#before-you-send" data-level="2">Before you send</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></aside>
+    <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#before-you-start" data-level="2">Before you start</a></li><li><a href="#what-you-send" data-level="2">What you send</a><ul><li><a href="#the-snapshot" data-level="3">The snapshot</a></li><li><a href="#the-report" data-level="3">The report</a></li><li><a href="#the-spec" data-level="3">The spec</a></li></ul></li><li><a href="#submit-and-read-the-verdict" data-level="2">Submit and read the verdict</a><ul><li><a href="#through-a-hosted-intake" data-level="3">Through a hosted intake</a></li><li><a href="#rejected-submissions" data-level="3">Rejected submissions</a></li></ul></li><li><a href="#the-three-verdicts" data-level="2">The three verdicts</a></li><li><a href="#what-happens-in-between" data-level="2">What happens in between</a></li><li><a href="#measured-on-testnet" data-level="2">Measured on testnet</a></li><li><a href="#c-code" data-level="2">C code</a></li><li><a href="#before-you-send" data-level="2">Before you send</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></aside>
   </main>
 </div>
 <footer class="site-foot">

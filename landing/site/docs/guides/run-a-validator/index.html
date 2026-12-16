@@ -51,13 +51,13 @@
       <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/docs/">Docs</a></li><li>Guides</li></ol></nav>
       <h1>Run a validator</h1>
       <p class="lede">Run a second validator on testnet subnet 709 with its own canaries and intake, and check that its weights agree with the first.</p>
-      <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#requirements" data-level="2">Requirements</a></li><li><a href="#install-and-register" data-level="2">Install and register</a></li><li><a href="#start-the-validator" data-level="2">Start the validator</a></li><li><a href="#private-canaries" data-level="2">Private canaries</a></li><li><a href="#serve-an-intake" data-level="2">Serve an intake</a></li><li><a href="#what-to-watch" data-level="2">What to watch</a></li><li><a href="#keep-it-running" data-level="2">Keep it running</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></details>
+      <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#requirements" data-level="2">Requirements</a></li><li><a href="#install-with-one-command" data-level="2">Install with one command</a></li><li><a href="#install-and-register" data-level="2">Install and register</a></li><li><a href="#start-the-validator" data-level="2">Start the validator</a></li><li><a href="#private-canaries" data-level="2">Private canaries</a></li><li><a href="#serve-an-intake" data-level="2">Serve an intake</a></li><li><a href="#what-to-watch" data-level="2">What to watch</a></li><li><a href="#keep-it-running" data-level="2">Keep it running</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></details>
       <div class="prose">
 <p>Subnet 709 has one validator today, the subnet owner's. A second one does three things:</p>
 <ul>
 <li><strong>It checks the first.</strong> Yuma consensus clips a validator's weights where they depart from the stake-weighted majority. With one validator, that validator alone decides incentive.</li>
 <li><strong>It brings its own canaries.</strong> Every validator keeps a private set of cases that miners never see in the repository. A miner that only memorizes the public corpus scores poorly against a validator whose canaries it has never met.</li>
-<li><strong>It serves its own intake.</strong> A bounty program can run a validator and send its reports there, as in <a href="/docs/guides/send-reports/">Send reports</a>.</li>
+<li><strong>It serves its own intake.</strong> A bounty program can run a validator and send its reports there, as in <a href="/docs/guides/send-reports/">Send reports</a>. <a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md" rel="noopener"><code>docs/GATEWAY.md</code></a> covers opening that intake to others over HTTPS.</li>
 </ul>
 <h2 id="requirements">Requirements<a class="anchor" href="#requirements" title="Link to this section">#</a></h2>
 <div class="table-wrap"><table>
@@ -90,7 +90,16 @@
 <p class="callout-title">Caution</p>
 <p>Always run with <code>--runtime docker</code>, the default. <code>--runtime local</code> runs miners' untrusted code directly on your machine.</p>
 </div>
+<h2 id="install-with-one-command">Install with one command<a class="anchor" href="#install-with-one-command" title="Link to this section">#</a></h2>
+<p>On Ubuntu or Debian, this installs everything, builds both sandbox images and checks them on a known case:</p>
+<div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>bash<span class="t-w"> </span>&lt;<span class="t-o">(</span>curl<span class="t-w"> </span>-fsSL<span class="t-w"> </span>https://raw.githubusercontent.com/mdlog/reproof/main/scripts/install-validator.sh<span class="t-o">)</span></code></pre></div>
+<p>It creates a wallet if you have none, writes a <code>systemd</code> unit and prints the commands to register, stake and start. It does not spend TAO or start the validator.</p>
+<div class="callout callout-warning">
+<p class="callout-title">Warning</p>
+<p>Run one validator per hotkey. Two that share a hotkey overwrite each other's weights.</p>
+</div>
 <h2 id="install-and-register">Install and register<a class="anchor" href="#install-and-register" title="Link to this section">#</a></h2>
+<p>The same by hand:</p>
 <div class="steps">
 <ol>
 <li>
@@ -160,6 +169,11 @@ btcli<span class="t-w"> </span>subnets<span class="t-w"> </span>register<span cl
 <td><code>--intake</code></td>
 <td>none</td>
 <td>Directory of live reports</td>
+</tr>
+<tr>
+<td><code>--trusted-miners</code></td>
+<td>none</td>
+<td>Hotkeys, comma-separated: the only miners that get a report marked <code>restricted</code></td>
 </tr>
 <tr>
 <td><code>--private-corpus</code></td>
@@ -273,7 +287,7 @@ btcli<span class="t-w"> </span>subnets<span class="t-w"> </span>register<span cl
       </div>
       <footer class="doc-foot"><p class="doc-meta"><span>Updated 16 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/guides/run-a-validator.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/miner-policies/" rel="prev"><span>Previous</span>Miner policies</a><a class="pager-next" href="/docs/reference/cli/" rel="next"><span>Next</span>CLI</a></nav></footer>
     </article>
-    <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#requirements" data-level="2">Requirements</a></li><li><a href="#install-and-register" data-level="2">Install and register</a></li><li><a href="#start-the-validator" data-level="2">Start the validator</a></li><li><a href="#private-canaries" data-level="2">Private canaries</a></li><li><a href="#serve-an-intake" data-level="2">Serve an intake</a></li><li><a href="#what-to-watch" data-level="2">What to watch</a></li><li><a href="#keep-it-running" data-level="2">Keep it running</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></aside>
+    <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#requirements" data-level="2">Requirements</a></li><li><a href="#install-with-one-command" data-level="2">Install with one command</a></li><li><a href="#install-and-register" data-level="2">Install and register</a></li><li><a href="#start-the-validator" data-level="2">Start the validator</a></li><li><a href="#private-canaries" data-level="2">Private canaries</a></li><li><a href="#serve-an-intake" data-level="2">Serve an intake</a></li><li><a href="#what-to-watch" data-level="2">What to watch</a></li><li><a href="#keep-it-running" data-level="2">Keep it running</a></li><li><a href="#limits-today" data-level="2">Limits today</a></li></ul></nav></aside>
   </main>
 </div>
 <footer class="site-foot">

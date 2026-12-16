@@ -167,6 +167,8 @@ miners used in the published runs, so anyone can check that they earn nothing.
 A program that receives bug reports sends them with `reproof check submit`,
 reads the verdict with `reproof check wait`, and re-runs a confirmed PoC on its
 own machine with `reproof check replay`: [`docs/CHECK.md`](docs/CHECK.md).
+`reproof gateway` hosts that intake over HTTP, with API keys and a web form, so
+a program needs no account on the validator's machine: [`docs/GATEWAY.md`](docs/GATEWAY.md).
 A second validator, with its own private canaries: [`docs/VALIDATING.md`](docs/VALIDATING.md).
 
 Creating the subnet, funding wallets and what to expect in the first hours are
@@ -231,6 +233,8 @@ reproof/
   miners/policies.py    reference miner and the adversarial miners
   miners/agent.py       an LLM (Claude or SubQ Savant) on top of the reference library
   check.py              submit a report to an intake, read and replay the verdict
+  gateway.py  web/      hosted intake: HTTP API with keys, web form
+  remote.py             its client, behind `reproof check --gateway`
   sandbox/              EVM and C oracle scripts and their Docker/local runner
   sim/                  abstract simulation, experiments, end-to-end run
   localnet.py           subnet lifecycle on a local chain
