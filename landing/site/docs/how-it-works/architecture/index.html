@@ -151,8 +151,8 @@ open-source <code>reference</code> policy tests every exploit in its own copy of
 <p class="callout-title">Note</p>
 <p>The honest miners on testnet (uids 1 and 5) run the <code>reference</code> policy. It uses no AI and does not read the
 report: it tries a library of known exploit techniques against the code. Uids 2 and 3 run the always-REFUTE
-and always-CONFIRM policies, which exist to show that they earn nothing. The <code>agent</code> policy, which adds Claude, handles EVM only
-and has been tested against a stand-in for the API and the real sandbox, not against the real API.</p>
+and always-CONFIRM policies, which exist to show that they earn nothing. Uid 6 runs the <code>agent</code> policy, which asks a language model
+(SubQ Savant 1.4) about EVM reports the library cannot reproduce.</p>
 </div>
 <h3 id="sandbox-images">Sandbox images<a class="anchor" href="#sandbox-images" title="Link to this section">#</a></h3>
 <p>Two Docker images hold the pinned toolchains: <code>reproof-evm:0.1</code> (Foundry with solc 0.8.28) and

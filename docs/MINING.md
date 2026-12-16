@@ -201,6 +201,6 @@ knows, and miners cannot tell them apart from live reports.
   write a PoC for unseen code, such as `--policy agent`, earns on those.
 - One miner on another machine has been run so far: on 15 December 2026 a VPS
   set up with the one-command script registered as uid 5 and answered the
-  validator over the public internet (see [`TESTNET.md`](TESTNET.md#a-miner-on-another-machine)).
+  validator over the public internet; the validator moved to that VPS a day later (see [`TESTNET.md`](TESTNET.md#a-miner-on-another-machine)).
   If yours does not get tasks after following this guide, please open an issue
   with the miner's first lines of output.

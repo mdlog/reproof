@@ -48,7 +48,7 @@ Settings are environment variables, set before the command:
 | `REPROOF_NO_START=1` | off | Set everything up but do not start the miner |
 | `REPROOF_NO_TMUX=1` | off | Over SSH, run the miner in this session instead of tmux |
 
-The Linux script was tested in a clean Ubuntu 24.04 container. On 15 December 2026 it set up the miner that registered as UID 5 on a VPS and answers the validator over the public internet.
+The Linux script was tested in a clean Ubuntu 24.04 container. On 15 December 2026 it set up the miner that registered as UID 5 on a VPS and answered the validator over the public internet. The validator moved to the same VPS on 16 December.
 
 ### Windows 11
 
@@ -207,4 +207,4 @@ If your miner gets no tasks after following this guide, open an issue with its f
 
 - One validator, the subnet owner's.
 - The public corpus has four EVM cases and six C cases, and the reference miner knows every one of those techniques. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding to what the subnet can verify. The validator also keeps private canaries that the reference library has never seen. Only a miner that can write a PoC for unseen code earns on those.
-- One miner on another machine has been run so far (UID 5, on a VPS). The miner on a Windows 11 PC (UID 4) publishes a LAN address and has never been reached. See [Testnet deployment](/docs/reference/testnet/).
+- One miner has answered from another machine so far (UID 5, on a VPS, on 15 December 2026); the validator has shared that VPS since 16 December. The miner on a Windows 11 PC (UID 4) publishes a LAN address and has never been reached. See [Testnet deployment](/docs/reference/testnet/).

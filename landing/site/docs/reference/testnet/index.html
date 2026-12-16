@@ -122,9 +122,9 @@
 </tr>
 <tr>
 <td>1</td>
-<td>Reference miner on the validator's machine</td>
+<td>Reference miner</td>
 <td><code>5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw</code></td>
-<td><code>127.0.0.2:8091</code></td>
+<td><code>127.0.0.2:8095</code></td>
 </tr>
 <tr>
 <td>2</td>
@@ -146,13 +146,19 @@
 </tr>
 <tr>
 <td>5</td>
-<td>Reference miner on a VPS, installed with the one-command script</td>
+<td>Reference miner, installed on a VPS with the one-command script</td>
 <td><code>5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB</code></td>
 <td><code>95.111.229.97:8091</code>, public</td>
 </tr>
+<tr>
+<td>6</td>
+<td>Agent miner: SubQ Savant 1.4 on top of the reference library</td>
+<td><code>5CJH4nWPTiEKSGKyCkQ6MppnnnHVTgGcMBGjvzenntS2SiFd</code></td>
+<td><code>127.0.0.2:8094</code></td>
+</tr>
 </tbody>
 </table></div>
-<p>UIDs 1 to 3 publish a loopback address, which the validator accepts only because it runs with <code>--allow-private-endpoints</code>. UIDs 2 and 3 exist to show that the scoring pays them nothing; they have held incentive 0 since the first epoch with weights. UID 4 is registered but its ledger shows no task answered: the validator cannot reach a private LAN address from outside.</p>
+<p>The validator and the miners that answer it (UIDs 1, 2, 3, 5 and 6) run on one VPS. UIDs 1, 2, 3 and 6 publish a loopback address, which the validator accepts only because it runs with <code>--allow-private-endpoints</code>. UID 5 publishes the VPS's public address; until 16 December 2026 the validator ran elsewhere and reached it over the internet. UIDs 2 and 3 exist to show that the scoring pays them nothing; they have held incentive 0 since the first epoch with weights. UID 4 is registered but its ledger shows no task answered: the validator cannot reach a private LAN address from outside.</p>
 <h2 id="inspect-it-yourself">Inspect it yourself<a class="anchor" href="#inspect-it-yourself" title="Link to this section">#</a></h2>
 <p><strong>Status page.</strong> https://mdlog.github.io/reproof/ reads the subnet from the public RPC every 30 minutes and keeps a history of every snapshot. It also shows the validator's own per-miner report, signed with its hotkey; the page checks the signature.</p>
 <p><strong>Reproof CLI.</strong> Shows each neuron's endpoint, permit, stake, incentive, dividends and the weights it received:</p>
@@ -219,6 +225,16 @@ uid  hotkey      endpoint               permit       stake  incentive  dividends
 <td>15 Dec 2026</td>
 <td>8664112</td>
 <td>A miner on a VPS, installed with the one-command script, has registered as UID 5 and answers over the public internet. At this block it receives its first weight, 0.004; 108 of its first 110 scored answers are positive</td>
+</tr>
+<tr>
+<td>15 Dec 2026</td>
+<td>—</td>
+<td>The agent miner starts as UID 6. Its first model-written exploit is confirmed about an hour later</td>
+</tr>
+<tr>
+<td>16 Dec 2026</td>
+<td>8669526</td>
+<td>The validator, the demo miners and the agent miner move to the VPS that already ran UID 5. This is the block of the first weights set from there</td>
 </tr>
 </tbody>
 </table></div>

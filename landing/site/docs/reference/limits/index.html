@@ -58,7 +58,7 @@
 <ul>
 <li><strong>One validator.</strong> Subnet 709 has one validator, the subnet owner's. Yuma consensus can only check a validator against others, so today that validator alone decides incentive. A second validator needs its own machine and stake; the guide is ready in <a href="/docs/guides/run-a-validator/">Run a validator</a>.</li>
 <li><strong>Testnet only.</strong> There is no mainnet subnet. A mainnet decision comes after pilots with real users.</li>
-<li><strong>One machine.</strong> The validator and three demo miners run on one machine as <code>systemd</code> services. A reboot of that machine on 15 December 2026 stopped the subnet for 34 minutes before the services were set up.</li>
+<li><strong>One machine.</strong> The validator and every miner that answers it run on one VPS of the owner's as <code>systemd</code> services. If that VPS goes down, the subnet stops. They moved there on 16 December 2026 from a desktop whose reboot the day before had stopped the subnet for 34 minutes.</li>
 </ul>
 <h2 id="intake-and-verdicts">Intake and verdicts<a class="anchor" href="#intake-and-verdicts" title="Link to this section">#</a></h2>
 <ul>
@@ -69,8 +69,8 @@
 </ul>
 <h2 id="miners">Miners<a class="anchor" href="#miners" title="Link to this section">#</a></h2>
 <ul>
-<li><strong>The testnet miners do not use AI.</strong> UIDs 1, 4 and 5 run the <code>reference</code> policy, which tries the techniques of the public corpus against the code, in its own sandbox. It does not read the report, and it can only confirm bug classes it already knows. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding what the subnet can verify.</li>
-<li><strong>The Claude miner has not met the real API.</strong> The <code>agent</code> policy has been tested against a stand-in for the Anthropic API and the real sandbox. It handles EVM only; for C tasks it falls back to the library. See <a href="/docs/guides/miner-policies/">Miner policies</a>.</li>
+<li><strong>Most testnet miners do not use AI.</strong> UIDs 1, 4 and 5 run the <code>reference</code> policy, which tries the techniques of the public corpus against the code, in its own sandbox. It does not read the report, and it can only confirm bug classes it already knows. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding what the subnet can verify.</li>
+<li><strong>One miner uses a language model, with a short record.</strong> UID 6 has run the <code>agent</code> policy on testnet since 15 December 2026, first with Claude, which declined most of the reports it was asked about, then with SubQ Savant. It handles EVM only; for C tasks it falls back to the library. See <a href="/docs/guides/miner-policies/">Miner policies</a>.</li>
 <li><strong>Miners behind NAT need a public address.</strong> The validator contacts public addresses only. UID 4, on a home network, is registered but has never been reached.</li>
 </ul>
 <h2 id="domains-and-toolchains">Domains and toolchains<a class="anchor" href="#domains-and-toolchains" title="Link to this section">#</a></h2>
@@ -146,7 +146,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Beyond the proposal's dates, the next steps follow from the limits above: a second validator on another machine, a larger corpus, the <code>agent</code> policy on the real API, and the pilot on unseen code.</p>
+<p>Beyond the proposal's dates, the next steps follow from the limits above: a second validator on another machine, a larger corpus, and the pilot on unseen code.</p>
       </div>
       <footer class="doc-foot"><p class="doc-meta"><span>Updated 15 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/reference/limits.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/reference/testnet/" rel="prev"><span>Previous</span>Testnet deployment</a><a class="pager-next" href="/docs/reference/faq/" rel="next"><span>Next</span>FAQ</a></nav></footer>
     </article>

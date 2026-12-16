@@ -28,11 +28,11 @@
     },
     "5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB": {
       "label": "outside miner",
-      "note": "reference policy on a VPS, one-command install; answers the validator over the public internet"
+      "note": "reference policy, one-command install on a VPS; the validator has run on the same VPS since 16 December 2026"
     },
     "5CJH4nWPTiEKSGKyCkQ6MppnnnHVTgGcMBGjvzenntS2SiFd": {
       "label": "agent miner",
-      "note": "Claude Sonnet 5.5 on top of the reference library; asks the model only about EVM reports the library cannot reproduce"
+      "note": "SubQ Savant 1.4 on top of the reference library (Claude Sonnet 5.5 for its first 40 minutes, 15 December 2026); asks the model only about EVM reports the library cannot reproduce"
     }
   },
   "validator_report_url": "https://github.com/mdlog/reproof/releases/download/validator-report/validator-report.json"

@@ -135,7 +135,9 @@ Two validators should agree that the reference miner earns, and that the always-
 
 The validator does not restart itself after a crash. Run it as a `systemd` user service, as in [Run a miner](/docs/guides/run-a-miner/#keep-it-running), with `Restart=always` and lingering on so it starts at boot. Keep the same `--state-dir` across restarts so the ledger carries over.
 
-The testnet validator runs this way. On 15 December 2026 a reboot of its machine stopped every task to every miner for 34 minutes, which is why it moved to `systemd`. In a test since then, killing it with SIGKILL brought it back a minute later with its ledger restored.
+The testnet validator runs under `systemd` too. On 15 December 2026 a reboot of the desktop it ran on stopped every task to every miner for 34 minutes, which is why it became a service. In a test after that, killing it with SIGKILL brought it back a minute later with its ledger restored. On 16 December it moved to a VPS, as system units, with about a minute between the last task on the old machine and the first on the new one.
+
+To move a validator, stop the old one before you copy `--state-dir` for the last time, and never let the two run at once: they would sign with the same hotkey. Copy the hotkey file and the coldkey's public half; the coldkey itself is not needed.
 
 > [!CAUTION]
 > Never run two validators on the same hotkey or the same state directory. They would both set weights and both write the same ledger.

@@ -9,7 +9,7 @@ Reproof is a hackathon prototype running on testnet. This page lists its limits 
 
 - **One validator.** Subnet 709 has one validator, the subnet owner's. Yuma consensus can only check a validator against others, so today that validator alone decides incentive. A second validator needs its own machine and stake; the guide is ready in [Run a validator](/docs/guides/run-a-validator/).
 - **Testnet only.** There is no mainnet subnet. A mainnet decision comes after pilots with real users.
-- **One machine.** The validator and three demo miners run on one machine as `systemd` services. A reboot of that machine on 15 December 2026 stopped the subnet for 34 minutes before the services were set up.
+- **One machine.** The validator and every miner that answers it run on one VPS of the owner's as `systemd` services. If that VPS goes down, the subnet stops. They moved there on 16 December 2026 from a desktop whose reboot the day before had stopped the subnet for 34 minutes.
 
 ## Intake and verdicts
 
@@ -20,8 +20,8 @@ Reproof is a hackathon prototype running on testnet. This page lists its limits 
 
 ## Miners
 
-- **The testnet miners do not use AI.** UIDs 1, 4 and 5 run the `reference` policy, which tries the techniques of the public corpus against the code, in its own sandbox. It does not read the report, and it can only confirm bug classes it already knows. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding what the subnet can verify.
-- **The Claude miner has not met the real API.** The `agent` policy has been tested against a stand-in for the Anthropic API and the real sandbox. It handles EVM only; for C tasks it falls back to the library. See [Miner policies](/docs/guides/miner-policies/).
+- **Most testnet miners do not use AI.** UIDs 1, 4 and 5 run the `reference` policy, which tries the techniques of the public corpus against the code, in its own sandbox. It does not read the report, and it can only confirm bug classes it already knows. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding what the subnet can verify.
+- **One miner uses a language model, with a short record.** UID 6 has run the `agent` policy on testnet since 15 December 2026, first with Claude, which declined most of the reports it was asked about, then with SubQ Savant. It handles EVM only; for C tasks it falls back to the library. See [Miner policies](/docs/guides/miner-policies/).
 - **Miners behind NAT need a public address.** The validator contacts public addresses only. UID 4, on a home network, is registered but has never been reached.
 
 ## Domains and toolchains
@@ -65,4 +65,4 @@ The plan below is from the [Checkpoint #1 proposal](https://github.com/mdlog/rep
 | 12 Jan | Final submission: repository, demo video, testnet deployment, pitch | In progress |
 | After | Pilots with open-source maintainers and a bounty program; mainnet decision | Not started |
 
-Beyond the proposal's dates, the next steps follow from the limits above: a second validator on another machine, a larger corpus, the `agent` policy on the real API, and the pilot on unseen code.
+Beyond the proposal's dates, the next steps follow from the limits above: a second validator on another machine, a larger corpus, and the pilot on unseen code.

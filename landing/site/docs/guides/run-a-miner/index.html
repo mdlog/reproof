@@ -152,7 +152,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The Linux script was tested in a clean Ubuntu 24.04 container. On 15 December 2026 it set up the miner that registered as UID 5 on a VPS and answers the validator over the public internet.</p>
+<p>The Linux script was tested in a clean Ubuntu 24.04 container. On 15 December 2026 it set up the miner that registered as UID 5 on a VPS and answered the validator over the public internet. The validator moved to the same VPS on 16 December.</p>
 <h3 id="windows-11">Windows 11<a class="anchor" href="#windows-11" title="Link to this section">#</a></h3>
 <p>In PowerShell opened with "Run as administrator":</p>
 <div class="code" data-lang="powershell"><div class="code-head"><span>PowerShell</span><button class="copy" type="button" aria-label="Copy PowerShell to clipboard">Copy</button></div><pre><code><span class="t-nb">irm </span><span class="t-n">https</span><span class="t-p">://</span><span class="t-n">raw</span><span class="t-p">.</span><span class="t-n">githubusercontent</span><span class="t-p">.</span><span class="t-n">com</span><span class="t-p">/</span><span class="t-n">mdlog</span><span class="t-p">/</span><span class="t-n">reproof</span><span class="t-p">/</span><span class="t-n">main</span><span class="t-p">/</span><span class="t-n">scripts</span><span class="t-p">/</span><span class="t-n">windows</span><span class="t-p">/</span><span class="t-nb">install-miner</span><span class="t-p">.</span><span class="t-n">ps1</span> <span class="t-p">|</span> <span class="t-nb">iex</span></code></pre></div>
@@ -314,7 +314,7 @@ journalctl<span class="t-w"> </span>--user<span class="t-w"> </span>-u<span clas
 <ul>
 <li>One validator, the subnet owner's.</li>
 <li>The public corpus has four EVM cases and six C cases, and the reference miner knows every one of those techniques. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding to what the subnet can verify. The validator also keeps private canaries that the reference library has never seen. Only a miner that can write a PoC for unseen code earns on those.</li>
-<li>One miner on another machine has been run so far (UID 5, on a VPS). The miner on a Windows 11 PC (UID 4) publishes a LAN address and has never been reached. See <a href="/docs/reference/testnet/">Testnet deployment</a>.</li>
+<li>One miner has answered from another machine so far (UID 5, on a VPS, on 15 December 2026); the validator has shared that VPS since 16 December. The miner on a Windows 11 PC (UID 4) publishes a LAN address and has never been reached. See <a href="/docs/reference/testnet/">Testnet deployment</a>.</li>
 </ul>
       </div>
       <footer class="doc-foot"><p class="doc-meta"><span>Updated 15 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/guides/run-a-miner.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/send-reports/" rel="prev"><span>Previous</span>Send reports</a><a class="pager-next" href="/docs/guides/miner-policies/" rel="next"><span>Next</span>Miner policies</a></nav></footer>

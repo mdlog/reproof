@@ -52,8 +52,8 @@ open-source `reference` policy tests every exploit in its own copy of the sandbo
 > [!NOTE]
 > The honest miners on testnet (uids 1 and 5) run the `reference` policy. It uses no AI and does not read the
 > report: it tries a library of known exploit techniques against the code. Uids 2 and 3 run the always-REFUTE
-> and always-CONFIRM policies, which exist to show that they earn nothing. The `agent` policy, which adds Claude, handles EVM only
-> and has been tested against a stand-in for the API and the real sandbox, not against the real API.
+> and always-CONFIRM policies, which exist to show that they earn nothing. Uid 6 runs the `agent` policy, which asks a language model
+> (SubQ Savant 1.4) about EVM reports the library cannot reproduce.
 
 ### Sandbox images
 

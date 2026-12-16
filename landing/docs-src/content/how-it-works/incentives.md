@@ -142,8 +142,8 @@ the validator set on 15 December 2026 at block 8664217:
 
 | UID | Miner | Weight |
 |---|---|---|
-| 1 | Reference policy, on the validator's machine | 0.657 |
-| 5 | Reference policy, on a separate VPS | 0.341 |
+| 1 | Reference policy, on the machine the validator ran on | 0.657 |
+| 5 | Reference policy, on a VPS (a separate machine at the time) | 0.341 |
 | 4 | Registered, never reached | 0.002 |
 
 Uid 4's 0.002 is the newcomer floor: it has never answered a task, so it has fewer than 20 scored tasks.

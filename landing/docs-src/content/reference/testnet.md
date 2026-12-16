@@ -28,13 +28,14 @@ The validator is the subnet owner's hotkey. Every miner is registered from its o
 | UID | Role | Hotkey | Endpoint |
 |---|---|---|---|
 | 0 | Validator (subnet owner). Re-runs every exploit and sets weights | `5EFb7uMiWZSygfZWaTYfVdUsDdrr4iDFAyS7vHFuuxwGiyBd` | None; it only calls out |
-| 1 | Reference miner on the validator's machine | `5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw` | `127.0.0.2:8091` |
+| 1 | Reference miner | `5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw` | `127.0.0.2:8095` |
 | 2 | Adversarial: refutes every report | `5DPSqDw17FUnqD9UovzBtjn1rtypkK9wqJHw5q5UayCHXMHi` | `127.0.0.2:8092` |
 | 3 | Adversarial: confirms every report with an exploit that does nothing | `5FS4XrMnAKd88pwSD9L8XjkyziZjGz9H6eZAe2hseyJd6Exh` | `127.0.0.2:8093` |
 | 4 | Reference miner on a Windows 11 PC, installed with the Linux one-command script inside WSL 2 | `5H6zCC4C3mrVH9CgkhMfUq6oGgPGPT8FxNPPz4pbDhAeEcdK` | `192.168.1.12:8091`, not reachable from the validator |
-| 5 | Reference miner on a VPS, installed with the one-command script | `5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB` | `95.111.229.97:8091`, public |
+| 5 | Reference miner, installed on a VPS with the one-command script | `5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB` | `95.111.229.97:8091`, public |
+| 6 | Agent miner: SubQ Savant 1.4 on top of the reference library | `5CJH4nWPTiEKSGKyCkQ6MppnnnHVTgGcMBGjvzenntS2SiFd` | `127.0.0.2:8094` |
 
-UIDs 1 to 3 publish a loopback address, which the validator accepts only because it runs with `--allow-private-endpoints`. UIDs 2 and 3 exist to show that the scoring pays them nothing; they have held incentive 0 since the first epoch with weights. UID 4 is registered but its ledger shows no task answered: the validator cannot reach a private LAN address from outside.
+The validator and the miners that answer it (UIDs 1, 2, 3, 5 and 6) run on one VPS. UIDs 1, 2, 3 and 6 publish a loopback address, which the validator accepts only because it runs with `--allow-private-endpoints`. UID 5 publishes the VPS's public address; until 16 December 2026 the validator ran elsewhere and reached it over the internet. UIDs 2 and 3 exist to show that the scoring pays them nothing; they have held incentive 0 since the first epoch with weights. UID 4 is registered but its ledger shows no task answered: the validator cannot reach a private LAN address from outside.
 
 ## Inspect it yourself
 
@@ -78,5 +79,7 @@ btcli subnets show 709 --network test
 | 14 Dec 2026 | — | A fourth miner registers from a Windows 11 PC as UID 4; the validator cannot reach it |
 | 15 Dec 2026 | — | A reboot of the validator's machine stops the validator and the demo miners for 34 minutes. They now run as `systemd` services that restart a minute after any exit and start at boot |
 | 15 Dec 2026 | 8664112 | A miner on a VPS, installed with the one-command script, has registered as UID 5 and answers over the public internet. At this block it receives its first weight, 0.004; 108 of its first 110 scored answers are positive |
+| 15 Dec 2026 | — | The agent miner starts as UID 6. Its first model-written exploit is confirmed about an hour later |
+| 16 Dec 2026 | 8669526 | The validator, the demo miners and the agent miner move to the VPS that already ran UID 5. This is the block of the first weights set from there |
 
 Per-round logs and status snapshots from the first day are in [`docs/runs/`](https://github.com/mdlog/reproof/tree/main/docs/runs). The block-by-block account is in [`docs/TESTNET.md`](https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md).
