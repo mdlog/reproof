@@ -309,8 +309,13 @@ passed. What the move took:
 The services are now system units (`/etc/systemd/system/reproof709-*`, grouped
 in `reproof709.target`) and log to the journal:
 `journalctl -u reproof709-validator -f`. `reproof check` has to run on that
-host, where the intake directory is. The status-page job stayed on the desktop:
-`scripts/status-kick.sh` has the report signed on the VPS and fetches it over
-SSH (`REPROOF_REPORT_SSH`, `REPROOF_REPORT_DIR`). Since the move uid 5 shares
+host, where the intake directory is. The status-page job
+(`scripts/status-kick.sh`) followed a few hours later as
+`reproof709-status.service`, with a fine-grained GitHub token for this
+repository only (Contents and Actions, read and write). Nothing of the subnet
+runs on the desktop any more. To keep GitHub credentials off the validator's
+host instead, run the script elsewhere with `REPROOF_REPORT_SSH` and
+`REPROOF_REPORT_DIR`: it has the report signed there and fetches only the
+finished file. Since the move uid 5 shares
 its machine with the validator, so it no longer shows a miner being reached
 over the public internet; the record above is from before.
