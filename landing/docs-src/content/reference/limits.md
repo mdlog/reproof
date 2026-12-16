@@ -13,7 +13,7 @@ Reproof is a hackathon prototype running on testnet. This page lists its limits 
 
 ## Intake and verdicts
 
-- **No public intake on testnet.** Reports go in through a directory on the validator's machine (`reproof validator --intake DIR`). `reproof gateway` puts an authenticated HTTP API and a web form in front of it ([how to host one](https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md)), but the testnet validator does not offer one to the public yet.
+- **The hosted intake is by invitation.** The testnet validator takes EVM reports at [95-111-229-97.sslip.io](https://95-111-229-97.sslip.io/), with an API key the owner hands out. It runs on the validator's machine and has no uptime promise. It does not take C reports. To host your own, see [`docs/GATEWAY.md`](https://github.com/mdlog/reproof/blob/main/docs/GATEWAY.md).
 - **Verdicts are not signed.** They are JSON files in the validator's state directory. A `confirmed` verdict does not need a signature, because you can re-run its exploit with `reproof check replay`. A `likely_invalid` verdict has no such check. The validator's per-miner report on the [status page](https://mdlog.github.io/reproof/) is signed.
 - **Code goes to miners.** The validator sends your report and code to the miners it picks. Do not send code under an embargo you are not allowed to share. A [restricted](/docs/guides/send-reports/#before-you-send) report goes only to miners the operator trusts, but the link to a miner is plain HTTP and a miner with a language model sends the code to its provider.
 - **The impact is proved, not the explanation.** A report with the right impact and the wrong cause comes back `confirmed`, with the real root cause in the verdict. See [Verdicts](/docs/how-it-works/verdicts/).
@@ -61,7 +61,7 @@ The plan below is from the [Checkpoint #1 proposal](https://github.com/mdlog/rep
 |---|---|---|
 | 10–15 Dec | Local subnet, EVM sandbox and oracle, first canary corpus | Done, with a smaller corpus than planned |
 | 13–22 Dec | Testnet subnet with one validator, the reference miner and two adversarial miners; adversarial simulation | Done: subnet 709, and the [simulation](https://github.com/mdlog/reproof/blob/main/docs/SIMULATION.md) |
-| 3–11 Jan | C/C++ domain; intake and CLI; dashboard; pilot verdicts | C domain, `reproof check` and the status page are done. The software for a hosted intake is ready; a public one and the unseen-code pilot are not |
+| 3–11 Jan | C/C++ domain; intake and CLI; dashboard; pilot verdicts | C domain, `reproof check` and the status page are done. The hosted intake is live, by invitation, since 16 December. The unseen-code pilot is not done |
 | 12 Jan | Final submission: repository, demo video, testnet deployment, pitch | In progress |
 | After | Pilots with open-source maintainers and a bounty program; mainnet decision | Not started |
 

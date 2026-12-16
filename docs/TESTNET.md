@@ -309,7 +309,8 @@ passed. What the move took:
 The services are now system units (`/etc/systemd/system/reproof709-*`, grouped
 in `reproof709.target`) and log to the journal:
 `journalctl -u reproof709-validator -f`. `reproof check` has to run on that
-host, where the intake directory is. The status-page job
+host, where the intake directory is, or go through [the hosted intake](#the-hosted-intake).
+The status-page job
 (`scripts/status-kick.sh`) followed a few hours later as
 `reproof709-status.service`, with a fine-grained GitHub token for this
 repository only (Contents and Actions, read and write). Nothing of the subnet
@@ -319,3 +320,31 @@ host instead, run the script elsewhere with `REPROOF_REPORT_SSH` and
 finished file. Since the move uid 5 shares
 its machine with the validator, so it no longer shows a miner being reached
 over the public internet; the record above is from before.
+
+## The hosted intake
+
+Since 16 December 2026 the VPS also takes reports over HTTPS at https://95-111-229-97.sslip.io
+(`sslip.io` resolves that name to the address in it). Two more units serve it:
+
+- `reproof709-gateway`, in `reproof709.target`: `reproof gateway serve` on
+  `127.0.0.1:8090`, EVM only. Keys and the record of who sent what are in
+  `runs/testnet-709/gateway`. The unit hides everything else under `/root`
+  (wallets, model keys, SSH keys, private canaries), sees the state directory
+  read-only and can open only loopback connections.
+- `caddy`: TLS on 443 and the redirect from 80, configured in
+  `/etc/caddy/Caddyfile`.
+
+Give a client a key, and take it back:
+
+```bash
+cd /root/reproof
+.venv/bin/reproof gateway key add <client> --data runs/testnet-709/gateway --daily-limit 50
+.venv/bin/reproof gateway key list --data runs/testnet-709/gateway
+.venv/bin/reproof gateway key revoke <id> --data runs/testnet-709/gateway
+```
+
+Who sent what, and what came of it:
+
+```bash
+journalctl -u reproof709-gateway -u reproof709-validator | grep -E "queued by|live report"
+```

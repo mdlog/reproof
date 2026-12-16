@@ -169,6 +169,8 @@ reads the verdict with `reproof check wait`, and re-runs a confirmed PoC on its
 own machine with `reproof check replay`: [`docs/CHECK.md`](docs/CHECK.md).
 `reproof gateway` hosts that intake over HTTP, with API keys and a web form, so
 a program needs no account on the validator's machine: [`docs/GATEWAY.md`](docs/GATEWAY.md).
+The testnet validator's is at https://95-111-229-97.sslip.io; ask for a key in an
+[issue](https://github.com/mdlog/reproof/issues).
 A second validator, with its own private canaries: [`docs/VALIDATING.md`](docs/VALIDATING.md).
 
 Creating the subnet, funding wallets and what to expect in the first hours are

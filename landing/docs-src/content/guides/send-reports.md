@@ -6,7 +6,7 @@ description: Hand the subnet a bug report and the code it is about, then read ba
 This guide is for whoever receives bug reports: a bounty program, an audit contest, or a protocol team. You give the subnet three things: the code, the report, and the effect that would make the report true. A validator mixes the report in with its canaries, miners try to prove it, and you get back one of three verdicts.
 
 > [!IMPORTANT]
-> The intake is a directory on the validator's machine. A validator's operator can [host it over HTTPS](#through-a-hosted-intake), but the testnet validator, the subnet owner's, does not offer a public intake yet. Until it does, you need access to that machine or your own validator (see [Run a validator](/docs/guides/run-a-validator/)).
+> The testnet validator takes EVM reports over HTTPS at [95-111-229-97.sslip.io](https://95-111-229-97.sslip.io/), since 16 December 2026. You need an API key: ask for one in a [GitHub issue](https://github.com/mdlog/reproof/issues), without putting the report or the code in it. [Through a hosted intake](#through-a-hosted-intake) shows the commands. Those with `--intake` and `--state` are for a validator of your own (see [Run a validator](/docs/guides/run-a-validator/)).
 
 ## Before you start
 
@@ -102,10 +102,10 @@ If the operator runs `reproof gateway`, you get an address and an API key, and t
 
 ```bash
 export REPROOF_API_KEY=rpf_...
-reproof check submit --gateway https://intake.example.org \
+reproof check submit --gateway https://95-111-229-97.sslip.io \
   --snapshot ./my-target --report ./report.md --spec ./spec.json
-reproof check wait <id> --gateway https://intake.example.org --out ./poc
-reproof check replay <id> --gateway https://intake.example.org \
+reproof check wait <id> --gateway https://95-111-229-97.sslip.io --out ./poc
+reproof check replay <id> --gateway https://95-111-229-97.sslip.io \
   --snapshot ./my-target --spec ./spec.json
 ```
 
@@ -180,6 +180,8 @@ On 14 December 2026, six reports built from the public corpus were sent to the s
 - Both real reports came back `confirmed`, and `check replay` reproduced their PoCs on the submitter's machine in 0.3 and 0.2 seconds.
 
 The record is [`docs/PILOT.md`](https://github.com/mdlog/reproof/blob/main/docs/PILOT.md). The reference miner already knows these bug classes, so this run measures the delivery path, not how the subnet handles code nobody has seen.
+
+On 16 December 2026, three more reports on a public corpus case went through the hosted intake from another machine: a true one came back `confirmed` in 22 seconds, a false one `likely_invalid` in 89 seconds, and one whose code does not compile `failed`, with the compiler's message.
 
 ## C code
 

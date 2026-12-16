@@ -97,5 +97,5 @@ The oracle builds the snapshot with clang 18 under ASan and UBSan. A report coun
   - EVM: Solidity 0.8.28, EVM cancun, Foundry without network access.
   - C: clang 18 with ASan and UBSan.
 - The LLM miner (`--policy agent`) handles EVM only.
-- The intake is a directory on the validator's machine. `reproof gateway` puts an authenticated HTTP API in front of it ([GATEWAY.md](GATEWAY.md)); the testnet validator does not offer a public one yet.
+- The intake is a directory on the validator's machine. `reproof gateway` puts an authenticated HTTP API in front of it ([GATEWAY.md](GATEWAY.md)); the testnet validator's is at https://95-111-229-97.sslip.io, EVM only. It needs a key: ask for one in a [GitHub issue](https://github.com/mdlog/reproof/issues).
 - One of the honest miners that answer on testnet (uid 5) runs the reference policy, which confirms only bug classes its technique library already knows. The other two (uids 1 and 6) run the LLM miner (`--policy agent`, see [MINING.md](MINING.md)), which is built to handle reports on code that no library knows; their record is still short.
