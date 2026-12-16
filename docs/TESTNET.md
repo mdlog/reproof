@@ -239,8 +239,8 @@ format in `reproof/miners/agent.py`). Count them with
 `grep -o 'source=[a-z-]*' runs/testnet-709/agent.log | sort | uniq -c`.
 
 The miner can also answer through SubQ Savant (`REPROOF_AGENT_PROVIDER=subq`,
-key `SUBQ_API_KEY` in the same credentials file); that provider is built and
-tested against a scripted server but has not run on testnet yet.
+key `SUBQ_API_KEY` in the same credentials file); that provider was
+first tested against a scripted server.
 
 At about 18:15 WITA the same day the live miner was switched to Savant. Where
 Claude had refused every call, Savant answered: of its first five judgements
@@ -279,3 +279,29 @@ restarted 60 seconds after any exit and started at boot (with lingering on,
 so no login is needed). Killing the validator with SIGKILL brought it back a
 minute later with its ledger restored. Do not run `testnet-tmux.sh` next to
 such services: it would start a second validator on the same hotkey and state.
+
+On 16 December 2026 at 07:33 WITA the validator, the three demo miners and the
+agent miner moved from that desktop to the VPS that already ran uid 5. Between
+the last task on the old machine and the first on the new one about a minute
+passed. What the move took:
+
+- The corpus was checked in the VPS's own sandbox images first
+  (`reproof corpus --runtime docker`, then `--domain c`): 4/4 and 6/6 cases.
+- Only hotkeys and public coldkeys were copied. The owner's coldkey is not on
+  the VPS, and the miners there run without `--register`.
+- The old validator was stopped before the last copy of `state/`, so the two
+  never ran at once; the ledger was restored on the new host.
+- uid 1 now publishes `127.0.0.2:8095`, because uid 5 holds port 8091 there.
+- uid 4's published address is on a home LAN. From the VPS its packets vanish
+  instead of being refused, and every task that drew it waited the full 120 s
+  deadline. An `unreachable` route for `192.168.0.0/16`, set by the validator's
+  unit, makes that fail at once.
+
+The services are now system units (`/etc/systemd/system/reproof709-*`, grouped
+in `reproof709.target`) and log to the journal:
+`journalctl -u reproof709-validator -f`. `reproof check` has to run on that
+host, where the intake directory is. The status-page job stayed on the desktop:
+`scripts/status-kick.sh` has the report signed on the VPS and fetches it over
+SSH (`REPROOF_REPORT_SSH`, `REPROOF_REPORT_DIR`). Since the move uid 5 shares
+its machine with the validator, so it no longer shows a miner being reached
+over the public internet; the record above is from before.
