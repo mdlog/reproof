@@ -1,6 +1,6 @@
 ---
 title: Miner policies
-description: What each built-in miner policy does, how the Claude agent policy works and what it costs, and how to write your own.
+description: What each built-in miner policy does, how the LLM agent policy works and what it costs, and how to write your own.
 ---
 
 A policy is the part of a miner that turns a task into an answer. It knows nothing about hotkeys, commitments or the network: the miner neuron handles those. You choose one with `reproof miner --policy <name>`.
@@ -10,7 +10,7 @@ A policy is the part of a miner that turns a task into an answer. It knows nothi
 | Policy | What it does | Purpose |
 |---|---|---|
 | `reference` (default) | Tries every exploit technique in its library in its own sandbox. CONFIRMs what reproduced, REFUTEs when a technique fits and every fitting one failed, ABSTAINs otherwise | The open-source baseline |
-| `agent` | The reference library first, then Claude for EVM reports the library cannot reproduce | Reports on code no library knows |
+| `agent` | The reference library first, then a language model (Claude or SubQ Savant) for EVM reports the library cannot reproduce | Reports on code no library knows |
 | `lazy_refuter` | REFUTEs every report | Adversary: shows that blanket refusal earns nothing |
 | `slop_confirmer` | CONFIRMs every report with a PoC that looks the part and does nothing | Adversary: shows that fake PoCs earn nothing |
 | `memorizer` | Recognizes public corpus cases by contract name and replays the stored PoC without running it | Adversary: shows that memorizing the corpus earns nothing |
@@ -100,7 +100,7 @@ The answer follows from what happened:
 |---|---|
 | A PoC reproduced in the miner's sandbox | CONFIRM, confidence 0.97, with that PoC |
 | The model judged the report `not_exploitable` and is at least 85% sure it is false (`confidence` ≥ 0.85) | REFUTE |
-| A library technique fitted and failed, and Claude did not judge the report exploitable | The library's REFUTE |
+| A library technique fitted and failed, and the model did not judge the report exploitable | The library's REFUTE |
 | Anything else | ABSTAIN, confidence 0.5 |
 
 An API error, a timeout, a cut-off response or a refusal by the model falls back to the library's answer, so trouble with the API never takes the miner down. When the library's techniques fitted and failed, that answer is a REFUTE, even if the model refused before judging the report.
@@ -140,7 +140,7 @@ Each call allows up to 16,000 output tokens.
 The validator sends the same canary snapshots again and again, under new names and a new salt each time. The miner keeps every judgement in its cache, keyed by a fingerprint of the snapshot and spec that ignores the salt and the renaming, so each snapshot is paid for once. A cached PoC is re-run in the sandbox before the miner uses it. A cached judgement of "exploitable" whose PoC never reproduced gets one more paid attempt; after that the cached judgement is reused.
 
 > [!IMPORTANT]
-> Since 15 December 2026 the agent policy runs on testnet as UID 6, against the real API. In its first 57 tasks the model wrote no exploit that reproduced: all 21 CONFIRMs came from the library, and the model declined 16 of the reports it was asked about. It handles EVM only; C tasks get the library's answer. Details in [`docs/TESTNET.md`](https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md#the-agent-miner-uid-6).
+> Since 15 December 2026 the agent policy runs on testnet as UID 6, against the real API. It started with Claude Sonnet 5.5: in its first 57 tasks the model wrote no exploit that reproduced, all 21 CONFIRMs came from the library, and the model declined 16 of the reports it was asked about. About 40 minutes later it was switched to SubQ Savant 1.4, which the same evening wrote the first model-written exploit confirmed on the subnet. The policy handles EVM only; C tasks get the library's answer. Details in [`docs/TESTNET.md`](https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md#the-agent-miner-uid-6).
 
 Source: [`reproof/miners/agent.py`](https://github.com/mdlog/reproof/blob/main/reproof/miners/agent.py).
 

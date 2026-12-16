@@ -3,7 +3,7 @@ title: CLI
 description: Every reproof command and flag with its default, as defined in the source, plus the environment variables the tools read.
 ---
 
-Reproof installs one command, `reproof`. `pip install -e .` gives the offline commands; `pip install -e ".[chain]"` adds what `miner`, `validator`, `subnet` and `localnet` need, and `".[chain,agent]"` adds the Anthropic SDK for the `agent` miner policy. Every command prints its own help:
+Reproof installs one command, `reproof`. `pip install -e .` gives the offline commands; `pip install -e ".[chain]"` adds what `miner`, `validator`, `subnet` and `localnet` need, and `".[chain,agent]"` adds the Anthropic SDK and the HTTP client the `agent` miner policy uses. Every command prints its own help:
 
 ```bash
 reproof <command> --help
@@ -252,11 +252,14 @@ An adversarial run with the real corpus, real PoCs and the real oracle, without 
 | `REPROOF_DOCKER_RUNTIME` | none | Sandbox runner: Docker runtime, for example `runsc` for gVisor. Not exercised |
 | `REPROOF_BUILD_NETWORK` | none | Image build scripts: Docker network for the build, for example `host` on WSL 2 |
 | `REPROOF_CC`, `REPROOF_SYMBOLIZER` | `clang`, `llvm-symbolizer` from `PATH` | C oracle: compiler and symbolizer. Set inside the C image |
-| `ANTHROPIC_API_KEY` | none | `agent` policy: API key |
+| `REPROOF_AGENT_PROVIDER` | `anthropic` | `agent` policy: model provider, `anthropic` or `subq` |
+| `ANTHROPIC_API_KEY` | none | `agent` policy: API key for `anthropic` |
+| `SUBQ_API_KEY` | none | `agent` policy: API key for `subq` |
 | `REPROOF_LLM_ENV` | `~/.config/reproof/llm.env` | `agent` policy: credentials file, read when no credentials are in the environment |
-| `REPROOF_AGENT_MODEL` | `claude-sonnet-5-5` | `agent` policy: model |
+| `REPROOF_AGENT_MODEL` | `claude-sonnet-5-5` (`anthropic`), `subq-savant-1.4` (`subq`) | `agent` policy: model |
 | `REPROOF_AGENT_EFFORT` | `medium` | `agent` policy: effort level |
-| `REPROOF_AGENT_MAX_PER_HOUR` | `20` | `agent` policy: Claude calls per hour |
+| `REPROOF_AGENT_MAX_PER_HOUR` | `20` | `agent` policy: model calls per hour |
+| `REPROOF_AGENT_MAX_TOKENS` | `16000` | `agent` policy: output token cap per answer |
 | `REPROOF_AGENT_CACHE` | `~/.cache/reproof/agent-cache.json` | `agent` policy: judgement cache |
 
 The one-command miner installer reads its own `REPROOF_*` settings; they are listed in [Run a miner](/docs/guides/run-a-miner/#install-with-one-command).

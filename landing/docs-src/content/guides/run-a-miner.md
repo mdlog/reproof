@@ -189,7 +189,7 @@ On canaries, your stated confidence adds a bounded log score with weight 0.2: 0 
 
 ## Choose a policy
 
-`--policy reference`, the default, tries every exploit technique in its library and does not call any model. `--policy agent` adds Claude for reports the library cannot reproduce. [Miner policies](/docs/guides/miner-policies/) explains both and how to write your own.
+`--policy reference`, the default, tries every exploit technique in its library and does not call any model. `--policy agent` adds a language model (Claude or SubQ Savant) for EVM reports the library cannot reproduce. [Miner policies](/docs/guides/miner-policies/) explains both and how to write your own.
 
 ## Troubleshooting
 

@@ -92,6 +92,6 @@ The oracle builds the snapshot with clang 18 under ASan and UBSan. A report coun
 - Two domains, on pinned toolchains:
   - EVM: Solidity 0.8.28, EVM cancun, Foundry without network access.
   - C: clang 18 with ASan and UBSan.
-- The Claude miner handles EVM only.
+- The LLM miner (`--policy agent`) handles EVM only.
 - The intake is a directory on the validator's machine. A hosted intake with authentication is future work.
-- The miners on testnet run the reference policy. That policy confirms only bug classes its technique library already knows. The Claude miner (`--policy agent`, see [MINING.md](MINING.md)) is built to handle reports on code that no library knows.
+- Two of the honest miners that answer on testnet (uids 1 and 5) run the reference policy, which confirms only bug classes its technique library already knows. The third (uid 6) runs the LLM miner (`--policy agent`, see [MINING.md](MINING.md)), which is built to handle reports on code that no library knows; its record is still short.

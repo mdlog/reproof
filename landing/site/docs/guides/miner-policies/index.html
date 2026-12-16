@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Miner policies · Reproof docs</title>
-<meta name="description" content="What each built-in miner policy does, how the Claude agent policy works and what it costs, and how to write your own.">
+<meta name="description" content="What each built-in miner policy does, how the LLM agent policy works and what it costs, and how to write your own.">
 <link rel="canonical" href="https://reproof.mdloglabs.org/docs/guides/miner-policies/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Miner policies · Reproof docs">
-<meta property="og:description" content="What each built-in miner policy does, how the Claude agent policy works and what it costs, and how to write your own.">
+<meta property="og:description" content="What each built-in miner policy does, how the LLM agent policy works and what it costs, and how to write your own.">
 <meta property="og:url" content="https://reproof.mdloglabs.org/docs/guides/miner-policies/">
 <meta property="og:image" content="https://reproof.mdloglabs.org/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -50,7 +50,7 @@
     <article class="doc">
       <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/docs/">Docs</a></li><li>Guides</li></ol></nav>
       <h1>Miner policies</h1>
-      <p class="lede">What each built-in miner policy does, how the Claude agent policy works and what it costs, and how to write your own.</p>
+      <p class="lede">What each built-in miner policy does, how the LLM agent policy works and what it costs, and how to write your own.</p>
       <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#built-in-policies" data-level="2">Built-in policies</a></li><li><a href="#what-a-policy-receives" data-level="2">What a policy receives</a></li><li><a href="#what-a-policy-returns" data-level="2">What a policy returns</a><ul><li><a href="#writing-the-evm-exploit" data-level="3">Writing the EVM exploit</a></li></ul></li><li><a href="#the-reference-policy" data-level="2">The reference policy</a></li><li><a href="#the-agent-policy" data-level="2">The agent policy</a><ul><li><a href="#set-it-up" data-level="3">Set it up</a></li><li><a href="#configuration" data-level="3">Configuration</a></li><li><a href="#cost-control" data-level="3">Cost control</a></li></ul></li><li><a href="#write-your-own-policy" data-level="2">Write your own policy</a></li></ul></nav></details>
       <div class="prose">
 <p>A policy is the part of a miner that turns a task into an answer. It knows nothing about hotkeys, commitments or the network: the miner neuron handles those. You choose one with <code>reproof miner --policy &lt;name&gt;</code>.</p>
@@ -71,7 +71,7 @@
 </tr>
 <tr>
 <td><code>agent</code></td>
-<td>The reference library first, then Claude for EVM reports the library cannot reproduce</td>
+<td>The reference library first, then a language model (Claude or SubQ Savant) for EVM reports the library cannot reproduce</td>
 <td>Reports on code no library knows</td>
 </tr>
 <tr>
@@ -237,7 +237,7 @@ interface<span class="t-w"> </span>ISetup<span class="t-w"> </span><span class="
 <td>REFUTE</td>
 </tr>
 <tr>
-<td>A library technique fitted and failed, and Claude did not judge the report exploitable</td>
+<td>A library technique fitted and failed, and the model did not judge the report exploitable</td>
 <td>The library's REFUTE</td>
 </tr>
 <tr>
@@ -308,7 +308,7 @@ reproof<span class="t-w"> </span>miner<span class="t-w"> </span>--network<span c
 <p>The validator sends the same canary snapshots again and again, under new names and a new salt each time. The miner keeps every judgement in its cache, keyed by a fingerprint of the snapshot and spec that ignores the salt and the renaming, so each snapshot is paid for once. A cached PoC is re-run in the sandbox before the miner uses it. A cached judgement of "exploitable" whose PoC never reproduced gets one more paid attempt; after that the cached judgement is reused.</p>
 <div class="callout callout-important">
 <p class="callout-title">Important</p>
-<p>Since 15 December 2026 the agent policy runs on testnet as UID 6, against the real API. In its first 57 tasks the model wrote no exploit that reproduced: all 21 CONFIRMs came from the library, and the model declined 16 of the reports it was asked about. It handles EVM only; C tasks get the library's answer. Details in <a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md#the-agent-miner-uid-6" rel="noopener"><code>docs/TESTNET.md</code></a>.</p>
+<p>Since 15 December 2026 the agent policy runs on testnet as UID 6, against the real API. It started with Claude Sonnet 5.5: in its first 57 tasks the model wrote no exploit that reproduced, all 21 CONFIRMs came from the library, and the model declined 16 of the reports it was asked about. About 40 minutes later it was switched to SubQ Savant 1.4, which the same evening wrote the first model-written exploit confirmed on the subnet. The policy handles EVM only; C tasks get the library's answer. Details in <a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md#the-agent-miner-uid-6" rel="noopener"><code>docs/TESTNET.md</code></a>.</p>
 </div>
 <p>Source: <a class="ext" href="https://github.com/mdlog/reproof/blob/main/reproof/miners/agent.py" rel="noopener"><code>reproof/miners/agent.py</code></a>.</p>
 <h2 id="write-your-own-policy">Write your own policy<a class="anchor" href="#write-your-own-policy" title="Link to this section">#</a></h2>
@@ -338,7 +338,7 @@ reproof<span class="t-w"> </span>miner<span class="t-w"> </span>--network<span c
 </ul>
 <p>What does not pay, as measured in <a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/SIMULATION.md" rel="noopener"><code>docs/SIMULATION.md</code></a>: refuting everything, confirming everything, replaying stored exploits without running them, and copying another miner's exploit. Answers are committed before any is revealed, and a revealed bundle that does not match its commitment counts as a failed CONFIRM.</p>
       </div>
-      <footer class="doc-foot"><p class="doc-meta"><span>Updated 15 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/guides/miner-policies.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/run-a-miner/" rel="prev"><span>Previous</span>Run a miner</a><a class="pager-next" href="/docs/guides/run-a-validator/" rel="next"><span>Next</span>Run a validator</a></nav></footer>
+      <footer class="doc-foot"><p class="doc-meta"><span>Updated 16 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/guides/miner-policies.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/run-a-miner/" rel="prev"><span>Previous</span>Run a miner</a><a class="pager-next" href="/docs/guides/run-a-validator/" rel="next"><span>Next</span>Run a validator</a></nav></footer>
     </article>
     <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#built-in-policies" data-level="2">Built-in policies</a></li><li><a href="#what-a-policy-receives" data-level="2">What a policy receives</a></li><li><a href="#what-a-policy-returns" data-level="2">What a policy returns</a><ul><li><a href="#writing-the-evm-exploit" data-level="3">Writing the EVM exploit</a></li></ul></li><li><a href="#the-reference-policy" data-level="2">The reference policy</a></li><li><a href="#the-agent-policy" data-level="2">The agent policy</a><ul><li><a href="#set-it-up" data-level="3">Set it up</a></li><li><a href="#configuration" data-level="3">Configuration</a></li><li><a href="#cost-control" data-level="3">Cost control</a></li></ul></li><li><a href="#write-your-own-policy" data-level="2">Write your own policy</a></li></ul></nav></aside>
   </main>

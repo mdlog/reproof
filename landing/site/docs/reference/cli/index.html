@@ -53,7 +53,7 @@
       <p class="lede">Every reproof command and flag with its default, as defined in the source, plus the environment variables the tools read.</p>
       <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-labelledby="toc-m-h"><p class="toc-h" id="toc-m-h">On this page</p><ul><li><a href="#commands" data-level="2">Commands</a></li><li><a href="#chain-options" data-level="2">Chain options</a></li><li><a href="#reproof-check" data-level="2">reproof check</a><ul><li><a href="#reproof-check-submit" data-level="3">reproof check submit</a></li><li><a href="#reproof-check-status" data-level="3">reproof check status</a></li><li><a href="#reproof-check-wait" data-level="3">reproof check wait</a></li><li><a href="#reproof-check-replay" data-level="3">reproof check replay</a></li><li><a href="#exit-codes" data-level="3">Exit codes</a></li></ul></li><li><a href="#reproof-miner" data-level="2">reproof miner</a></li><li><a href="#reproof-validator" data-level="2">reproof validator</a></li><li><a href="#reproof-subnet" data-level="2">reproof subnet</a><ul><li><a href="#reproof-subnet-create" data-level="3">reproof subnet create</a></li><li><a href="#reproof-subnet-status" data-level="3">reproof subnet status</a></li></ul></li><li><a href="#reproof-localnet" data-level="2">reproof localnet</a><ul><li><a href="#reproof-localnet-up" data-level="3">reproof localnet up</a></li><li><a href="#reproof-localnet-down" data-level="3">reproof localnet down</a></li><li><a href="#reproof-localnet-demo" data-level="3">reproof localnet demo</a></li></ul></li><li><a href="#reproof-corpus" data-level="2">reproof corpus</a></li><li><a href="#reproof-sim" data-level="2">reproof sim</a></li><li><a href="#reproof-e2e" data-level="2">reproof e2e</a></li><li><a href="#environment-variables" data-level="2">Environment variables</a></li></ul></nav></details>
       <div class="prose">
-<p>Reproof installs one command, <code>reproof</code>. <code>pip install -e .</code> gives the offline commands; <code>pip install -e ".[chain]"</code> adds what <code>miner</code>, <code>validator</code>, <code>subnet</code> and <code>localnet</code> need, and <code>".[chain,agent]"</code> adds the Anthropic SDK for the <code>agent</code> miner policy. Every command prints its own help:</p>
+<p>Reproof installs one command, <code>reproof</code>. <code>pip install -e .</code> gives the offline commands; <code>pip install -e ".[chain]"</code> adds what <code>miner</code>, <code>validator</code>, <code>subnet</code> and <code>localnet</code> need, and <code>".[chain,agent]"</code> adds the Anthropic SDK and the HTTP client the <code>agent</code> miner policy uses. Every command prints its own help:</p>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>&lt;command&gt;<span class="t-w"> </span>--help</code></pre></div>
 <h2 id="commands">Commands<a class="anchor" href="#commands" title="Link to this section">#</a></h2>
 <div class="table-wrap"><table>
@@ -613,9 +613,19 @@
 <td>C oracle: compiler and symbolizer. Set inside the C image</td>
 </tr>
 <tr>
+<td><code>REPROOF_AGENT_PROVIDER</code></td>
+<td><code>anthropic</code></td>
+<td><code>agent</code> policy: model provider, <code>anthropic</code> or <code>subq</code></td>
+</tr>
+<tr>
 <td><code>ANTHROPIC_API_KEY</code></td>
 <td>none</td>
-<td><code>agent</code> policy: API key</td>
+<td><code>agent</code> policy: API key for <code>anthropic</code></td>
+</tr>
+<tr>
+<td><code>SUBQ_API_KEY</code></td>
+<td>none</td>
+<td><code>agent</code> policy: API key for <code>subq</code></td>
 </tr>
 <tr>
 <td><code>REPROOF_LLM_ENV</code></td>
@@ -624,7 +634,7 @@
 </tr>
 <tr>
 <td><code>REPROOF_AGENT_MODEL</code></td>
-<td><code>claude-sonnet-5-5</code></td>
+<td><code>claude-sonnet-5-5</code> (<code>anthropic</code>), <code>subq-savant-1.4</code> (<code>subq</code>)</td>
 <td><code>agent</code> policy: model</td>
 </tr>
 <tr>
@@ -635,7 +645,12 @@
 <tr>
 <td><code>REPROOF_AGENT_MAX_PER_HOUR</code></td>
 <td><code>20</code></td>
-<td><code>agent</code> policy: Claude calls per hour</td>
+<td><code>agent</code> policy: model calls per hour</td>
+</tr>
+<tr>
+<td><code>REPROOF_AGENT_MAX_TOKENS</code></td>
+<td><code>16000</code></td>
+<td><code>agent</code> policy: output token cap per answer</td>
 </tr>
 <tr>
 <td><code>REPROOF_AGENT_CACHE</code></td>
@@ -646,7 +661,7 @@
 </table></div>
 <p>The one-command miner installer reads its own <code>REPROOF_*</code> settings; they are listed in <a href="/docs/guides/run-a-miner/#install-with-one-command">Run a miner</a>.</p>
       </div>
-      <footer class="doc-foot"><p class="doc-meta"><span>Updated 15 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/reference/cli.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/run-a-validator/" rel="prev"><span>Previous</span>Run a validator</a><a class="pager-next" href="/docs/reference/spec/" rel="next"><span>Next</span>Spec format</a></nav></footer>
+      <footer class="doc-foot"><p class="doc-meta"><span>Updated 16 December 2026</span><a class="ext" href="https://github.com/mdlog/reproof/blob/main/landing/docs-src/content/reference/cli.md">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="/docs/guides/run-a-validator/" rel="prev"><span>Previous</span>Run a validator</a><a class="pager-next" href="/docs/reference/spec/" rel="next"><span>Next</span>Spec format</a></nav></footer>
     </article>
     <aside class="rail"><nav class="toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ul><li><a href="#commands" data-level="2">Commands</a></li><li><a href="#chain-options" data-level="2">Chain options</a></li><li><a href="#reproof-check" data-level="2">reproof check</a><ul><li><a href="#reproof-check-submit" data-level="3">reproof check submit</a></li><li><a href="#reproof-check-status" data-level="3">reproof check status</a></li><li><a href="#reproof-check-wait" data-level="3">reproof check wait</a></li><li><a href="#reproof-check-replay" data-level="3">reproof check replay</a></li><li><a href="#exit-codes" data-level="3">Exit codes</a></li></ul></li><li><a href="#reproof-miner" data-level="2">reproof miner</a></li><li><a href="#reproof-validator" data-level="2">reproof validator</a></li><li><a href="#reproof-subnet" data-level="2">reproof subnet</a><ul><li><a href="#reproof-subnet-create" data-level="3">reproof subnet create</a></li><li><a href="#reproof-subnet-status" data-level="3">reproof subnet status</a></li></ul></li><li><a href="#reproof-localnet" data-level="2">reproof localnet</a><ul><li><a href="#reproof-localnet-up" data-level="3">reproof localnet up</a></li><li><a href="#reproof-localnet-down" data-level="3">reproof localnet down</a></li><li><a href="#reproof-localnet-demo" data-level="3">reproof localnet demo</a></li></ul></li><li><a href="#reproof-corpus" data-level="2">reproof corpus</a></li><li><a href="#reproof-sim" data-level="2">reproof sim</a></li><li><a href="#reproof-e2e" data-level="2">reproof e2e</a></li><li><a href="#environment-variables" data-level="2">Environment variables</a></li></ul></nav></aside>
   </main>

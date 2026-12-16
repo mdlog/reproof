@@ -7,7 +7,7 @@ description: Short answers to the questions people ask most about Reproof, with 
 
 ### Does Reproof use AI?
 
-The subnet itself does not: verdicts come from running exploits in a sandbox, not from a model's opinion. Miners may use anything to write their exploits. The miners on testnet today run the `reference` policy, which uses no AI. An optional `agent` policy puts Claude in front of the sandbox, but the validator never trusts the model: an exploit that does not reproduce earns nothing. See [Miner policies](/docs/guides/miner-policies/).
+The subnet itself does not: verdicts come from running exploits in a sandbox, not from a model's opinion. Miners may use anything to write their exploits. On testnet today, UIDs 1 and 5 run the `reference` policy, which uses no AI, and UID 6 runs the `agent` policy, which asks a language model (SubQ Savant) about EVM reports its library cannot reproduce. The validator never trusts the model: an exploit that does not reproduce earns nothing. See [Miner policies](/docs/guides/miner-policies/).
 
 ### Is `likely_invalid` a proof?
 

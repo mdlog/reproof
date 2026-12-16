@@ -114,9 +114,9 @@ The Overview page is `content/index.md` (no section folder).
 - Be honest about limits. Things that are true today and must not be overstated:
   - one validator (the subnet owner's), on testnet only, netuid 709;
   - the intake is a directory on the validator's machine; there is no hosted API yet;
-  - the testnet miners run the `reference` policy, which does not use AI and does not read the report;
-  - the `agent` policy (Claude) has been tested against a stand-in API and the real sandbox, never
-    against the real API; it handles EVM only;
+  - on testnet, UIDs 1 and 5 run the `reference` policy, which does not use AI and does not read the
+    report; UID 6 runs the `agent` policy with SubQ Savant (Claude for its first 40 minutes, on
+    15 December 2026); it handles EVM only and its record is short;
   - the Docker sandbox uses the default runtime; gVisor support exists in the runner but is not
     exposed by the CLI;
   - performance on code no miner has seen has not been measured;

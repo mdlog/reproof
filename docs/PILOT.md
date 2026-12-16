@@ -61,4 +61,4 @@ The localnet demo in the README did not hit this, because it ran two reference m
 
 These targets have not been written yet. The case format and the three-way check they must pass are in [VALIDATING.md](VALIDATING.md#private-canaries).
 
-Until they exist, nothing here shows how the subnet handles such code. The reference miner would abstain on it. `--policy agent` is built for it, but it has only been tested with a stand-in for the API.
+Until they exist, nothing here shows how the subnet handles such code. The reference miner would abstain on it. `--policy agent` is built for it. It has run on testnet as uid 6 since 15 December 2026 ([TESTNET.md](TESTNET.md#the-agent-miner-uid-6)), but not on targets like these.
