@@ -22,7 +22,7 @@ build-backend = "setuptools.build_meta"
 include = ["reproof*"]
 
 [tool.setuptools.package-data]
-reproof = ["sandbox/*.toml"]
+reproof = ["sandbox/*.toml", "web/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

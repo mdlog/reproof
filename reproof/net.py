@@ -10,8 +10,10 @@ to keep patched.
 """
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import json
+import socket
 import threading
 import time
 import urllib.error
@@ -29,6 +31,7 @@ from .types import Commit, Reveal, Task
 PENDING_TTL_S = 900.0        # a reveal nobody asked for is dropped after this long
 MAX_PENDING = 256
 MAX_CONCURRENT = 32          # requests a miner works on at once; more get 503
+CONNECT_TIMEOUT_S = 5.0      # reaching a miner; the task's deadline is for the thinking that follows
 
 
 def hotkey_of(signer) -> Keypair:
@@ -206,9 +209,23 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None             # a 3xx reply becomes an HTTPError
 
 
+class _Connection(http.client.HTTPConnection):
+    """Gives up quickly on an address that swallows packets (a miner behind a home router), and then
+    allows the full request timeout for the answer."""
+
+    def connect(self):
+        self.sock = socket.create_connection((self.host, self.port), min(CONNECT_TIMEOUT_S, self.timeout))
+        self.sock.settimeout(self.timeout)
+
+
+class _Handler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_Connection, req)
+
+
 # A miner's server is contacted directly and exactly where it said it is: no proxy from the
 # environment, and no redirect that could send the validator somewhere the miner chose afterwards.
-_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _Handler(), _NoRedirect())
 
 
 class HttpMinerClient:

@@ -33,7 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, text in (("corpus", "check the corpus"), ("sim", "incentive simulations"),
                        ("e2e", "adversarial run without a chain"), ("localnet", "subnet lifecycle on a local chain"),
-                       ("subnet", "create or inspect a subnet"), ("check", "submit a report; read its verdict")):
+                       ("subnet", "create or inspect a subnet"), ("check", "submit a report; read its verdict"),
+                       ("gateway", "accept reports over HTTP; manage API keys")):
         sub.add_parser(name, help=text, add_help=False)
 
     m = sub.add_parser("miner", help="run a miner")
@@ -65,9 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--private-corpus", default=None,
                    help="directory of canary cases kept on this machine only (<dir>/<domain>/<case id>/)")
 
-    if argv and argv[0] in ("corpus", "sim", "e2e", "localnet", "subnet", "check"):
+    if argv and argv[0] in ("corpus", "sim", "e2e", "localnet", "subnet", "check", "gateway"):
         if argv[0] == "check":
             from .check import main as run
+        elif argv[0] == "gateway":
+            from .gateway import main as run
         elif argv[0] == "corpus":
             from .corpus import main as run
         elif argv[0] == "sim":

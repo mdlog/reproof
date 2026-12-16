@@ -138,11 +138,13 @@ class ValidatorCore:
             self.oracle_runs += 1
         return self._cache[key]
 
-    def route(self, clients: list[MinerClient]) -> list[MinerClient]:
-        return list(clients) if self.fanout >= len(clients) else self.rng.sample(clients, self.fanout)
+    def route(self, clients: list[MinerClient], fanout: int | None = None) -> list[MinerClient]:
+        n = self.fanout if fanout is None else fanout
+        return list(clients) if n >= len(clients) else self.rng.sample(clients, n)
 
-    def run_task(self, task: Task, truth: TaskTruth, clients: list[MinerClient]) -> TaskRecord:
-        asked = self.route(clients)
+    def run_task(self, task: Task, truth: TaskTruth, clients: list[MinerClient],
+                 fanout: int | None = None) -> TaskRecord:
+        asked = self.route(clients, fanout)
         secs0, runs0 = self.oracle_seconds, self.oracle_runs
 
         # Phase 1: commitments. Arrival time, counted from the moment the task went out, decides the speed tier.

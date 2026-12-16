@@ -20,9 +20,15 @@ import secrets
 import sys
 import time
 
+from . import protocol as P
 from .sandbox.runner import MAX_SNAPSHOT_BYTES
 
-TEXT_SUFFIXES = {"evm": (".sol",), "c": (".c", ".h", ".cc", ".cpp", ".hpp")}
+TEXT_SUFFIXES = {"evm": (".sol",), "c": (".c", ".h")}        # what the sandbox of each domain can build
+MAX_SNAPSHOT_FILES = 256
+WIRE_MARGIN_BYTES = 4096                                      # the task's other fields and the build tags
+EFFECT_KINDS = {"evm": {"eth_profit", "erc20_profit", "eth_drained", "erc20_drained", "storage_changed", "predicate"},
+                "c": {"sanitizer_crash"}}
+_SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 
 
 class CheckError(Exception):
@@ -44,12 +50,25 @@ def read_snapshot(path: str, domain: str = "evm") -> dict[str, str]:
 
 
 def validate(item: dict) -> None:
-    snap, spec = item.get("snapshot") or {}, item.get("spec") or {}
-    if not snap:
-        raise CheckError("the snapshot is empty")
+    """Raises CheckError for anything the validator's sandbox or a miner's server would refuse later."""
+    snap, spec, report = item.get("snapshot") or {}, item.get("spec") or {}, item.get("report_md", "")
     domain = item.get("domain", "evm")
     if domain not in ("evm", "c"):
         raise CheckError(f"unknown domain {domain!r}: evm or c")
+    if not isinstance(snap, dict):
+        raise CheckError("the snapshot must map file paths to file contents")
+    if not snap:
+        raise CheckError("the snapshot is empty")
+    if len(snap) > MAX_SNAPSHOT_FILES:
+        raise CheckError(f"the snapshot has {len(snap)} files; the limit is {MAX_SNAPSHOT_FILES}")
+    for path, text in snap.items():
+        if not isinstance(path, str) or not isinstance(text, str):
+            raise CheckError("snapshot paths and contents must be text")
+        if not all(_SEGMENT.fullmatch(part) for part in path.split("/")) or not path.endswith(TEXT_SUFFIXES[domain]):
+            raise CheckError(f"illegal path {path[:100]!r}: use relative paths of letters, digits, '_', '-' and '.' "
+                             f"that end in {' or '.join(TEXT_SUFFIXES[domain])}")
+        if domain == "evm" and path.rsplit("/", 1)[-1] == "Exploit.sol":
+            raise CheckError("the snapshot must not contain a file named Exploit.sol: miners send that one")
     if domain == "evm" and "Setup.sol" not in snap:
         raise CheckError("an EVM snapshot needs Setup.sol (`contract Setup` with the getters the spec uses)")
     if domain == "c" and "harness.c" not in snap:
@@ -57,11 +76,21 @@ def validate(item: dict) -> None:
     size = sum(len(t.encode()) for t in snap.values())
     if size > MAX_SNAPSHOT_BYTES:
         raise CheckError(f"the snapshot is {size} bytes; the limit is {MAX_SNAPSHOT_BYTES}")
+    if not isinstance(spec, dict):
+        raise CheckError("the spec must be a JSON object")
     if not spec.get("effects"):
         raise CheckError("the spec lists no effects: say which effect (on-chain, or a sanitizer crash) would make "
                          "the report true")
-    if not item.get("report_md", "").strip():
+    for effect in spec["effects"] if isinstance(spec["effects"], list) else [spec["effects"]]:
+        kind = effect.get("kind") if isinstance(effect, dict) else None
+        if kind not in EFFECT_KINDS[domain]:
+            raise CheckError(f"unknown effect {kind if kind is not None else effect!r}; "
+                             f"{domain} knows {', '.join(sorted(EFFECT_KINDS[domain]))}")
+    if not isinstance(report, str) or not report.strip():
         raise CheckError("the report is empty")
+    wire = len(json.dumps({"snapshot": snap, "report_md": report, "spec": spec}).encode()) + WIRE_MARGIN_BYTES
+    if wire > P.MAX_REQUEST_BYTES:
+        raise CheckError(f"the message to a miner would be {wire} bytes; the limit is {P.MAX_REQUEST_BYTES}")
 
 
 def submit(intake: str, item: dict, name: str = "report") -> str:
@@ -91,7 +120,8 @@ def status(intake: str, state: str, sid: str) -> dict:
         return v
     if os.path.exists(os.path.join(intake, sid + ".json")):
         return {"status": "queued"}
-    if os.path.exists(os.path.join(intake, "done", sid + ".json")):
+    if os.path.exists(os.path.join(intake, "done", sid + ".json")) or \
+            os.path.exists(os.path.join(intake, "failed", sid + ".json")):
         return {"status": "judged, verdict not written yet"}
     return {"status": "unknown"}
 
@@ -122,6 +152,8 @@ def describe(sid: str, v: dict) -> str:
         lines.append(f"  refuted by       {len(v.get('refuted_by', []))} miner(s) with canary skill "
                      f"{v.get('refute_skill', 0)}")
         lines.append("  No PoC reproduced. This is an opinion weighted by measured track record, not a proof.")
+    elif st == "failed":
+        lines.append(f"  The validator could not run this report: {v.get('error', 'no reason given')}")
     elif st == "undecided":
         lines.append("  No PoC and no confident refutation: triage it by hand, as without the subnet.")
     return "\n".join(lines)
@@ -197,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
         if v.get("status") == "confirmed" and args.out:
             for p in write_poc(v, args.out):
                 print(f"  wrote {p}")
-        return 0 if v["status"] in ("confirmed", "likely_invalid", "undecided") else 2
+        return 0 if v["status"] in ("confirmed", "likely_invalid", "undecided") else 2      # 2: failed or no verdict
     except (CheckError, OSError, json.JSONDecodeError) as e:
         print(f"reproof check: {e}", file=sys.stderr)
         return 2

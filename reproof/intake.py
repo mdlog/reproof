@@ -8,7 +8,10 @@ The prototype's intake is a directory. Each `*.json` file is one report:
 
 The spec says which on-chain effect would make the report true; it comes from
 the program's scope, not from the reporter. A file is moved to `done/` once
-the round that judged it is logged.
+the round that judged it is logged, and to `failed/` when the validator cannot
+run it, so that one broken file never blocks the reports behind it. A report
+that comes back undecided stays in the queue for one more attempt, recorded in
+the file's `attempt` field.
 """
 from __future__ import annotations
 
@@ -26,7 +29,26 @@ class Intake:
     def pending(self) -> list[str]:
         if not self.directory or not os.path.isdir(self.directory):
             return []
-        return sorted(os.path.join(self.directory, n) for n in os.listdir(self.directory) if n.endswith(".json"))
+        paths = [os.path.join(self.directory, n) for n in os.listdir(self.directory)
+                 if n.endswith(".json") and not n.startswith(".")]
+        return sorted(paths, key=lambda p: (os.path.getmtime(p), p))        # first come, first served
+
+    @staticmethod
+    def attempt(path: str) -> int:
+        with open(path) as fh:
+            return int(json.load(fh).get("attempt", 1))
+
+    def requeue(self, path: str, attempt: int) -> None:
+        """Leaves the report in the queue for another attempt, with its place and submission time unchanged."""
+        st = os.stat(path)
+        with open(path) as fh:
+            item = json.load(fh)
+        item["attempt"] = attempt
+        tmp = os.path.join(self.directory, "." + os.path.basename(path) + ".tmp")
+        with open(tmp, "w") as fh:
+            json.dump(item, fh, indent=1)
+        os.utime(tmp, ns=(st.st_atime_ns, st.st_mtime_ns))
+        os.replace(tmp, path)
 
     def load(self, path: str, rng) -> tuple[Task, TaskTruth]:
         with open(path) as fh:
@@ -38,7 +60,13 @@ class Intake:
         return task, TaskTruth(task_id=tid, kind="live", label=None)
 
     def done(self, path: str) -> None:
-        target = os.path.join(self.directory, "done")
+        self._move(path, "done")
+
+    def failed(self, path: str) -> None:
+        self._move(path, "failed")
+
+    def _move(self, path: str, folder: str) -> None:
+        target = os.path.join(self.directory, folder)
         os.makedirs(target, exist_ok=True)
         os.replace(path, os.path.join(target, os.path.basename(path)))
 

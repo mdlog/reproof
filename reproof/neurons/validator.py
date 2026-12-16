@@ -8,6 +8,7 @@ revealed PoC in the sandbox, update the ledger, and put the weights on chain.
 """
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -23,6 +24,10 @@ from ..net import HttpMinerClient, endpoint_is_public
 from ..scoring import ScoringParams
 from ..tasks import CanarySampler
 from ..validator.engine import ValidatorCore
+
+
+LIVE_ATTEMPTS = 2            # an undecided report is asked once more before the verdict is final
+RETRY_DEADLINE_S = 300.0     # the second time every serving miner is asked, and gets this long
 
 
 def case_digest(case) -> str:
@@ -110,13 +115,21 @@ class ValidatorNeuron:
 
         queue = self.intake.pending()
         for _ in range(self.tasks_per_round):
-            source = None
+            source, attempt, fanout = None, 1, None
             if queue and self.rng.random() >= self.canary_share:
                 source = queue.pop(0)
-                task, truth = self.intake.load(source, self.rng)
+                try:
+                    attempt = self.intake.attempt(source)
+                    task, truth = self.intake.load(source, self.rng)
+                    if attempt > 1:
+                        task, fanout = dataclasses.replace(task, deadline_s=RETRY_DEADLINE_S), len(clients)
+                    rec = self.core.run_task(task, truth, clients, fanout)
+                except Exception as e:          # a report nobody can run must not stop the ones behind it
+                    self._set_aside(source, e)
+                    continue
             else:
                 task, truth = self.sampler.sample()
-            rec = self.core.run_task(task, truth, clients)
+                rec = self.core.run_task(task, truth, clients)
             row = rec.to_json()
             row["t"] = round(time.time(), 1)
             row["uids"] = {hk: uid_of.get(hk) for hk in rec.asked}
@@ -128,12 +141,16 @@ class ValidatorNeuron:
                            "block": self.chain.block, "miners_asked": len(rec.asked),
                            "answers": {v: sum(ts.verdict.value == v for ts in rec.scores.values())
                                        for v in ("CONFIRM", "REFUTE", "ABSTAIN")},
-                           "oracle_seconds": round(rec.oracle_seconds, 2),
+                           "oracle_seconds": round(rec.oracle_seconds, 2), "attempts": attempt,
                            **rec.triage(self.core.ledger.skills())}
-                with open(os.path.join(self.state_dir, "verdicts", task.task_id + ".json"), "w") as fh:
-                    json.dump(verdict, fh, indent=1)
-                self.intake.done(source)
-                self.log(f"live report {os.path.basename(source)}: {verdict['status']}")
+                if verdict["status"] == "undecided" and attempt < LIVE_ATTEMPTS:
+                    self.intake.requeue(source, attempt + 1)
+                    self.log(f"live report {os.path.basename(source)}: undecided, asking every miner again "
+                             f"with {RETRY_DEADLINE_S:.0f} s")
+                else:
+                    self._write_verdict(task.task_id, verdict)
+                    self.intake.done(source)
+                    self.log(f"live report {os.path.basename(source)}: {verdict['status']}")
             line = "  ".join(f"uid{uid_of.get(hk)}:{ts.verdict.value[:3]}{ts.total:+.2f}" for hk, ts in rec.scores.items())
             self.log(f"task {task.task_id} {truth.kind:<18} {line or 'no answers'}")
             summary["tasks"].append(row)
@@ -172,6 +189,19 @@ class ValidatorNeuron:
                 "weights": {str(u): round(w, 5) for u, w in by_uid.items()}, **(result.data or {})}
 
     # --- state -----------------------------------------------------------------
+
+    def _set_aside(self, source: str, error: Exception) -> None:
+        name, reason = os.path.basename(source), f"{type(error).__name__}: {error}"[:300]
+        self._write_verdict("failed-" + name[:-5], {"source": name, "status": "failed", "error": reason,
+                                                    "judged_at": round(time.time(), 1)})
+        self.intake.failed(source)
+        self.log(f"live report {name}: cannot be run, set aside ({reason})")
+
+    def _write_verdict(self, name: str, verdict: dict) -> None:
+        path = os.path.join(self.state_dir, "verdicts", name + ".json")
+        with open(path + ".tmp", "w") as fh:
+            json.dump(verdict, fh, indent=1)
+        os.replace(path + ".tmp", path)                      # a reader never sees half a verdict
 
     def _append(self, name: str, row: dict) -> None:
         with open(os.path.join(self.state_dir, name), "a") as fh:
