@@ -211,15 +211,17 @@ def _handler(gw: Gateway):
             if not slots.acquire(blocking=False):
                 return self._json(503, {"error": "busy; try again in a moment"})
             try:
-                self._json(*work())
+                status, answer = work()
             except Refused as e:
-                self._drain()
-                self._json(e.status, {"error": str(e)})
+                status, answer = e.status, {"error": str(e)}
             except Exception as e:                             # says nothing about this machine to the client
                 gw.log(f"gateway: error on {self.command}: {type(e).__name__}: {e}")
-                self._json(500, {"error": "internal error"})
+                status, answer = 500, {"error": "internal error"}
             finally:
-                slots.release()
+                slots.release()                                # before a slow caller is waited for
+            if status >= 400:
+                self._drain()
+            self._json(status, answer)
 
         def do_GET(self):
             path = self.path.split("?", 1)[0]

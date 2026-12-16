@@ -200,3 +200,20 @@ def test_restricted_reports_are_taken_only_where_the_validator_has_trusted_miner
     sid = gateway.Gateway(*dirs, restricted=True, log=lambda m: None).submit(key, body)["id"]
     with open(os.path.join(dirs[0], sid + ".json")) as fh:
         assert json.load(fh)["restricted"] is True
+
+
+def test_slow_callers_without_a_key_do_not_keep_clients_out(site):
+    import socket
+    key, port = site.keys.add("client"), site.server.server_address[1]
+    slow = []
+    try:
+        for _ in range(gateway.MAX_CONCURRENT + 4):                 # each promises a body and never sends it
+            s = socket.create_connection(("127.0.0.1", port), timeout=5)
+            s.sendall(b"POST /v1/reports HTTP/1.1\r\nHost: x\r\nContent-Length: 100000\r\n\r\n")
+            slow.append(s)
+        import time
+        time.sleep(0.5)
+        assert site.call("GET", "/v1/reports", key)[0] == 200
+    finally:
+        for s in slow:
+            s.close()
