@@ -104,4 +104,4 @@ A wallet has a coldkey, which holds funds and pays registration, and one or more
 
 ### UID
 
-The slot a registered hotkey holds on a subnet. UID 0 on subnet 709 is the validator; UIDs 1 to 5 are miners. See [Testnet deployment](/docs/reference/testnet/#neurons).
+The slot a registered hotkey holds on a subnet. UID 0 on subnet 709 is the validator; UIDs 1 to 6 are miners. See [Testnet deployment](/docs/reference/testnet/#neurons).

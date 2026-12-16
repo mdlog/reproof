@@ -257,6 +257,15 @@ two corpus cases answered 4/4 correctly: both false reports refuted with
 p_real 0.01 and 0.03, both valid ones confirmed with model PoCs that
 reproduced.
 
+On 16 December 2026 at 12:05 WITA uid 1 switched from the reference policy to
+this one, with a SubQ key and a judgement cache of its own (`REPROOF_LLM_ENV`,
+`REPROOF_AGENT_CACHE`). uid 5 is since then the only reference miner that
+answers. By that time uid 6 had stopped needing the model: of the 1,535 tasks
+it logged in its first four and a half hours on the VPS, 1,040 were answered by
+the library and 495 from its cache. uid 1 started with an empty cache, so the
+model was asked again. Its first four judgements were all `not_exploitable` on
+false reports, scored +0.79 each.
+
 ## Keeping it alive
 
 A subnet that nobody validates still exists, but its miners' incentive goes

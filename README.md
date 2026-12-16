@@ -35,7 +35,7 @@ in it is in [`docs/SIMULATION.md`](docs/SIMULATION.md).
 | | |
 |---|---|
 | Works today | EVM and C domains. Validator, miner, sandbox, scoring, commit-reveal, signed transport, weights on chain. Full run on a local chain with the testnet runtime. Canaries disguised per task, private canaries per validator. `reproof check` for programs that send reports. A miner policy that puts an LLM (Anthropic Claude or SubQ Savant) on top of the reference library (`--policy agent`) |
-| On testnet | Subnet 709 since 13 December 2026: one validator and six registered miners. Since 16 December the validator and the five miners that answer it run on one VPS of the owner's: two reference miners (uids 1 and 5), two adversarial ones (uids 2 and 3) and an LLM agent miner (uid 6). Uid 5 was there first: on 15 December it answered the validator over the public internet from a separate machine. A miner on a Windows 11 PC (uid 4, 14 December) is registered but the validator cannot reach it. At block 8669527 uid 6 held 0.44 of the incentive, uid 1 0.31, uid 5 0.25 and the two adversarial miners 0. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
+| On testnet | Subnet 709 since 13 December 2026: one validator and six registered miners. Since 16 December the validator and the five miners that answer it run on one VPS of the owner's: a reference miner (uid 5), two adversarial ones (uids 2 and 3) and two LLM agent miners (uids 1 and 6). Uid 5 was there first: on 15 December it answered the validator over the public internet from a separate machine. A miner on a Windows 11 PC (uid 4, 14 December) is registered but the validator cannot reach it. At block 8669527, when uid 1 still ran the reference policy, uid 6 held 0.44 of the incentive, uid 1 0.31, uid 5 0.25 and the two adversarial miners 0. Anyone can join as a miner with [`docs/MINING.md`](docs/MINING.md). Live status, read from the chain every 30 minutes: **https://mdlog.github.io/reproof/**. See [`docs/TESTNET.md`](docs/TESTNET.md) |
 | Measured | Incentive simulation over 8 seeds; end-to-end run with real PoCs; local chain run with five miner processes. See [`docs/SIMULATION.md`](docs/SIMULATION.md). On testnet, the validator publishes its own per-miner canary counts, signed with its hotkey, on the status page |
 | Not yet | A corpus of the proposal's size: four public EVM cases, six C cases and one private canary today. A second validator: the guide is [`docs/VALIDATING.md`](docs/VALIDATING.md). |
 
@@ -46,11 +46,11 @@ The validator is the subnet owner's hotkey. The miners are registered from other
 | uid | Role | Hotkey | Endpoint |
 |---|---|---|---|
 | 0 | validator (owner) | `5EFb7uMiWZSygfZWaTYfVdUsDdrr4iDFAyS7vHFuuxwGiyBd` | none, it only calls out |
-| 1 | reference miner: answers with a working exploit, or refutes | `5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw` | `127.0.0.2:8095` |
+| 1 | agent miner: SubQ Savant 1.4 on top of the reference library, since 16 December; the reference miner before that | `5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw` | `127.0.0.2:8095` |
 | 2 | adversarial: refutes every report | `5DPSqDw17FUnqD9UovzBtjn1rtypkK9wqJHw5q5UayCHXMHi` | `127.0.0.2:8092` |
 | 3 | adversarial: confirms every report with a PoC that does nothing | `5FS4XrMnAKd88pwSD9L8XjkyziZjGz9H6eZAe2hseyJd6Exh` | `127.0.0.2:8093` |
 | 4 | reference miner on a Windows 11 PC (WSL 2), installed with the one-command script | `5H6zCC4C3mrVH9CgkhMfUq6oGgPGPT8FxNPPz4pbDhAeEcdK` | `192.168.1.12:8091`, not reachable from the validator yet |
-| 5 | reference miner, installed on a VPS with the one-command script; the validator moved to the same VPS on 16 December | `5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB` | `95.111.229.97:8091`, public |
+| 5 | reference miner: answers with a working exploit, or refutes. Installed on a VPS with the one-command script; the validator moved to the same VPS on 16 December | `5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB` | `95.111.229.97:8091`, public |
 | 6 | agent miner: SubQ Savant 1.4 on top of the reference library | `5CJH4nWPTiEKSGKyCkQ6MppnnnHVTgGcMBGjvzenntS2SiFd` | `127.0.0.2:8094` |
 
 Check them on chain with `btcli query metagraph --netuid 709 -n test`, or on the [status page](https://mdlog.github.io/reproof/).

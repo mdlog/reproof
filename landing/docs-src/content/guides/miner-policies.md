@@ -130,7 +130,7 @@ If neither the environment variable nor a profile is set, the miner reads `~/.co
 | `REPROOF_AGENT_EFFORT` | `medium` | Effort level. Savant's reasoning is always on; `medium` becomes its `high` |
 | `REPROOF_AGENT_MAX_PER_HOUR` | `20` | Model calls per hour. Over the cap the miner answers with the library alone |
 | `REPROOF_AGENT_MAX_TOKENS` | `16000` | Cap per answer. With subq the reasoning and the answer share this budget |
-| `REPROOF_AGENT_CACHE` | `~/.cache/reproof/agent-cache.json` | Judgement cache |
+| `REPROOF_AGENT_CACHE` | `~/.cache/reproof/agent-cache.json` | Judgement cache. Two agent miners on one machine need a file each, or they overwrite each other's entries |
 | `REPROOF_LLM_ENV` | `~/.config/reproof/llm.env` | Credentials file, used only when no credentials are in the environment |
 
 Each call allows up to 16,000 output tokens.
@@ -140,7 +140,7 @@ Each call allows up to 16,000 output tokens.
 The validator sends the same canary snapshots again and again, under new names and a new salt each time. The miner keeps every judgement in its cache, keyed by a fingerprint of the snapshot and spec that ignores the salt and the renaming, so each snapshot is paid for once. A cached PoC is re-run in the sandbox before the miner uses it. A cached judgement of "exploitable" whose PoC never reproduced gets one more paid attempt; after that the cached judgement is reused.
 
 > [!IMPORTANT]
-> Since 15 December 2026 the agent policy runs on testnet as UID 6, against the real API. It started with Claude Sonnet 5.5: in its first 57 tasks the model wrote no exploit that reproduced, all 21 CONFIRMs came from the library, and the model declined 16 of the reports it was asked about. About 40 minutes later it was switched to SubQ Savant 1.4, which the same evening wrote the first model-written exploit confirmed on the subnet. The policy handles EVM only; C tasks get the library's answer. Details in [`docs/TESTNET.md`](https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md#the-agent-miner-uid-6).
+> Since 15 December 2026 the agent policy runs on testnet as UID 6, against the real API. It started with Claude Sonnet 5.5: in its first 57 tasks the model wrote no exploit that reproduced, all 21 CONFIRMs came from the library, and the model declined 16 of the reports it was asked about. About 40 minutes later it was switched to SubQ Savant 1.4, which the same evening wrote the first model-written exploit confirmed on the subnet. UID 1 runs the policy too since 16 December, also with SubQ Savant. The policy handles EVM only; C tasks get the library's answer. Details in [`docs/TESTNET.md`](https://github.com/mdlog/reproof/blob/main/docs/TESTNET.md#the-agent-miner-uid-6).
 
 Source: [`reproof/miners/agent.py`](https://github.com/mdlog/reproof/blob/main/reproof/miners/agent.py).
 

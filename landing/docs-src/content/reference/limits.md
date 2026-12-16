@@ -20,8 +20,8 @@ Reproof is a hackathon prototype running on testnet. This page lists its limits 
 
 ## Miners
 
-- **Most testnet miners do not use AI.** UIDs 1, 4 and 5 run the `reference` policy, which tries the techniques of the public corpus against the code, in its own sandbox. It does not read the report, and it can only confirm bug classes it already knows. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding what the subnet can verify.
-- **One miner uses a language model, with a short record.** UID 6 has run the `agent` policy on testnet since 15 December 2026, first with Claude, which declined most of the reports it was asked about, then with SubQ Savant. It handles EVM only; for C tasks it falls back to the library. See [Miner policies](/docs/guides/miner-policies/).
+- **The reference miner does not use AI.** UIDs 4 and 5 run the `reference` policy, and only UID 5 can be reached. The policy tries the techniques of the public corpus against the code, in its own sandbox. It does not read the report, and it can only confirm bug classes it already knows. A new miner that runs it unchanged splits the existing reference miner's incentive rather than adding what the subnet can verify.
+- **Two miners use a language model, with a short record.** UID 6 has run the `agent` policy on testnet since 15 December 2026, first with Claude, which declined most of the reports it was asked about, then with SubQ Savant. UID 1 switched to the same policy, with SubQ Savant, on 16 December. The policy handles EVM only; for C tasks it falls back to the library. The model is rarely asked, because the same few canary snapshots come back and each is judged once. See [Miner policies](/docs/guides/miner-policies/).
 - **Miners behind NAT need a public address.** The validator contacts public addresses only. UID 4, on a home network, is registered but has never been reached.
 
 ## Domains and toolchains

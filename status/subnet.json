@@ -11,8 +11,8 @@
       "note": "subnet owner's hotkey; re-runs every exploit in a sandbox and sets weights"
     },
     "5FNu6e4xLzPBoV8Fze2JkBSaDpzJeQY8f38V7QbTwjzXTVjw": {
-      "label": "reference miner",
-      "note": "answers with a working exploit, or refutes"
+      "label": "agent miner",
+      "note": "SubQ Savant 1.4 on top of the reference library since 16 December 2026; the reference miner before that"
     },
     "5DPSqDw17FUnqD9UovzBtjn1rtypkK9wqJHw5q5UayCHXMHi": {
       "label": "always refute",
@@ -27,8 +27,8 @@
       "note": "reference policy on a Windows 11 PC (WSL 2), one-command install; registered, not reachable from the validator"
     },
     "5FesHBd5iVqK1UUsq8wvkm1hjUUYRV51rEi6svL9wCKqRztB": {
-      "label": "outside miner",
-      "note": "reference policy, one-command install on a VPS; the validator has run on the same VPS since 16 December 2026"
+      "label": "reference miner",
+      "note": "answers with a working exploit, or refutes; one-command install on a VPS; the validator has run on the same VPS since 16 December 2026"
     },
     "5CJH4nWPTiEKSGKyCkQ6MppnnnHVTgGcMBGjvzenntS2SiFd": {
       "label": "agent miner",

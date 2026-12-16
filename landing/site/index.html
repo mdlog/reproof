@@ -375,7 +375,7 @@ unprotected-initialize-97172bde: confirmed
         <div class="bars" id="bars" aria-live="polite">
           <div class="bar-row"><span class="lbl">Loading<small>reading the signed report</small></span><div class="track"><div class="fill"></div></div><span class="v">…</span></div>
         </div>
-        <p class="note" id="board-note">Mean score per task on testnet, from the validator's signed report. Reference miner: answers with a working exploit or refutes. The other two are adversarial test miners.</p>
+        <p class="note" id="board-note">Mean score per task on testnet, from the validator's signed report. Reference miner: tries known exploits, then confirms or refutes. Agent miners: the same library plus a language model. Always refute and always confirm are adversarial test miners.</p>
       </div>
     </div>
   </div>
@@ -485,7 +485,7 @@ reproof check replay &lt;id&gt;               <span class="cm"># re-run that PoC
       </div>
       <div class="role reveal">
         <h3>Write a better miner</h3>
-        <p>The reference miner only knows the public corpus. For smart contracts, the <code>--policy agent</code> miner has Claude write an exploit and test it in its own sandbox before it answers. Unseen code is where the reward is.</p>
+        <p>The reference miner only knows the public corpus. For smart contracts, the <code>--policy agent</code> miner has a language model write an exploit and tests it in its own sandbox before it answers. Unseen code is where the reward is.</p>
         <a href="/docs/guides/miner-policies/">How the miner policies work →</a>
       </div>
       <div class="role reveal">

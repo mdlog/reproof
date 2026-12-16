@@ -170,7 +170,9 @@ Cost control:
 - The validator sends the same canary snapshots again and again, under new
   names and a new salt each time. The miner keeps every judgement in
   `~/.cache/reproof/agent-cache.json`, keyed by a fingerprint that ignores the
-  names and the salt, so each snapshot is paid for once.
+  names and the salt, so each snapshot is paid for once. Two agent miners on
+  one machine need a file each (`REPROOF_AGENT_CACHE`), or they overwrite each
+  other's entries.
 - A cached PoC is re-run in the sandbox before the miner uses it.
 - `REPROOF_AGENT_MAX_PER_HOUR` (default 20) caps model calls. Over the cap,
   the miner answers with the library alone.
@@ -195,7 +197,7 @@ knows, and miners cannot tell them apart from live reports.
 
 - One validator, the subnet owner's. More validators are on the roadmap.
 - The public corpus has four EVM cases and six C cases, and the reference
-  miner knows every one of those techniques. A new miner that runs it unchanged splits UID 1's incentive
+  miner knows every one of those techniques. A new miner that runs it unchanged splits the existing reference miner's incentive
   rather than adding to what the subnet can verify. The validator also keeps
   private canaries the reference library has never seen; only a miner that can
   write a PoC for unseen code, such as `--policy agent`, earns on those.

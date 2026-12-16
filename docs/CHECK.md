@@ -94,4 +94,4 @@ The oracle builds the snapshot with clang 18 under ASan and UBSan. A report coun
   - C: clang 18 with ASan and UBSan.
 - The LLM miner (`--policy agent`) handles EVM only.
 - The intake is a directory on the validator's machine. A hosted intake with authentication is future work.
-- Two of the honest miners that answer on testnet (uids 1 and 5) run the reference policy, which confirms only bug classes its technique library already knows. The third (uid 6) runs the LLM miner (`--policy agent`, see [MINING.md](MINING.md)), which is built to handle reports on code that no library knows; its record is still short.
+- One of the honest miners that answer on testnet (uid 5) runs the reference policy, which confirms only bug classes its technique library already knows. The other two (uids 1 and 6) run the LLM miner (`--policy agent`, see [MINING.md](MINING.md)), which is built to handle reports on code that no library knows; their record is still short.

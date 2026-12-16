@@ -17,7 +17,7 @@
 | Storage in Postgres | JSON and JSONL files in the validator's state directory |
 | Canaries from an encrypted pool per validator | The public corpus in `corpus/` (4 EVM and 6 C cases), disguised for every task, plus a private corpus each validator keeps on its own machine (`--private-corpus`). The pool is not encrypted |
 | Docker with gVisor | Docker with no network, all capabilities dropped, a read-only root and fixed memory, CPU, pid and time budgets. gVisor is a switch (`REPROOF_DOCKER_RUNTIME=runsc`); the testnet validator runs without it |
-| Reference miner: an LLM agent with a tool loop | The reference miner applies the public corpus's techniques (`reproof/miners/policies.py`). The LLM miner is separate (`--policy agent`, smart contracts only) and has run on testnet as uid 6 since 15 December 2026 ([`TESTNET.md`](TESTNET.md#the-agent-miner-uid-6)) |
+| Reference miner: an LLM agent with a tool loop | The reference miner applies the public corpus's techniques (`reproof/miners/policies.py`). The LLM miner is separate (`--policy agent`, smart contracts only) and has run on testnet as uid 6 since 15 December 2026 and as uid 1 since the day after ([`TESTNET.md`](TESTNET.md#the-agent-miner-uid-6)) |
 | Dashboard | A static status page rebuilt every 30 minutes from the chain and the validator's signed report: https://mdlog.github.io/reproof/ |
 | Refutes paid by canary accuracy; PoCs with the same trace share a slot; routing not specified | Refutes paid by informedness; trace de-duplication off; every task goes to 4 miners drawn at random ([`SIMULATION.md`](SIMULATION.md), section 2) |
 
