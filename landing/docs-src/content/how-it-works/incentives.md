@@ -146,7 +146,8 @@ the validator set on 15 December 2026 at block 8664217:
 | 5 | Reference policy, on a VPS (a separate machine at the time) | 0.341 |
 | 4 | Registered, never reached | 0.002 |
 
-Uid 4's 0.002 is the newcomer floor: it has never answered a task, so it has fewer than 20 scored tasks.
+Uid 4's 0.002 is the newcomer floor. It had never answered a task, and at the time an unanswered task did not count as
+scored, so it stayed a newcomer. Unanswered tasks now count with a score of 0, so the floor ends after 20 tasks either way.
 
 ## Known gaps
 

@@ -194,7 +194,8 @@ host's kernel directly. The runner can pass another runtime through <code>REPROO
 the CLI has no flag for it and that path has not been exercised. Images are built locally and referenced by
 tag, not pinned by digest.</p>
 </div>
-<p>Running the oracle without Docker (<code>--runtime local</code> or <code>auto</code> without the image) runs miner code on the host.
+<p>Running the oracle without Docker runs untrusted code on the host. That happens with <code>--runtime local</code>, and with
+<code>auto</code> on a machine that has no Docker at all, for EVM tasks only. The oracle then gets no credentials in its environment.
 The validator defaults to <code>docker</code>, and the CLI warns about the other choices.</p>
 <h2 id="keys">Keys<a class="anchor" href="#keys" title="Link to this section">#</a></h2>
 <p>The validator signs requests and <code>set_weights</code> with its hotkey. It does not use the coldkey. A miner signs its

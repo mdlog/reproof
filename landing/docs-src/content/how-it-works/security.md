@@ -72,7 +72,8 @@ narrow what an exploit can do before the container is even involved:
 > the CLI has no flag for it and that path has not been exercised. Images are built locally and referenced by
 > tag, not pinned by digest.
 
-Running the oracle without Docker (`--runtime local` or `auto` without the image) runs miner code on the host.
+Running the oracle without Docker runs untrusted code on the host. That happens with `--runtime local`, and with
+`auto` on a machine that has no Docker at all, for EVM tasks only. The oracle then gets no credentials in its environment.
 The validator defaults to `docker`, and the CLI warns about the other choices.
 
 ## Keys

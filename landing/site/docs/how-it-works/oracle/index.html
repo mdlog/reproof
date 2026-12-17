@@ -249,7 +249,7 @@ and that path has not been exercised. Images are built locally and referenced by
 </tr>
 <tr>
 <td>Not reproduced, miner's fault</td>
-<td>The exploit does not compile, reverts, or changes nothing</td>
+<td>The exploit does not compile, is too large to deploy, reverts, or changes nothing</td>
 <td>The CONFIRM costs −0.5</td>
 </tr>
 <tr>
@@ -279,7 +279,7 @@ and that path has not been exercised. Images are built locally and referenced by
 <tr>
 <td>Miner</td>
 <td>Pre-flight: a miner tests its exploit before it commits, so it does not pay −0.5 for a failure it could have seen</td>
-<td><code>auto</code> by default: Docker if the image is present, otherwise the host's own tools</td>
+<td><code>auto</code> by default: Docker if it is installed. Without Docker, EVM tasks use the host's Foundry and C tasks are not run. A Docker that does not answer is an outage, never a reason to run on the host</td>
 </tr>
 <tr>
 <td>Report receiver</td>

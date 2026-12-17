@@ -16,6 +16,7 @@ from ..chain import Chain, outbound_ip
 from ..corpus import load_all, load_corpus
 from ..miners.policies import LazyRefuter, Memorizer, ReferenceMiner, SlopConfirmer
 from ..net import MinerNode, MinerServer, endpoint_is_public
+from ..sandbox.runner import IMAGES, SandboxUnavailable, pick_runtime
 
 POLICIES = ("reference", "agent", "lazy_refuter", "slop_confirmer", "memorizer")
 
@@ -66,6 +67,11 @@ def run(*, network: str, netuid: int, wallet, host: str, port: int, external_ip:
         log(f"warning: {ip} is not a public address, so validators on other machines will not contact "
             f"this miner. Pass --external-ip <public address> and forward port {port} to this machine, "
             f"unless the validator runs here with --allow-private-endpoints.")
+    for domain, image in IMAGES.items():
+        try:
+            pick_runtime(runtime, domain, image)
+        except SandboxUnavailable as e:
+            log(f"warning: {e}. Until that is fixed this miner cannot test a PoC for {domain} tasks")
     chain = Chain(network, persistent=True)
     hotkey = wallet.hotkey.ss58_address
     uid = chain.register(netuid, wallet, log=log) if register else chain.uid_of(netuid, hotkey)

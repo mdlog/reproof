@@ -62,8 +62,8 @@ While live reports wait in the intake, 75% of tasks are canaries. With an empty 
 
 ## Keeping canaries hidden
 
-A canary is useful only if a miner cannot tell it from a live report, or recognize the case it came from. Every
-canary is changed before it is sent:
+A canary measures most when a miner cannot recognize the case it came from. Every canary is changed before it is
+sent:
 
 - **A fresh salt.** A `// build <tag>` line with a random 16-hex-digit tag is added to every file, so a
   snapshot never has the same hash twice. Live reports are salted the same way.
@@ -76,6 +76,11 @@ canary is changed before it is sent:
   snapshot hash, report, spec and deadline.
 
 The generated names look like ordinary contract names, so the renaming does not itself mark a task as a canary.
+
+This does not hide a public case from a miner that knows the corpus: the spec and the function names are the same
+each time. Skill on public cases therefore says little about code nobody has seen. A validator's private cases
+(`--private-corpus`) measure that, and only they let a REFUTE dismiss a live report. See
+[Verdicts](/docs/how-it-works/verdicts/#likely_invalid).
 
 ## When the label is wrong
 

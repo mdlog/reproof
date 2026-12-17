@@ -133,7 +133,7 @@ Takes the [chain options](#chain-options) and these:
 | `--refresh` | `60.0` | Seconds between metagraph refreshes |
 | `--register` | off | Register the hotkey if it has no UID. Costs the subnet's burn and asks for the coldkey password |
 
-`--runtime auto` uses Docker when the sandbox image is present and the host's Foundry (EVM) or clang (C) otherwise. See [Run a miner](/docs/guides/run-a-miner/).
+`--runtime auto` uses Docker when it is installed. If Docker is installed but does not answer or lacks the image, nothing runs. Without Docker, EVM tasks use the host's Foundry and C tasks are not run; `local` runs both on the host. See [Run a miner](/docs/guides/run-a-miner/).
 
 ## reproof validator
 

@@ -58,11 +58,12 @@ Check them on chain with `btcli query metagraph --netuid 709 -n test`, or on the
 ## How a round works
 
 1. **Task.** The validator picks a hidden canary (a report whose answer it
-   knows) or a live report from its intake queue. Miners cannot tell which:
-   the same renderer writes true and false reports, and every snapshot carries
-   a fresh salt, so no hash repeats. A canary's contracts also get new names
-   for every task, so a miner cannot recognize a case by name and replay a
-   stored answer: it has to run something.
+   knows) or a live report from its intake queue. The task does
+   not say which: the same renderer writes true and false reports, every
+   snapshot carries a fresh salt, so no hash repeats, and a canary's contracts
+   get new names for every task. A miner that knows the public corpus can still
+   recognize a public case by its spec and function names. Only a validator's
+   private cases measure skill on code a miner has not seen.
 2. **Routing.** The task goes to 4 miners drawn at random.
 3. **Commit.** Each miner returns a verdict, a confidence, and a hash binding
    its hotkey, the task, the verdict and the exact exploit bundle.

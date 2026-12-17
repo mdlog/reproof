@@ -133,7 +133,7 @@ reproof check replay <id> --gateway https://95-111-229-97.sslip.io \
 | Verdict | Meaning | What to do |
 |---|---|---|
 | `confirmed` | A miner's PoC reproduced the spec's effect in the validator's sandbox. The PoC is attached | Re-run it with `check replay`, then handle the report as valid |
-| `likely_invalid` | No PoC reproduced, and the miners that refuted the report have, together, a canary skill of at least 0.9 | Treat it as a well-founded opinion, not a proof |
+| `likely_invalid` | No PoC reproduced, and the miners that refuted the report have, together, a canary skill of at least 0.9, private canaries included | Treat it as a well-founded opinion, not a proof |
 | `undecided` | Neither of the above | Triage it by hand, as you would without the subnet |
 
 A fourth status, `failed`, is not a verdict. It means the validator could not run what you sent: the code does not build, Setup reverts, the spec names a getter that does not exist, or the effect already holds without any PoC. The reason, such as the compiler's message, comes with it. No miner saw the report; fix it and send it again.
@@ -163,7 +163,7 @@ followed by the before and after values of each effect.
 
 1. The validator takes a waiting report into about one task in four. With its default of 6 tasks per round, a report is usually picked up within one round.
 2. It runs the code once with a PoC that does nothing. Code that cannot run gets the status `failed` here, before any miner sees it.
-3. It sends the report, under a new task id and with a salted copy of the snapshot, to four miners drawn at random. Miners cannot tell a live report from a canary.
+3. It sends the report, under a new task id and with a salted copy of the snapshot, to four miners drawn at random. The task does not say that it is a live report.
 4. Each miner commits to an answer before any answer is revealed. A miner that confirms must attach a PoC.
 5. The validator re-runs every revealed PoC in its own sandbox. The first one that reproduces makes the report `confirmed`.
 6. An `undecided` report goes round once more, to every miner that is online and with 300 seconds instead of 120.

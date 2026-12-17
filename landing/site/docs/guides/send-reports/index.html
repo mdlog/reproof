@@ -222,7 +222,7 @@ reproof<span class="t-w"> </span>check<span class="t-w"> </span>replay<span clas
 </tr>
 <tr>
 <td><code>likely_invalid</code></td>
-<td>No PoC reproduced, and the miners that refuted the report have, together, a canary skill of at least 0.9</td>
+<td>No PoC reproduced, and the miners that refuted the report have, together, a canary skill of at least 0.9, private canaries included</td>
 <td>Treat it as a well-founded opinion, not a proof</td>
 </tr>
 <tr>
@@ -248,7 +248,7 @@ reproof<span class="t-w"> </span>check<span class="t-w"> </span>replay<span clas
 <ol>
 <li>The validator takes a waiting report into about one task in four. With its default of 6 tasks per round, a report is usually picked up within one round.</li>
 <li>It runs the code once with a PoC that does nothing. Code that cannot run gets the status <code>failed</code> here, before any miner sees it.</li>
-<li>It sends the report, under a new task id and with a salted copy of the snapshot, to four miners drawn at random. Miners cannot tell a live report from a canary.</li>
+<li>It sends the report, under a new task id and with a salted copy of the snapshot, to four miners drawn at random. The task does not say that it is a live report.</li>
 <li>Each miner commits to an answer before any answer is revealed. A miner that confirms must attach a PoC.</li>
 <li>The validator re-runs every revealed PoC in its own sandbox. The first one that reproduces makes the report <code>confirmed</code>.</li>
 <li>An <code>undecided</code> report goes round once more, to every miner that is online and with 300 seconds instead of 120.</li>

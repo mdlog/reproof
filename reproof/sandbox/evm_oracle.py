@@ -31,6 +31,7 @@ import urllib.request
 ZERO = "0x" + "00" * 20
 BALANCE_OF = "70a08231"  # balanceOf(address)
 RUN_SIG = "run(address)"
+MAX_INITCODE_BYTES = 49152  # EIP-3860: no chain deploys a contract with more creation code than this
 
 
 class OracleError(Exception):
@@ -73,6 +74,20 @@ class Rpc:
                 return rcpt
             time.sleep(0.05)
         raise OracleError("transaction was not mined")
+
+
+def send_for_miner(rpc: Rpc, tx: dict) -> dict:
+    """Sends a transaction that carries the miner's code. If the node refuses or drops it and still
+    answers other calls, the bundle is at fault; otherwise a miner could turn any failing PoC into a fault
+    of the sandbox, which nobody is scored on."""
+    try:
+        return rpc.send(tx)
+    except (RuntimeError, OracleError) as exc:
+        try:
+            rpc.call("eth_chainId", timeout=5.0)
+        except Exception:
+            raise exc from None
+        raise MinerFault(f"the chain did not accept the exploit's transaction: {exc}") from None
 
 
 def enc_addr(a: str) -> str:
@@ -272,6 +287,9 @@ def run(ws: str, res: dict) -> dict:
     exploit_code = exploit_art["bytecode"]["object"]
     if "__$" in exploit_code:
         raise MinerFault("Exploit needs library linking, which is not supported")
+    size = len(exploit_code.removeprefix("0x")) // 2
+    if size > MAX_INITCODE_BYTES:
+        raise MinerFault(f"Exploit has {size} bytes of creation code; a chain accepts at most {MAX_INITCODE_BYTES}")
 
     port = free_port()
     anvil = start_anvil(port, 30_000_000)
@@ -292,7 +310,7 @@ def run(ws: str, res: dict) -> dict:
         before = [obs.observe(e, eoa, ZERO) for e in effects]
 
         res["stage"] = "deploy_exploit"
-        rcpt = rpc.send({"from": eoa, "data": exploit_code, "gas": hex(gas_limit)})
+        rcpt = send_for_miner(rpc, {"from": eoa, "data": exploit_code, "gas": hex(gas_limit)})
         tx_hashes = [rcpt["transactionHash"]]
         gas_used = int(rcpt["gasUsed"], 16)
         if int(rcpt["status"], 16) != 1 or not rcpt.get("contractAddress"):
@@ -300,8 +318,8 @@ def run(ws: str, res: dict) -> dict:
         exploit = rcpt["contractAddress"]
 
         res["stage"] = "run"
-        rcpt = rpc.send({"from": eoa, "to": exploit, "data": "0x" + exploit_ids[RUN_SIG] + enc_addr(setup),
-                         "value": hex(int(spec.get("run_value_wei", "0"))), "gas": hex(gas_limit)})
+        rcpt = send_for_miner(rpc, {"from": eoa, "to": exploit, "data": "0x" + exploit_ids[RUN_SIG] + enc_addr(setup),
+                                    "value": hex(int(spec.get("run_value_wei", "0"))), "gas": hex(gas_limit)})
         tx_hashes.append(rcpt["transactionHash"])
         gas_used += int(rcpt["gasUsed"], 16)
         res["gas_used"] = gas_used

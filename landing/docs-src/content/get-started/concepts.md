@@ -86,7 +86,7 @@ The exponential moving average of a miner's scores, with a memory of roughly the
 
 ### Weights
 
-What a validator writes to the chain: each miner's EMA, squared, with negative values set to zero, normalized to sum to one. A miner with fewer than 20 scored tasks also gets a small reserved share (0.002) on top, so a newcomer is never at zero. Weights can be set about every 100 blocks. See [Scoring and incentives](/docs/how-it-works/incentives/).
+What a validator writes to the chain: each miner's EMA, squared, with negative values set to zero, normalized to sum to one. A miner that has been drawn for fewer than 20 tasks also gets a small reserved share (0.002) on top, so a newcomer is never at zero. Weights can be set about every 100 blocks. See [Scoring and incentives](/docs/how-it-works/incentives/).
 
 ### Incentive and emission
 

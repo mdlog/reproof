@@ -9,7 +9,7 @@ possible results. Only one of them is a proof.
 | Status | Means | Based on |
 |---|---|---|
 | `confirmed` | An exploit reproduced the spec's effect in the validator's sandbox. The exploit is attached | A proof. One miner is enough |
-| `likely_invalid` | Nobody produced a working exploit, and the miners that refuted have a strong enough record on canaries | An opinion, weighted by measured track record |
+| `likely_invalid` | Nobody produced a working exploit, and the miners that refuted have a strong enough record, including on cases they were never shipped | An opinion, weighted by measured track record |
 | `undecided` | Anything else | Nothing. The report goes to a human, as it would without the subnet |
 
 The rule is `TaskRecord.triage` in
@@ -35,6 +35,12 @@ Skill is informedness on canaries: the share of real canaries the miner confirme
 the share of false canaries it refuted, minus one. It runs from 0 to 1. A miner that ignores the task, such as
 one that refutes everything, scores 0, so its refutations add nothing. A new miner also starts at 0. The
 formula is on [Scoring and incentives](/docs/how-it-works/incentives/#skill).
+
+If the validator has private canaries, each refuter counts with the lower of two skills: its skill on all canaries,
+and its skill on the private ones in the report's domain. A live report is never in the public corpus, so a record on
+public cases alone does not show that a miner can judge it. On testnet, the reference miner kept an overall skill of 0.90
+while it refuted all 580 real reports on the one private case in the two days to 17 December 2026. Under this rule
+its refutation counts for nothing. A validator without private canaries has only the overall skill to go on.
 
 The threshold is 0.9, not 1.0, so that one miner with a near-perfect record is enough. In the pilot on
 14 December 2026 the threshold was 1.0. The testnet reference miner then had skill 0.999 after about 13,000

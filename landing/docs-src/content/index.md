@@ -34,7 +34,7 @@ The asymmetry is deliberate. A real bug can be proved; a false one can only be a
 ## How it stays honest
 
 - **Proof by execution.** The [oracle](/docs/how-it-works/oracle/) compares balances and storage before and after the exploit runs. Printed output and return values are ignored.
-- **Hidden canaries.** The validator mixes in reports whose answer it already knows, including real bugs replayed against already-patched code. Miners cannot tell them from live reports. See [Canaries](/docs/how-it-works/canaries/).
+- **Hidden canaries.** The validator mixes in reports whose answer it already knows, including real bugs replayed against already-patched code. A task does not say which it is. See [Canaries](/docs/how-it-works/canaries/).
 - **Commit, then reveal.** Every miner locks in its answer and exploit before any answer is opened, so nobody can copy someone else's exploit.
 - **Wrong answers cost.** A CONFIRM without a working exploit loses points, and so does a REFUTE of a report another miner then proves. See [Scoring and incentives](/docs/how-it-works/incentives/).
 

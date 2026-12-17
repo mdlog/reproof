@@ -49,7 +49,7 @@ No. Every miner commits to a hash of its answer and its exact exploit before any
 
 ### Can a miner memorize the canaries?
 
-It does not pay. Every task carries a fresh salt, and a canary's contracts get new names each time, so a miner cannot recognize a case and replay a stored answer without running something. Some canaries are real bugs replayed against patched code, where a stored exploit fails and costs points. In the local-chain run, a miner that replayed memorized exploits ended with weight 0. See [Canaries](/docs/how-it-works/canaries/).
+The public ones, yes. Every task carries a fresh salt and new contract names, but a miner that knows the corpus can recognize a case by its spec and function names. Replaying a stored answer without running it does not pay: some canaries are real bugs replayed against patched code, where a stored exploit fails and costs points. A miner that runs its stored exploits first does earn on public cases, which is what the reference miner does. It loses points on a validator's private cases, and its REFUTE does not count towards `likely_invalid` on a live report. In the local-chain run, a miner that replayed memorized exploits ended with weight 0. See [Canaries](/docs/how-it-works/canaries/).
 
 ### Do I need a GPU to mine?
 

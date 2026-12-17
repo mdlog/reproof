@@ -116,7 +116,7 @@
 <h2 id="how-it-stays-honest">How it stays honest<a class="anchor" href="#how-it-stays-honest" title="Link to this section">#</a></h2>
 <ul>
 <li><strong>Proof by execution.</strong> The <a href="/docs/how-it-works/oracle/">oracle</a> compares balances and storage before and after the exploit runs. Printed output and return values are ignored.</li>
-<li><strong>Hidden canaries.</strong> The validator mixes in reports whose answer it already knows, including real bugs replayed against already-patched code. Miners cannot tell them from live reports. See <a href="/docs/how-it-works/canaries/">Canaries</a>.</li>
+<li><strong>Hidden canaries.</strong> The validator mixes in reports whose answer it already knows, including real bugs replayed against already-patched code. A task does not say which it is. See <a href="/docs/how-it-works/canaries/">Canaries</a>.</li>
 <li><strong>Commit, then reveal.</strong> Every miner locks in its answer and exploit before any answer is opened, so nobody can copy someone else's exploit.</li>
 <li><strong>Wrong answers cost.</strong> A CONFIRM without a working exploit loses points, and so does a REFUTE of a report another miner then proves. See <a href="/docs/how-it-works/incentives/">Scoring and incentives</a>.</li>
 </ul>

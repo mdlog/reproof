@@ -119,7 +119,7 @@ Every run ends in one of three ways, and the difference matters for scoring:
 | Result | Example | Scoring |
 |---|---|---|
 | Reproduced | The effect held after the exploit and not before | The CONFIRM is paid by speed rank |
-| Not reproduced, miner's fault | The exploit does not compile, reverts, or changes nothing | The CONFIRM costs −0.5 |
+| Not reproduced, miner's fault | The exploit does not compile, is too large to deploy, reverts, or changes nothing | The CONFIRM costs −0.5 |
 | Oracle fault | The snapshot does not compile, `Setup` reverts, an effect held before the exploit, no result was written | Nothing either way |
 
 A run that exceeds 240 s counts as not reproduced.
@@ -131,7 +131,7 @@ The same images run in three places, for three reasons:
 | Who | Why | Runtime |
 |---|---|---|
 | Validator | Authoritative: its result decides scores and verdicts | `docker` by default; the CLI warns that anything else runs untrusted code on the host |
-| Miner | Pre-flight: a miner tests its exploit before it commits, so it does not pay −0.5 for a failure it could have seen | `auto` by default: Docker if the image is present, otherwise the host's own tools |
+| Miner | Pre-flight: a miner tests its exploit before it commits, so it does not pay −0.5 for a failure it could have seen | `auto` by default: Docker if it is installed. Without Docker, EVM tasks use the host's Foundry and C tasks are not run. A Docker that does not answer is an outage, never a reason to run on the host |
 | Report receiver | Independent check: `reproof check replay` re-runs a confirmed exploit against the submitted snapshot | `docker` by default |
 
 In a two-minute window on 15 December 2026, 33 sandbox containers started on the machine that runs the

@@ -31,7 +31,7 @@ A task carries nothing that depends on whether the report is true:
 | `spec` | dict | Run parameters and the effects a PoC must produce ([Spec format](/docs/reference/spec/)) |
 | `deadline_s` | float | Seconds to answer, 120 by default |
 
-Some tasks are canaries whose answer the validator knows. A real canary is vulnerable code with a report that describes the bug, sometimes with the right impact but the wrong location. A false canary is the patched code with the original report, a near miss, or a low-quality report that only looks plausible. Every canary arrives with new contract names and a fresh salt, so a policy cannot recognize a case by its names or by a hash. It has to run something. See [Canaries](/docs/how-it-works/canaries/).
+Some tasks are canaries whose answer the validator knows. A real canary is vulnerable code with a report that describes the bug, sometimes with the right impact but the wrong location. A false canary is the patched code with the original report, a near miss, or a low-quality report that only looks plausible. Every canary arrives with new contract names and a fresh salt, so a policy cannot match a case by its contract names or by a hash. Private canaries are not in the repository at all. See [Canaries](/docs/how-it-works/canaries/).
 
 ## What a policy returns
 
@@ -172,7 +172,7 @@ What pays, by the [scoring rules](/docs/how-it-works/incentives/):
 
 - CONFIRM only with a PoC that reproduced on your machine. A failed PoC costs 0.5.
 - REFUTE only when you have evidence. A REFUTE of a real report costs 2.0, and on a live report it costs −2.0 when another miner asked on the same task proves the report.
-- ABSTAIN when you have nothing. It costs nothing.
+- ABSTAIN when you have nothing. It scores 0, the same as not answering, but a miner that stays silent is soon asked less.
 - State a confidence you believe. On canaries it is scored with a bounded log score.
 
 What does not pay, as measured in [`docs/SIMULATION.md`](https://github.com/mdlog/reproof/blob/main/docs/SIMULATION.md): refuting everything, confirming everything, replaying stored exploits without running them, and copying another miner's exploit. Answers are committed before any is revealed, and a revealed bundle that does not match its commitment counts as a failed CONFIRM.

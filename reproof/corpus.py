@@ -50,6 +50,7 @@ class Case:
     vulnerable: dict[str, str]
     patched: dict[str, str]
     exploit: dict[str, str]
+    held_out: bool = False     # kept on the validator's machine; see TaskTruth.held_out
 
 
 def load_case(domain: str, case_id: str, root: str = ROOT) -> Case:

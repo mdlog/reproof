@@ -30,7 +30,9 @@ from .types import Commit, Reveal, Task
 
 PENDING_TTL_S = 900.0        # a reveal nobody asked for is dropped after this long
 MAX_PENDING = 256
-MAX_CONCURRENT = 32          # requests a miner works on at once; more get 503
+MAX_CONCURRENT = 32          # validators' requests a miner works on at once; more get 503
+MAX_CONNECTIONS = 256        # open connections, whoever they come from; more are closed at once
+MAX_PER_ADDRESS = 16         # of those, from one address. A validator needs one at a time
 CONNECT_TIMEOUT_S = 5.0      # reaching a miner; the task's deadline is for the thinking that follows
 
 
@@ -129,14 +131,6 @@ def _handler(node: MinerNode):
         def do_POST(self):
             if self.path not in (P.ROUTE_COMMIT, P.ROUTE_REVEAL):
                 return self._reply(404, {"error": "not found"})
-            if not node.slots.acquire(blocking=False):
-                return self._reply(503, {"error": "busy"})
-            try:
-                self._serve()
-            finally:
-                node.slots.release()
-
-        def _serve(self):
             try:
                 length = int(self.headers.get("Content-Length", ""))
             except ValueError:
@@ -152,6 +146,15 @@ def _handler(node: MinerNode):
                 return self._reply(401, {"error": str(e)})
             if not node.allow(caller.hotkey_ss58):
                 return self._reply(403, {"error": "caller is not a validator on this subnet"})
+            # Only now: a slot taken before this point could be held by anybody who opens a connection.
+            if not node.slots.acquire(blocking=False):
+                return self._reply(503, {"error": "busy"})
+            try:
+                self._answer(caller, raw)
+            finally:
+                node.slots.release()
+
+        def _answer(self, caller, raw: bytes):
             try:
                 msg = P.loads(raw, P.MAX_REQUEST_BYTES)
                 if self.path == P.ROUTE_COMMIT:
@@ -167,11 +170,39 @@ def _handler(node: MinerNode):
     return Handler
 
 
+class _Server(ThreadingHTTPServer):
+    """Every connection costs a thread before its sender is known, so their number is limited, and one
+    address gets only a part of it."""
+    daemon_threads = True
+
+    def __init__(self, *args):
+        self._open: dict[str, int] = {}
+        self._open_lock = threading.Lock()
+        super().__init__(*args)
+
+    def verify_request(self, request, client_address) -> bool:
+        ip = client_address[0]
+        with self._open_lock:
+            if sum(self._open.values()) >= MAX_CONNECTIONS or self._open.get(ip, 0) >= MAX_PER_ADDRESS:
+                return False                    # socketserver closes the connection
+            self._open[ip] = self._open.get(ip, 0) + 1
+            return True
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            ip = client_address[0]
+            with self._open_lock:
+                self._open[ip] -= 1
+                if not self._open[ip]:
+                    del self._open[ip]
+
+
 class MinerServer:
     def __init__(self, node: MinerNode, host: str = "0.0.0.0", port: int = 8091):
         self.node = node
-        self.httpd = ThreadingHTTPServer((host, port), _handler(node))
-        self.httpd.daemon_threads = True
+        self.httpd = _Server((host, port), _handler(node))
         self.port = self.httpd.server_address[1]
         self._thread: threading.Thread | None = None
 

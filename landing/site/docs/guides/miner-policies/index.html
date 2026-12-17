@@ -140,7 +140,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Some tasks are canaries whose answer the validator knows. A real canary is vulnerable code with a report that describes the bug, sometimes with the right impact but the wrong location. A false canary is the patched code with the original report, a near miss, or a low-quality report that only looks plausible. Every canary arrives with new contract names and a fresh salt, so a policy cannot recognize a case by its names or by a hash. It has to run something. See <a href="/docs/how-it-works/canaries/">Canaries</a>.</p>
+<p>Some tasks are canaries whose answer the validator knows. A real canary is vulnerable code with a report that describes the bug, sometimes with the right impact but the wrong location. A false canary is the patched code with the original report, a near miss, or a low-quality report that only looks plausible. Every canary arrives with new contract names and a fresh salt, so a policy cannot match a case by its contract names or by a hash. Private canaries are not in the repository at all. See <a href="/docs/how-it-works/canaries/">Canaries</a>.</p>
 <h2 id="what-a-policy-returns">What a policy returns<a class="anchor" href="#what-a-policy-returns" title="Link to this section">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -333,7 +333,7 @@ reproof<span class="t-w"> </span>miner<span class="t-w"> </span>--network<span c
 <ul>
 <li>CONFIRM only with a PoC that reproduced on your machine. A failed PoC costs 0.5.</li>
 <li>REFUTE only when you have evidence. A REFUTE of a real report costs 2.0, and on a live report it costs −2.0 when another miner asked on the same task proves the report.</li>
-<li>ABSTAIN when you have nothing. It costs nothing.</li>
+<li>ABSTAIN when you have nothing. It scores 0, the same as not answering, but a miner that stays silent is soon asked less.</li>
 <li>State a confidence you believe. On canaries it is scored with a bounded log score.</li>
 </ul>
 <p>What does not pay, as measured in <a class="ext" href="https://github.com/mdlog/reproof/blob/main/docs/SIMULATION.md" rel="noopener"><code>docs/SIMULATION.md</code></a>: refuting everything, confirming everything, replaying stored exploits without running them, and copying another miner's exploit. Answers are committed before any is revealed, and a revealed bundle that does not match its commitment counts as a failed CONFIRM.</p>

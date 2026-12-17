@@ -146,7 +146,8 @@ def canary_task(case: Case, kind: str, rng: random.Random, disguise: bool = True
     tid = new_task_id()
     task = Task(task_id=tid, domain=case.domain, snapshot=snap, snapshot_hash=snapshot_hash(snap),
                 report_md=render_report(claim, rng), spec=case.spec)
-    return task, TaskTruth(task_id=tid, kind=kind, label=label, case_id=case.id)
+    return task, TaskTruth(task_id=tid, kind=kind, label=label, case_id=case.id, domain=case.domain,
+                           held_out=case.held_out)
 
 
 def live_task(snapshot: dict[str, str], claim: dict, spec: dict, rng: random.Random, domain: str = "evm") -> tuple[Task, TaskTruth]:
@@ -155,7 +156,7 @@ def live_task(snapshot: dict[str, str], claim: dict, spec: dict, rng: random.Ran
     tid = new_task_id()
     task = Task(task_id=tid, domain=domain, snapshot=snap, snapshot_hash=snapshot_hash(snap),
                 report_md=render_report(claim, rng), spec=spec)
-    return task, TaskTruth(task_id=tid, kind="live", label=None)
+    return task, TaskTruth(task_id=tid, kind="live", label=None, domain=domain)
 
 
 @dataclass

@@ -25,7 +25,7 @@ import time
 
 from . import protocol as P
 from . import remote
-from .sandbox.runner import MAX_SNAPSHOT_BYTES
+from .sandbox.runner import MAX_PATH_CHARS, MAX_SNAPSHOT_BYTES, path_clash
 
 TEXT_SUFFIXES = {"evm": (".sol",), "c": (".c", ".h")}        # what the sandbox of each domain can build
 MAX_SNAPSHOT_FILES = 256
@@ -73,13 +73,20 @@ def validate(item: dict) -> None:
         if not all(_SEGMENT.fullmatch(part) for part in path.split("/")) or not path.endswith(TEXT_SUFFIXES[domain]):
             raise CheckError(f"illegal path {path[:100]!r}: use relative paths of letters, digits, '_', '-' and '.' "
                              f"that end in {' or '.join(TEXT_SUFFIXES[domain])}")
+        if len(path) > MAX_PATH_CHARS:
+            raise CheckError(f"the path {path[:60]!r}... is longer than {MAX_PATH_CHARS} characters")
         if domain == "evm" and path.rsplit("/", 1)[-1] == "Exploit.sol":
             raise CheckError("the snapshot must not contain a file named Exploit.sol: miners send that one")
     if domain == "evm" and "Setup.sol" not in snap:
         raise CheckError("an EVM snapshot needs Setup.sol (`contract Setup` with the getters the spec uses)")
     if domain == "c" and "harness.c" not in snap:
         raise CheckError("a C snapshot needs harness.c with LLVMFuzzerTestOneInput and no main()")
-    size = sum(len(t.encode()) for t in snap.values())
+    if path_clash(snap):
+        raise CheckError(f"{path_clash(snap)!r} is both a file and a directory")
+    try:
+        size = sum(len(t.encode()) for t in snap.values())
+    except UnicodeEncodeError:
+        raise CheckError("the snapshot holds text that is not valid Unicode") from None
     if size > MAX_SNAPSHOT_BYTES:
         raise CheckError(f"the snapshot is {size} bytes; the limit is {MAX_SNAPSHOT_BYTES}")
     if not isinstance(spec, dict):

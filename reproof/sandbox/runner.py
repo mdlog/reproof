@@ -32,6 +32,7 @@ MAX_BUNDLE_BYTES = 256 * 1024
 MAX_BUNDLE_FILES = 16
 MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
 MAX_POC_BYTES = 128 * 1024          # decoded C PoC input; c_oracle.py enforces the same limit
+MAX_PATH_CHARS = 200                # well under the 255 bytes a file name may have, and PATH_MAX
 _PATH_OK = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]*\.sol$")
 _C_PATH_OK = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]*\.[ch]$")
 
@@ -57,6 +58,10 @@ class BundleRejected(ValueError):
     """The miner's bundle breaks the size or path rules; it is never run."""
 
 
+class SandboxUnavailable(RuntimeError):
+    """There is no sandbox to run this in. Nothing may fall back to running it on the host instead."""
+
+
 @dataclass
 class RunResult:
     ok: bool                      # False means the oracle or the task failed, not the miner
@@ -77,6 +82,23 @@ class RunResult:
         return cls(runtime=runtime, **{k: v for k, v in d.items() if k in keys})
 
 
+def _size(text: str, what: str) -> int:
+    try:
+        return len(text.encode())
+    except UnicodeEncodeError:              # JSON can carry half a surrogate pair; no file can
+        raise BundleRejected(f"{what}: contents must be valid Unicode text") from None
+
+
+def path_clash(files) -> str | None:
+    """A path that is also the directory of another one, such as `a.sol` next to `a.sol/b.sol`."""
+    for path in files:
+        parts = path.split("/")
+        for i in range(1, len(parts)):
+            if "/".join(parts[:i]) in files:
+                return "/".join(parts[:i])
+    return None
+
+
 def _check_files(files: dict[str, str], max_bytes: int, max_files: int, what: str,
                  path_ok: re.Pattern = _PATH_OK) -> None:
     if not files:
@@ -88,8 +110,13 @@ def _check_files(files: dict[str, str], max_bytes: int, max_files: int, what: st
         if not isinstance(path, str) or not isinstance(text, str):
             raise BundleRejected(f"{what}: paths and contents must be strings")
         if not path_ok.match(path) or ".." in path.split("/") or path.startswith("/") or "//" in path:
-            raise BundleRejected(f"{what}: illegal path {path!r}")
-        total += len(text.encode())
+            raise BundleRejected(f"{what}: illegal path {path[:MAX_PATH_CHARS]!r}")
+        if len(path) > MAX_PATH_CHARS:
+            raise BundleRejected(f"{what}: a path is longer than {MAX_PATH_CHARS} characters")
+        total += _size(text, what)
+    clash = path_clash(files)
+    if clash:
+        raise BundleRejected(f"{what}: {clash!r} is both a file and a directory")
     if total > max_bytes:
         raise BundleRejected(f"{what} is larger than {max_bytes} bytes")
 
@@ -102,7 +129,10 @@ def check_bundle(bundle: dict[str, str]) -> None:
 
 def assemble(ws: str, snapshot: dict[str, str], bundle: dict[str, str], spec: dict) -> None:
     """Writes the workspace. Snapshot files land under src/, bundle files under exploit/."""
-    _check_files(snapshot, MAX_SNAPSHOT_BYTES, 256, "snapshot")
+    try:
+        _check_files(snapshot, MAX_SNAPSHOT_BYTES, 256, "snapshot")
+    except BundleRejected as exc:        # a bad snapshot is the task's fault, not the miner's
+        raise ValueError(str(exc)) from None
     check_bundle(bundle)
     if "Setup.sol" not in snapshot:
         raise ValueError("snapshot must contain Setup.sol")
@@ -131,6 +161,32 @@ def docker_available(image: str = IMAGE) -> bool:
     return p.returncode == 0
 
 
+def pick_runtime(runtime: str, domain: str, image: str) -> str:
+    """What `auto` means here: Docker whenever it is installed.
+
+    A Docker that is installed but does not answer is an outage, and raises. Without Docker at all, EVM
+    code may still run on the host, because there it is only ever EVM bytecode on a throwaway chain. A C
+    target is native code from a stranger: it runs on the host only when `local` is asked for by name.
+    """
+    if runtime != "auto":
+        return runtime
+    if docker_available(image):
+        return "docker"
+    if shutil.which("docker"):
+        raise SandboxUnavailable(f"Docker is installed, but it does not answer or has no image {image}")
+    if domain != "evm":
+        raise SandboxUnavailable(f"the {domain} sandbox needs Docker and the image {image}")
+    return "local"
+
+
+_CHILD_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "REPROOF_CC", "REPROOF_SYMBOLIZER")
+
+
+def child_env() -> dict[str, str]:
+    """The environment of an oracle that runs on the host: what its toolchain needs, and no credentials."""
+    return {k: os.environ[k] for k in _CHILD_ENV if k in os.environ}
+
+
 def _docker_cmd(ws: str, name: str, image: str, docker_runtime: str | None) -> list[str]:
     cmd = ["docker", "run", "--rm", "--name", name,
            "--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
@@ -142,12 +198,14 @@ def _docker_cmd(ws: str, name: str, image: str, docker_runtime: str | None) -> l
     return cmd + [image, "/ws"]
 
 
-def _run_oracle(assemble_fn, oracle: str, snapshot: dict[str, str], bundle: dict[str, str], spec: dict, *,
+def _run_oracle(domain: str, assemble_fn, oracle: str, snapshot: dict[str, str], bundle: dict[str, str], spec: dict, *,
                 runtime: str, timeout: int, image: str, docker_runtime: str | None, keep_dir: str | None,
                 rejected_fault: str | None = None) -> RunResult:
     """Assembles a workspace with `assemble_fn` and runs `oracle` on it, in `image` or on the host."""
-    if runtime == "auto":
-        runtime = "docker" if docker_available(image) else "local"
+    try:
+        runtime = pick_runtime(runtime, domain, image)
+    except SandboxUnavailable as exc:
+        return RunResult(ok=False, reproduced=False, stage="no_sandbox", error=str(exc), fault="oracle", runtime=runtime)
     docker_runtime = docker_runtime or os.environ.get("REPROOF_DOCKER_RUNTIME") or None
     ws = tempfile.mkdtemp(prefix="reproof-ws-")
     os.chmod(ws, 0o755)
@@ -160,7 +218,8 @@ def _run_oracle(assemble_fn, oracle: str, snapshot: dict[str, str], bundle: dict
         name = f"reproof-{uuid.uuid4().hex[:12]}"
         cmd = _docker_cmd(ws, name, image, docker_runtime) if runtime == "docker" else [sys.executable, oracle, ws]
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout,
+                                  env=None if runtime == "docker" else child_env())
         except subprocess.TimeoutExpired:
             if runtime == "docker":
                 subprocess.run(["docker", "kill", name], capture_output=True)
@@ -181,7 +240,7 @@ def run_evm(snapshot: dict[str, str], bundle: dict[str, str], spec: dict, *, run
             timeout: int = 240, image: str = IMAGE, docker_runtime: str | None = None,
             keep_dir: str | None = None) -> RunResult:
     """Re-runs `bundle` against `snapshot` and reports whether the effects in `spec` were reproduced."""
-    return _run_oracle(assemble, ORACLE, snapshot, bundle, spec, runtime=runtime, timeout=timeout, image=image,
+    return _run_oracle("evm", assemble, ORACLE, snapshot, bundle, spec, runtime=runtime, timeout=timeout, image=image,
                        docker_runtime=docker_runtime, keep_dir=keep_dir)
 
 
@@ -216,7 +275,7 @@ def check_c_bundle(bundle: dict[str, str]) -> None:
     text = bundle[C_BUNDLE_FILE]
     if not isinstance(text, str):
         raise BundleRejected("bundle: paths and contents must be strings")
-    if len(text.encode()) > MAX_BUNDLE_BYTES:
+    if _size(text, "bundle") > MAX_BUNDLE_BYTES:
         raise BundleRejected(f"bundle is larger than {MAX_BUNDLE_BYTES} bytes")
     decode_c_poc(text)
 
@@ -251,7 +310,7 @@ def run_c(snapshot: dict[str, str], bundle: dict[str, str], spec: dict, *, runti
     The local runtime uses the host's clang and llvm-symbolizer. A malformed bundle is rejected before
     anything runs (stage "rejected", fault "miner"); a target that does not build is an oracle fault.
     """
-    return _run_oracle(assemble_c, C_ORACLE, snapshot, bundle, spec, runtime=runtime, timeout=timeout, image=image,
+    return _run_oracle("c", assemble_c, C_ORACLE, snapshot, bundle, spec, runtime=runtime, timeout=timeout, image=image,
                        docker_runtime=docker_runtime, keep_dir=keep_dir, rejected_fault="miner")
 
 

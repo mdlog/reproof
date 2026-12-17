@@ -362,7 +362,7 @@ reproof<span class="t-w"> </span>gateway<span class="t-w"> </span>serve<span cla
 </tr>
 </tbody>
 </table></div>
-<p><code>--runtime auto</code> uses Docker when the sandbox image is present and the host's Foundry (EVM) or clang (C) otherwise. See <a href="/docs/guides/run-a-miner/">Run a miner</a>.</p>
+<p><code>--runtime auto</code> uses Docker when it is installed. If Docker is installed but does not answer or lacks the image, nothing runs. Without Docker, EVM tasks use the host's Foundry and C tasks are not run; <code>local</code> runs both on the host. See <a href="/docs/guides/run-a-miner/">Run a miner</a>.</p>
 <h2 id="reproof-validator">reproof validator<a class="anchor" href="#reproof-validator" title="Link to this section">#</a></h2>
 <div class="code" data-lang="bash"><div class="code-head"><span>Shell</span><button class="copy" type="button" aria-label="Copy Shell to clipboard">Copy</button></div><pre><code>reproof<span class="t-w"> </span>validator<span class="t-w"> </span>--network<span class="t-w"> </span><span class="t-nb">test</span><span class="t-w"> </span>--netuid<span class="t-w"> </span><span class="t-m">709</span><span class="t-w"> </span>--wallet<span class="t-w"> </span>COLD/HOT<span class="t-w"> </span><span class="t-o">[</span>options<span class="t-o">]</span></code></pre></div>
 <p>Takes the <a href="#chain-options">chain options</a> and these:</p>

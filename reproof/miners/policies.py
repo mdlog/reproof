@@ -29,6 +29,8 @@ class Technique:
         text = "\n".join(case.exploit.values())
         needs = {name for body in _INTERFACE.findall(text) for name in _FUNCTION.findall(body)}
         rc = case.root_cause
+        if case.domain != "evm":            # a C PoC is raw input and names no function; the buggy one identifies the target
+            needs = {rc["function"]}
         return cls(case.id, dict(case.exploit), f"{rc['file']}:{rc['function']} ({rc['note']})", frozenset(needs),
                    case.domain)
 
@@ -36,7 +38,7 @@ class Technique:
         if domain != self.domain:
             return False
         text = "\n".join(snapshot.values())
-        return all(re.search(rf"\b{re.escape(n)}\b", text) for n in self.needs)
+        return bool(self.needs) and all(re.search(rf"\b{re.escape(n)}\b", text) for n in self.needs)
 
 
 class ReferenceMiner:
@@ -62,7 +64,8 @@ class ReferenceMiner:
             if res.ok and res.reproduced:
                 return Answer(Verdict.CONFIRM, 0.98, tech.bundle, tech.root_cause,
                               f"Technique {tech.name} reproduces the claimed effect on this snapshot.")
-            tried.append(tech.name)
+            if res.ok and res.stage != "timeout":       # a run that did not finish shows nothing
+                tried.append(tech.name)
         if tried:
             return Answer(Verdict.REFUTE, 0.05, None, "",
                           "The claimed effect did not reproduce with: " + ", ".join(tried) + ".")

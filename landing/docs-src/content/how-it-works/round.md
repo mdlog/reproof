@@ -57,8 +57,10 @@ and a digest of the bundle. Only a CONFIRM carries a bundle.
 | Gap between rounds | Next round starts 30 s after the last one started, or at once if the round took longer | `--pause` |
 | Weights | No sooner than the subnet's weight rate limit: 100 blocks, about 20 minutes, on subnet 709 | the chain, or `--weights-every` if longer |
 
-A miner that does not answer within its limit is left out of the task. It is neither paid nor penalized for
-that task, and it is listed as unreachable in `tasks.jsonl`.
+A miner that does not answer within its limit gets a score of 0 for the task and is listed as unreachable in
+`tasks.jsonl`. Its average decays, so a miner that goes offline loses its weight. After five unanswered tasks in a
+row it is benched: it is contacted for about one in ten of the tasks it is drawn for, the rest count as unanswered
+(`benched` in `tasks.jsonl`), and another miner takes its place. One answer ends that.
 
 ## What one round costs in time
 

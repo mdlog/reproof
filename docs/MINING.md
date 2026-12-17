@@ -190,8 +190,15 @@ sees it.
 What does not pay, measured in [`docs/SIMULATION.md`](SIMULATION.md): refuting
 everything, confirming everything, replaying stored exploits without running
 them, and copying another miner's exploit (answers are committed before they
-are revealed). Some reports are canaries whose answer the validator already
-knows, and miners cannot tell them apart from live reports.
+are revealed). Not answering does not pay either: a task you were drawn for and
+left unanswered counts as a score of 0, so an offline miner's weight decays.
+After five in a row the validator contacts you for only about one task in ten,
+until you answer again.
+
+Some reports are canaries whose answer the validator already knows. The task
+does not say so. A validator with private canaries also measures your skill on
+those alone, and only that record lets your REFUTE count towards a live
+report's `likely_invalid`.
 
 ## Limits today
 

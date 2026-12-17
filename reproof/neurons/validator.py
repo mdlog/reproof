@@ -58,6 +58,7 @@ def canary_cases(private_dir: str | None, log=print) -> list:
         for domain in sorted(d for d in os.listdir(private_dir) if os.path.isdir(os.path.join(private_dir, d))):
             private = load_corpus(domain, root=private_dir)
             for c in private:
+                c.held_out = True
                 log(f"private canary {domain}/{c.id} sha256 {case_digest(c)}")
             cases += private
     return cases
@@ -84,7 +85,12 @@ class ValidatorNeuron:
         self.rng = random.SystemRandom()       # routing and canary choice must not be predictable
         self.core = ValidatorCore(params=params or ScoringParams(), runtime=runtime, fanout=fanout, parallel=True,
                                   rng=self.rng)
-        self.sampler = CanarySampler(canary_cases(private_corpus, log), self.rng)
+        cases = canary_cases(private_corpus, log)
+        self.held_out = any(c.held_out for c in cases)
+        if not self.held_out:
+            log("no private canaries: a miner's skill is measured on public cases only, so likely_invalid says "
+                "little about code nobody has seen (--private-corpus, docs/VALIDATING.md)")
+        self.sampler = CanarySampler(cases, self.rng)
         self.intake = Intake(intake_dir)
         self.state_dir = state_dir
         os.makedirs(os.path.join(state_dir, "verdicts"), exist_ok=True)
@@ -146,7 +152,7 @@ class ValidatorNeuron:
                                        for v in ("CONFIRM", "REFUTE", "ABSTAIN")},
                            "oracle_seconds": round(rec.oracle_seconds, 2), "attempts": attempt,
                            **({"restricted": True} if self.intake.restricted(source) else {}),
-                           **rec.triage(self.core.ledger.skills())}
+                           **rec.triage(self.core.ledger.triage_skills(task.domain, self.held_out))}
                 if verdict["status"] == "undecided" and attempt < LIVE_ATTEMPTS:
                     self.intake.requeue(source, attempt + 1)
                     self.log(f"live report {os.path.basename(source)}: undecided, asking again "

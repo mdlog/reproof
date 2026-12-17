@@ -113,7 +113,7 @@
 <h3 id="ema">EMA<a class="anchor" href="#ema" title="Link to this section">#</a></h3>
 <p>The exponential moving average of a miner's scores, with a memory of roughly the last hundred tasks. A run of good answers raises it slowly; so does a run of bad ones lower it.</p>
 <h3 id="weights">Weights<a class="anchor" href="#weights" title="Link to this section">#</a></h3>
-<p>What a validator writes to the chain: each miner's EMA, squared, with negative values set to zero, normalized to sum to one. A miner with fewer than 20 scored tasks also gets a small reserved share (0.002) on top, so a newcomer is never at zero. Weights can be set about every 100 blocks. See <a href="/docs/how-it-works/incentives/">Scoring and incentives</a>.</p>
+<p>What a validator writes to the chain: each miner's EMA, squared, with negative values set to zero, normalized to sum to one. A miner that has been drawn for fewer than 20 tasks also gets a small reserved share (0.002) on top, so a newcomer is never at zero. Weights can be set about every 100 blocks. See <a href="/docs/how-it-works/incentives/">Scoring and incentives</a>.</p>
 <h3 id="incentive-and-emission">Incentive and emission<a class="anchor" href="#incentive-and-emission" title="Link to this section">#</a></h3>
 <p>The chain combines validators' weights by Yuma consensus into each miner's incentive, then pays emission in proportion to it. Emission is newly issued subnet tokens; the prototype keeps Bittensor's default split of 18% owner, 41% miners and 41% validators and stakers. See <a href="/docs/how-it-works/economics/">Emissions and economics</a>.</p>
 <h2 id="bittensor-terms">Bittensor terms<a class="anchor" href="#bittensor-terms" title="Link to this section">#</a></h2>

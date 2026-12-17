@@ -40,6 +40,8 @@ class TaskTruth:
     kind: str                  # valid | patched_replay | near_miss | slop | live
     label: bool | None
     case_id: str | None = None
+    domain: str = "evm"
+    held_out: bool = False     # a canary that is not in the public corpus: no miner was shipped its answer
 
     @property
     def is_canary(self) -> bool:

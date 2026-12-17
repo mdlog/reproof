@@ -63,7 +63,7 @@ class Intake:
         tid = new_task_id()
         task = Task(task_id=tid, domain=item.get("domain", "evm"), snapshot=snap, snapshot_hash=snapshot_hash(snap),
                     report_md=item["report_md"], spec=item["spec"])
-        return task, TaskTruth(task_id=tid, kind="live", label=None)
+        return task, TaskTruth(task_id=tid, kind="live", label=None, domain=task.domain)
 
     def done(self, path: str) -> None:
         self._move(path, "done")

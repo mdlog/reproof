@@ -74,6 +74,9 @@ class CanaryStats:
         else:
             self.fp += 1
 
+    def to_json(self) -> list[float]:
+        return [self.tp, self.fn, self.tn, self.fp]
+
     def skill(self, params: ScoringParams) -> float:
         """A number in [0, 1] that scales the provisional reward for live REFUTEs.
 
@@ -155,6 +158,7 @@ class MinerState:
     ema: float = 0.0
     tasks: int = 0
     canary: CanaryStats = field(default_factory=CanaryStats)
+    held_out: dict[str, CanaryStats] = field(default_factory=dict)    # domain -> the same, on held-out cases only
     # running epoch counters, reset by close_epoch()
     epoch_tasks: int = 0
     epoch_abstains: int = 0
@@ -175,6 +179,28 @@ class Ledger:
     def skills(self) -> dict[str, float]:
         return {hk: st.canary.skill(self.params) for hk, st in self.miners.items()}
 
+    def triage_skills(self, domain: str, held_out: bool) -> dict[str, float]:
+        """How much each miner's REFUTE counts towards `likely_invalid` on a live report in `domain`.
+
+        Skill on the public corpus only shows that a miner has the public answers, and a live report is by
+        definition not in it. So a validator with held-out cases (`held_out`) takes the lower of the two
+        skills: a miner that has never been right on a case it was not shipped cannot dismiss a report.
+        """
+        overall = self.skills()
+        if not held_out:
+            return overall
+        none = CanaryStats()
+        return {hk: min(s, self.miners[hk].held_out.get(domain, none).skill(self.params)) if hk in self.miners else 0.0
+                for hk, s in overall.items()}
+
+    def record_silence(self, hotkeys: list[str]) -> None:
+        """Tasks a miner was drawn for and did not answer. Each counts as a task worth nothing, so an absent
+        miner's average decays and it stops being a newcomer. Not answering never beats an honest ABSTAIN."""
+        for hk in hotkeys:
+            st = self.state(hk)
+            st.epoch_tasks += 1
+            st.epoch_abstains += 1
+
     def record(self, truth: TaskTruth, scores: dict[str, TaskScore]) -> None:
         for hk, ts in scores.items():
             st = self.state(hk)
@@ -188,6 +214,8 @@ class Ledger:
                 overturned = ts.extra.get("canary_label_overturned", False)
                 label = True if overturned else bool(truth.label)
                 st.canary.add(label, ts.canary_correct)
+                if truth.held_out:
+                    st.held_out.setdefault(truth.domain, CanaryStats()).add(label, ts.canary_correct)
 
     def close_epoch(self) -> dict[str, float]:
         """Folds the epoch into each miner's moving average and returns the epoch's mean task score."""
@@ -231,14 +259,15 @@ class Ledger:
 
     def to_json(self) -> dict:
         return {"version": 1, "miners": {hk: {"ema": st.ema, "tasks": st.tasks,
-                                               "canary": [st.canary.tp, st.canary.fn, st.canary.tn, st.canary.fp]}
+                                               "canary": st.canary.to_json(),
+                                               "held_out": {d: c.to_json() for d, c in st.held_out.items()}}
                                          for hk, st in self.miners.items()}}
 
     def load_json(self, data: dict) -> "Ledger":
         if data.get("version") != 1:
             raise ValueError(f"unknown ledger version {data.get('version')!r}")
         for hk, row in data["miners"].items():
-            tp, fn, tn, fp = row["canary"]
             self.miners[hk] = MinerState(ema=float(row["ema"]), tasks=int(row["tasks"]),
-                                         canary=CanaryStats(tp=tp, fn=fn, tn=tn, fp=fp))
+                                         canary=CanaryStats(*row["canary"]),
+                                         held_out={d: CanaryStats(*c) for d, c in row.get("held_out", {}).items()})
         return self

@@ -77,6 +77,7 @@ class TaskRecord:
     oracle_seconds: float = 0.0
     oracle_runs: int = 0
     proof: dict | None = None        # the first PoC the oracle reproduced: hotkey, bundle, root_cause
+    benched: list[str] = field(default_factory=list)     # drawn, but silent for so long that they were not contacted
 
     def triage(self, skills: dict[str, float], refute_quorum: float = 0.9) -> dict:
         """What the subnet says about the report. This is the output a bounty program consumes.
@@ -103,13 +104,15 @@ class TaskRecord:
     def to_json(self) -> dict:
         return {"task_id": self.task_id, "kind": self.kind, "case_id": self.case_id, "label": self.label,
                 "asked": self.asked, "oracle_seconds": round(self.oracle_seconds, 2), "oracle_runs": self.oracle_runs,
-                "proved_by": self.proof["hotkey"] if self.proof else None,
+                "proved_by": self.proof["hotkey"] if self.proof else None, "benched": self.benched,
                 "results": {hk: {"verdict": ts.verdict.value, "outcome": ts.outcome,
                                  "verdict_score": round(ts.verdict_score, 4),
                                  "calibration": None if ts.calibration is None else round(ts.calibration, 4),
                                  "confidence": self.submissions[hk].confidence,
                                  "commit_time": round(self.submissions[hk].commit_time, 3),
-                                 "trace_sig": (self.submissions[hk].trace_sig or "")[:16], **ts.extra}
+                                 "trace_sig": (self.submissions[hk].trace_sig or "")[:16],
+                                 **({"error": self.submissions[hk].note[:300]} if ts.outcome == "oracle_fault" else {}),
+                                 **ts.extra}
                             for hk, ts in self.scores.items()}}
 
 
@@ -120,6 +123,8 @@ class ValidatorCore:
     fanout: int = 4                  # miners asked per task; random routing is the Sybil defence
     leak_reveals: bool = False       # adversarial test only: show every reveal to every miner before it reveals
     parallel: bool = False           # ask the routed miners at the same time (network validators do)
+    bench_after: int = 5             # tasks in a row without an answer before a miner is benched
+    probe_rate: float = 0.1          # how often a benched miner is contacted anyway, to see if it is back
     rng: random.Random = field(default_factory=random.Random)
     ledger: Ledger | None = None
     oracle_seconds: float = 0.0      # verification cost, reported per epoch
@@ -128,12 +133,15 @@ class ValidatorCore:
     def __post_init__(self):
         self.ledger = self.ledger or Ledger(self.params)
         self._cache: dict[tuple[str, str], RunResult] = {}
+        self._silent: dict[str, int] = {}       # hotkey -> tasks in a row it did not answer
 
     def verify(self, task: Task, bundle: dict[str, str]) -> RunResult:
         key = (task.snapshot_hash, bundle_digest(bundle))
         if key not in self._cache:
             t0 = time.time()
-            self._cache[key] = run_poc(task.domain, task.snapshot, bundle, task.spec, runtime=self.runtime)
+            res = run_poc(task.domain, task.snapshot, bundle, task.spec, runtime=self.runtime)
+            self._cache = {k: r for k, r in self._cache.items() if k[0] == task.snapshot_hash}    # this task's runs only
+            self._cache[key] = res
             self.oracle_seconds += time.time() - t0
             self.oracle_runs += 1
         return self._cache[key]
@@ -142,9 +150,38 @@ class ValidatorCore:
         n = self.fanout if fanout is None else fanout
         return list(clients) if n >= len(clients) else self.rng.sample(clients, n)
 
+    def draw(self, clients: list[MinerClient], fanout: int | None = None) -> tuple[list[MinerClient], list[str]]:
+        """Who gets a task, and who was drawn but is benched for not answering.
+
+        A miner that accepts a connection and never replies holds a round open for the whole deadline. After
+        `bench_after` silent tasks in a row it is mostly passed over: the draw counts as one more silence, and
+        another miner takes the place, so the task still reaches `fanout` miners.
+        """
+        if not any(self._silent.get(c.hotkey, 0) >= self.bench_after for c in clients):
+            return self.route(clients, fanout), []
+        n = self.fanout if fanout is None else fanout
+        asked, benched = [], []
+        for c in self.rng.sample(clients, len(clients)):
+            if len(asked) >= n:
+                break
+            if self._silent.get(c.hotkey, 0) >= self.bench_after and self.rng.random() >= self.probe_rate:
+                benched.append(c.hotkey)
+            else:
+                asked.append(c)
+        return asked, benched
+
+    def _judge(self, task: Task, bundle: dict[str, str]) -> RunResult:
+        """`verify`, except that a run which raises is a fault of this one run. The other miners' answers on
+        the task are still scored, and one bundle cannot stop the round."""
+        try:
+            return self.verify(task, bundle)
+        except Exception as e:
+            return RunResult(ok=False, reproduced=False, stage="oracle_fault", error=f"{type(e).__name__}: {e}",
+                             fault="oracle", runtime=self.runtime)
+
     def run_task(self, task: Task, truth: TaskTruth, clients: list[MinerClient],
                  fanout: int | None = None) -> TaskRecord:
-        asked = self.route(clients, fanout)
+        asked, benched = self.draw(clients, fanout)
         secs0, runs0 = self.oracle_seconds, self.oracle_runs
 
         # Phase 1: commitments. Arrival time, counted from the moment the task went out, decides the speed tier.
@@ -200,7 +237,7 @@ class ValidatorCore:
                 if not reveal.bundle:
                     sub.reproduced, sub.note = False, "CONFIRM without a bundle"
                 else:
-                    res = self.verify(task, reveal.bundle)
+                    res = self._judge(task, reveal.bundle)
                     sub.reproduced, sub.oracle_ok, sub.trace_sig = res.reproduced, res.ok, res.trace_sig
                     sub.note = res.error or res.stage
                     if res.ok and res.reproduced and proof is None:
@@ -210,8 +247,14 @@ class ValidatorCore:
         # Phase 4: score and remember.
         scores = score_task(truth, subs, self.ledger.skills(), self.params)
         self.ledger.record(truth, scores)
+        silent = [c.hotkey for c in asked if c.hotkey not in commits]
+        self.ledger.record_silence(silent + benched)
+        for hk in commits:
+            self._silent.pop(hk, None)
+        for hk in silent:
+            self._silent[hk] = self._silent.get(hk, 0) + 1
         return TaskRecord(task.task_id, truth.kind, truth.case_id, truth.label, [c.hotkey for c in asked], scores,
-                          {s.hotkey: s for s in subs}, self.oracle_seconds - secs0, self.oracle_runs - runs0, proof)
+                          {s.hotkey: s for s in subs}, self.oracle_seconds - secs0, self.oracle_runs - runs0, proof, benched)
 
     def close_epoch(self, hotkeys: list[str] | None = None) -> dict[str, float]:
         self.ledger.close_epoch()

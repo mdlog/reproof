@@ -65,7 +65,9 @@ python -c "from reproof.corpus import load_case, verify_case, case_ok; \
 
 A mislabelled canary costs honest miners score. A case that fails this check must not be used.
 
-Every canary reaches miners with new contract names and a new salt (`reproof/tasks.py`, `canary_task`). A miner cannot recognize a case by its names or by a hash. It has to run something.
+Every canary reaches miners with new contract names and a new salt (`reproof/tasks.py`, `canary_task`). That stops a miner from matching a case by contract name or by hash. It does not hide a public case from a miner that knows the corpus: the spec and the function names stay the same.
+
+That is why your private cases matter most. On testnet, the reference miner proved every real public EVM case in the two days to 17 December 2026 and refuted all 580 real reports on the one private case. Its overall skill was still above the 0.9 that `likely_invalid` needs. So for a live report, a REFUTE counts with the lower of two skills: overall, and on your private cases in the same domain. With one private case that is thin evidence. Aim for several, and replace them, because a miner that has solved a case once can store the answer. Without `--private-corpus`, only the overall skill is used, and the validator says so when it starts.
 
 ## What to watch
 
